@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+:root {
+  --pi-deep: #102e35;
+  --pi-ink: #142f38;
+  --pi-muted: #425961;
+  --pi-subtle: #536875;
+  --pi-teal: #147b79;
+  --pi-btn: #086e71;
+  --pi-btn-hover: #065c60;
+  --pi-stone: #f5f3ee;
+  --pi-sage: #e9efec;
+  --pi-sage-active: #e0ede8;
+  --pi-sage-ink: #135b60;
+  --pi-line: #dce5df;
+  --pi-line-strong: #cbd8d4;
+  --pi-mint: #b9ded3;
+  --pi-mint-muted: #c5ded7;
+  --pi-gold: #f0d2a3;
+}
+
+@layer base {
+  html {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: var(--pi-ink);
+    background-color: var(--pi-stone);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  code, pre, .font-mono {
+    font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+@keyframes piFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.pi-fade-in {
+  animation: piFadeIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pi-fade-in {
+    animation: none;
+  }
+}
+
+/* Official Google Sign-In button styling */
+.gsi-material-button {
+  user-select: none;
+  appearance: none;
+  background-color: #ffffff;
+  border: 1px solid #cbd8d4;
+  border-radius: 3px;
+  box-sizing: border-box;
+  color: #142f38;
+  cursor: pointer;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  height: 44px;
+  letter-spacing: 0.01em;
+  outline: none;
+  overflow: hidden;
+  padding: 0 18px;
+  position: relative;
+  text-align: center;
+  transition: background-color 0.18s, border-color 0.18s, box-shadow 0.18s;
+  vertical-align: middle;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gsi-material-button:hover:not(:disabled) {
+  background-color: #f8faf9;
+  border-color: #147b79;
+  box-shadow: 0 1px 3px rgba(16, 46, 53, 0.12);
+}
+
+.gsi-material-button:focus-visible {
+  outline: 3px solid #147b79;
+  outline-offset: 2px;
+}
+
+.gsi-material-button:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.gsi-material-button-content-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.gsi-material-button-icon {
+  height: 18px;
+  width: 18px;
+  flex-shrink: 0;
+}
