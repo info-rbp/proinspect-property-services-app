@@ -60,6 +60,29 @@ const dateInput = (days: number) => {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 }
 const renting = 'Renting via agency / landlord'
+const livingArrangements = [renting, 'Living with family / friends', 'Homeowner', 'Other arrangement']
+type Residence = { id: string; current: boolean; living: string; address: string; start: string; end: string; rent: string; manager: string; managerEmail: string; reason: string }
+const emptyResidence = (id: string, current = true): Residence => ({ id, current, living: renting, address: '', start: '', end: '', rent: '', manager: '', managerEmail: '', reason: '' })
+function historyStart() {
+  const today = new Date()
+  const year = today.getFullYear() - 2
+  const month = today.getMonth()
+  const day = Math.min(today.getDate(), new Date(year, month + 1, 0).getDate())
+  return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+}
+function historyIssue(history: Residence[]) {
+  const today = dateInput(0)
+  const from = historyStart()
+  if (!history.length || history.some(item => !item.address.trim() || !item.start || (!item.current && !item.end))) return 'Enter an address and dates for every residence.'
+  const periods = history.map(item => ({ start: item.start, end: item.current ? today : item.end }))
+  if (periods.some(({ start, end }) => start > end || end > today)) return 'Check the dates: move-out must be on or after move-in, and dates cannot be in the future.'
+  let coveredUntil = Date.parse(from) - 86_400_000
+  for (const { start, end } of periods.sort((a, b) => a.start.localeCompare(b.start))) {
+    if (Date.parse(start) > coveredUntil + 86_400_000) break
+    coveredUntil = Math.max(coveredUntil, Date.parse(end))
+  }
+  return coveredUntil >= Date.parse(today) ? '' : 'Add another residence or adjust the dates to cover the past two years without gaps.'
+}
 const contractor = 'Self-employed / contractor'
 const otherIncome = 'Student / savings / other'
 type Vehicle = { id: string; rego: string; make: string; model: string; year: string }
@@ -73,7 +96,6 @@ const initialValues = {
   first: 'Jordan', last: 'Taylor', email: 'jordan.taylor@example.com', phone: '0400 000 000',
   move: '', term: '12 months', inspection: 'Yes — Attended an open home',
   pets: 'Yes', petDetails: 'One medium Groodle, 4 years old and house-trained',
-  living: renting, address: 'Sample residence, Subiaco WA', time: '2 years, 4 months', currentRent: '580', manager: 'Sample Property Manager', managerEmail: 'manager@example.com', reason: 'Moving closer to work and looking for a home with a courtyard.',
   employment: 'Full-time employed', employer: 'Example Engineering', role: 'Project Coordinator', business: '', abn: '', funding: '', income: '1650', start: '2023-08-01',
   ref1Name: 'Samira Patel', ref1Role: 'Current Property Manager', ref1Phone: '0400 000 001', ref2Name: 'David Chen', ref2Role: 'Line Manager', ref2Phone: '0400 000 002',
   routine: 'Weekday work hours, quiet weeknights.', cleaning: 'Happy to share a weekly roster for common areas.', quiet: 'Comfortable with 10 pm to 7 am quiet hours.', smoking: 'Non-smoker',
@@ -82,19 +104,21 @@ type Values = typeof initialValues
 type FieldName = Exclude<keyof Values, 'vehicles'>
 type FieldSpec = { name: FieldName; label: string; type?: string; items?: string[]; wide?: boolean; required?: boolean; readOnly?: boolean }
 type DemoDoc = { id: string; name: string; category: string; status: 'Clean sample' | 'Simulating scan' | 'Blocked sample' }
-type CoApplicant = ApplicantExtras & { id: string; name: string; email: string; employer: string; income: string; complete: boolean }
-type Draft = { values: Values; docs: DemoDoc[]; co: CoApplicant[]; applicantCount: number; declarations: boolean[] }
+type CoApplicant = ApplicantExtras & { id: string; name: string; email: string; employer: string; income: string; complete: boolean; history: Residence[] }
+type Draft = { values: Values; history: Residence[]; docs: DemoDoc[]; co: CoApplicant[]; applicantCount: number; declarations: boolean[] }
 const maxApplicants = 10
 const applicantLabel = (name: string, index: number) => name.trim() || `Co-applicant ${index + 1}`
 const validApplicantContact = ({ name, email }: CoApplicant) => Boolean(name.trim()) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
-const hasApplicantDetails = (item: CoApplicant) => [item.name, item.email, item.employer, item.income, item.petDetails].some(value => value.trim()) || item.pets === 'Yes' || item.parksVehicle === 'Yes' || item.vehicles.length > 0 || item.complete
+const hasApplicantDetails = (item: CoApplicant) => [item.name, item.email, item.employer, item.income, item.petDetails].some(value => value.trim()) || item.pets === 'Yes' || item.parksVehicle === 'Yes' || item.vehicles.length > 0 || item.complete ||
+  item.history.length > 1 || item.history.some(({ address, start, end, living, current, rent, manager, managerEmail, reason }) => !current || living !== renting || [address, start, end, rent, manager, managerEmail, reason].some(value => value.trim()))
 const categories = ['Photo identification', 'Proof of income', 'Rental history ledger', 'Bank statement']
 function makeDraft(template: Template): Draft {
   return {
     values: { ...initialValues, move: dateInput(templates[template].days) },
+    history: [{ ...emptyResidence('primary-current'), address: 'Sample residence, Subiaco WA', start: historyStart(), rent: '580', manager: 'Sample Property Manager', managerEmail: 'manager@example.com', reason: 'Moving closer to work and looking for a home with a courtyard.' }],
     docs: ['Sample_Identification.pdf', 'Sample_Payslips.pdf', 'Sample_Rental_Ledger.pdf'].map((name, i) => ({ id: `sample-${i}`, name, category: categories[i], status: 'Clean sample' })),
     applicantCount: template === 'Residential' ? 2 : 1,
-    co: template === 'Residential' ? [{ ...emptyExtras, id: 'alex', name: 'Alex Rivera', email: 'alex.rivera@example.com', employer: 'Example Health Services', income: '1480', complete: true }] : [],
+    co: template === 'Residential' ? [{ ...emptyExtras, id: 'alex', name: 'Alex Rivera', email: 'alex.rivera@example.com', employer: 'Example Health Services', income: '1480', complete: true, history: [{ ...emptyResidence('alex-current'), address: 'Sample residence, West Perth WA', start: historyStart() }] }] : [],
     declarations: [true, true, true, false],
   }
 }
@@ -106,6 +130,45 @@ function Field({ label, value, update, type = 'text', items, wide, required, rea
       : type === 'textarea' ? <textarea className={`${control} resize-y font-normal`} rows={3} value={value} required={required} onChange={e => update(e.target.value)} />
       : <input className={`${control} font-normal`} type={type} value={value} required={required} readOnly={readOnly} min={type === 'number' ? '0' : undefined} onChange={e => update(e.target.value)} />}
   </label>
+}
+
+function RentalHistory({ label, history, update }: { label: string; history: Residence[]; update: (history: Residence[]) => void }) {
+  const section = useRef<HTMLFieldSetElement>(null)
+  const add = useRef<HTMLButtonElement>(null)
+  const issue = historyIssue(history)
+
+  return <fieldset ref={section} className="min-w-0 space-y-4 rounded-panel border border-line p-4 sm:p-5">
+    <legend className="max-w-full break-words px-1 text-sm font-[700]">{label}</legend>
+    <p className="text-sm text-link" role="status">{issue ? 'Two-year history incomplete' : 'Two-year history complete'}</p>
+    {history.map((residence, i) => {
+      const change = (value: Partial<Residence>) => update(history.map(item => item.id === residence.id ? { ...item, ...value } : item))
+      return <fieldset key={residence.id} data-residence={residence.id} className="min-w-0 rounded-panel border border-line bg-stone p-4">
+        <legend className="px-1 text-sm font-[700]">Residence {i + 1}</legend>
+        <div className={grid}>
+          <Field label="Residence status" value={residence.current ? 'Current residence' : 'Previous residence'} items={['Current residence', 'Previous residence']} update={value => change({ current: value === 'Current residence' })} />
+          <Field label="Living arrangement" value={residence.living} items={livingArrangements} update={living => change({ living })} />
+          <Field label="Address" value={residence.address} update={address => change({ address })} required wide />
+          <Field label="Move-in date" type="date" value={residence.start} update={start => change({ start })} required />
+          {!residence.current && <Field label="Move-out date" type="date" value={residence.end} update={end => change({ end })} required />}
+          {residence.living === renting && <>
+            <Field label={residence.current ? 'Current weekly rent' : 'Weekly rent'} type="number" value={residence.rent} update={rent => change({ rent })} />
+            <Field label="Property manager / landlord" value={residence.manager} update={manager => change({ manager })} />
+            <Field label="Property manager / landlord email" type="email" value={residence.managerEmail} update={managerEmail => change({ managerEmail })} />
+          </>}
+          <Field label="Reason for moving (optional)" type="textarea" value={residence.reason} update={reason => change({ reason })} wide />
+        </div>
+        {history.length > 1 && <Button variant="quiet" className="mt-2" aria-label={`Remove residence ${i + 1} for ${label}`} onClick={() => {
+          update(history.filter(item => item.id !== residence.id))
+          add.current?.focus()
+        }}>Remove residence</Button>}
+      </fieldset>
+    })}
+    <Button ref={add} onClick={() => {
+      const residence = emptyResidence(crypto.randomUUID(), false)
+      update([...history, residence])
+      requestAnimationFrame(() => section.current?.querySelector<HTMLInputElement>(`[data-residence="${residence.id}"] input`)?.focus())
+    }}><Icon name="plus" /> Add another residence</Button>
+  </fieldset>
 }
 
 function PetsAndVehicles({ label, applicant, update }: { label: string; applicant: ApplicantExtras; update: (changes: Partial<ApplicantExtras>) => void }) {
@@ -188,7 +251,7 @@ const applicationSteps = [
   { id: 'applicants', label: 'Applicants', title: 'Applicant details', description: 'Choose how many people are applying and enter their contact details.', icon: 'user' },
   { id: 'preferences', label: 'Preferences', title: 'Rental preferences', description: 'Tell us when you’d like to move in, your preferred rental term, and whether you’ve viewed the property. The property owner/manager will attempt to accommodate requests.', icon: 'calendar' },
   { id: 'pets', label: 'Pets & vehicles', title: 'Pets and vehicles', description: 'Enter pet and vehicle details for each applicant.', icon: 'home' },
-  { id: 'rental', label: 'Rental history', title: 'Rental & residential history', description: 'Tell us about your current living arrangement and rental history.', icon: 'home' },
+  { id: 'rental', label: 'Rental history', title: 'Rental & residential history', description: 'Provide the last two years of residential history for each applicant, including periods when they weren’t renting.', icon: 'home' },
   { id: 'income', label: 'Income', title: 'Employment & income', description: 'Choose your primary income source to see the fields that apply to you.', icon: 'wallet' },
   { id: 'references', label: 'References', title: 'References', description: 'Add your referees. No one will be contacted in this prototype.', icon: 'user' },
   { id: 'documents', label: 'Documents', title: 'Supporting documents', description: 'Try the document workflow with sample files. Do not upload real identification or financial details.', icon: 'file' },
@@ -222,13 +285,16 @@ const declarations = [
 
 function Summary({ draft, template, extended = false }: { draft: Draft; template: Template; extended?: boolean }) {
   const { values: v, docs, co } = draft
+  const currentResidence = draft.history.find(item => item.current)
+  const completeHistories = [draft.history, ...co.map(item => item.history)].filter(history => !historyIssue(history)).length
   const rows = [
     ['Primary applicant', `${v.first} ${v.last}`], ['Move-in and term', `${v.move ? dateDisplay(new Date(`${v.move}T12:00`)) : 'Not provided'} · ${v.term}`],
     ['Weekly income', `$${v.income || '0'} · ${v.employment}`], ['Supporting documents', `${docs.filter(doc => doc.status === 'Clean sample').length} clean samples`],
     ['Total applicants', String(draft.applicantCount)],
+    ['Two-year histories', `${completeHistories} of ${draft.applicantCount} complete`],
     ...(template === 'Residential' && draft.applicantCount > 1 ? [['Co-applicant contact details', `${co.filter(validApplicantContact).length} of ${draft.applicantCount - 1} complete`]] : []),
     ['Application fee', '$0.00 AUD'],
-    ...(extended ? [['Email', v.email], ['Phone', v.phone], ['Inspection status', v.inspection], ['Living arrangement', v.living], ['Current residence', v.address], ...(v.living === renting ? [['Current weekly rent', `$${v.currentRent}`]] : []), ...(v.employment === contractor ? [['Business', v.business]] : v.employment === otherIncome ? [['Funding source', v.funding]] : [['Employer', v.employer]])] : []),
+    ...(extended ? [['Email', v.email], ['Phone', v.phone], ['Inspection status', v.inspection], ...(currentResidence ? [['Living arrangement', currentResidence.living], ['Current residence', currentResidence.address], ...(currentResidence.living === renting && currentResidence.rent ? [['Current weekly rent', `$${currentResidence.rent}`]] : [])] : []), ...(v.employment === contractor ? [['Business', v.business]] : v.employment === otherIncome ? [['Funding source', v.funding]] : [['Employer', v.employer]])] : []),
   ]
   return <dl className={`${grid} ${note}`}>{rows.map(([label, value]) => <div key={label} className="break-words"><dt className="text-copy">{label}</dt><dd className="font-[650]">{value}</dd></div>)}</dl>
 }
@@ -288,9 +354,9 @@ function App() {
   function applyApplicantCount(count: number) {
     updateDraft(data => ({
       ...data, applicantCount: count,
-      co: Array.from({ length: count - 1 }, (_, i) => data.co[i] ?? { ...emptyExtras, id: `co-${i + 1}`, name: '', email: '', employer: '', income: '', complete: false }),
+      co: Array.from({ length: count - 1 }, (_, i) => data.co[i] ?? { ...emptyExtras, id: `co-${i + 1}`, name: '', email: '', employer: '', income: '', complete: false, history: [emptyResidence(`co-${i + 1}-current`)] }),
     }))
-    markIncomplete(0, steps.findIndex(item => item.id === 'pets'))
+    markIncomplete(0, steps.findIndex(item => item.id === 'pets'), steps.findIndex(item => item.id === 'rental'))
     setMessage('')
   }
   function chooseApplicantCount(count: number) {
@@ -305,6 +371,7 @@ function App() {
     updateDraft(data => ({ ...data, co: data.co.map(item => item.id === id ? { ...item, ...change, complete: false } : item) }))
     if ('name' in change || 'email' in change) markIncomplete(0)
     if ('pets' in change || 'petDetails' in change || 'vehicles' in change || 'parksVehicle' in change) markIncomplete(steps.findIndex(item => item.id === 'pets'))
+    if ('history' in change) markIncomplete(steps.findIndex(item => item.id === 'rental'))
   }
   function simulateDocument(blocked: boolean) {
     const id = crypto.randomUUID()
@@ -319,6 +386,17 @@ function App() {
       setMessage('Enter the rego number, make, model and a valid four-digit year for each vehicle you plan to park at the property.')
       return
     }
+    if (isReview || currentStep.id === 'rental') {
+      const incompleteHistory = [
+        { label: 'Primary applicant', history: draft.history },
+        ...draft.co.map((item, i) => ({ label: applicantLabel(item.name, i), history: item.history })),
+      ].find(item => historyIssue(item.history))
+      if (incompleteHistory) {
+        if (isReview) chooseStep(steps.findIndex(item => item.id === 'rental'))
+        setMessage(`${incompleteHistory.label}: ${historyIssue(incompleteHistory.history)}`)
+        return
+      }
+    }
     if (isReview) {
       if (draft.declarations.some(value => !value)) { setMessage('Please check all four declarations before submitting the demo.'); return }
       if (draft.docs.some(doc => doc.status !== 'Clean sample')) { setMessage('Wait for the simulated scan to finish and remove any blocked samples.'); return }
@@ -326,7 +404,6 @@ function App() {
       const requiredFields = {
         applicants: [values.first, values.last, values.phone],
         preferences: [values.move],
-        rental: [values.address],
         income: [values.income, ...(values.employment === contractor ? [values.business, values.abn] : values.employment === otherIncome ? [] : [values.employer, values.role])],
       }
       const incomplete = steps.findIndex(({ id }) => id in requiredFields && requiredFields[id as keyof typeof requiredFields].some(value => !value.trim()))
@@ -391,11 +468,16 @@ function App() {
             { name: 'inspection', label: `Have you inspected the ${residential ? 'property' : 'room'}?`, items: ['Yes — Attended an open home', 'Yes — Attended a private viewing', 'No — Viewed a video walkthrough', 'No — I’d like to request a viewing'], wide: true },
       ])
       case 'rental': return <>
-        {fields([{ name: 'living', label: 'Current living arrangement', items: [renting, 'Living with family / friends', 'Homeowner'], wide: true }, { name: 'address', label: 'Current residence', required: true, wide: true }, { name: 'time', label: 'Time at residence' },
-          ...(values.living === renting ? [{ name: 'currentRent', label: 'Current weekly rent (AUD)', type: 'number' }, { name: 'manager', label: 'Property manager / landlord' }, { name: 'managerEmail', label: 'Property manager / landlord email', type: 'email' }] as FieldSpec[] : []),
-          { name: 'reason', label: 'Reason for moving', type: 'textarea', wide: true },
-        ])}
-        {values.living !== renting && <p className={note}>Landlord details aren’t required for this living arrangement. You can nominate a personal referee in the References step.</p>}
+        <p className={note}><strong>History needed from {dateDisplay(new Date(`${historyStart()}T12:00`))} to today.</strong> Start with the current address and add previous residences as needed.</p>
+        <RentalHistory label="Primary applicant" history={draft.history} update={history => {
+          updateDraft(data => ({ ...data, history }))
+          markIncomplete(step)
+          setMessage('')
+        }} />
+        {draft.co.map((item, i) => <RentalHistory key={item.id} label={applicantLabel(item.name, i)} history={item.history} update={history => {
+          updateCoApplicant(item.id, { history })
+          setMessage('')
+        }} />)}
       </>
       case 'income': return fields([
         { name: 'employment', label: 'Primary income / employment status', items: ['Full-time employed', 'Part-time / casual', contractor, otherIncome], wide: true },
