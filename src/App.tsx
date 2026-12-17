@@ -1,3 +1,434 @@
-export default function App() {
-  return <div className="min-h-screen flex items-center justify-center"></div>
+import { useRef, useState } from 'react'
+import type { ComponentProps, FormEvent, ReactNode } from 'react'
+
+const paths = {
+  arrow: 'M4 12h15m-6-6 6 6-6 6', back: 'M20 12H5m6-6-6 6 6 6', chevron: 'm9 5 7 7-7 7',
+  check: 'm5 12 4 4L19 6', close: 'm6 6 12 12M18 6 6 18',
+  help: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Zm-3-13a3 3 0 0 1 6 0c0 2-3 2.5-3 5m0 3h.01',
+  bookmark: 'M6 4h12v17l-6-4-6 4z', layers: 'm12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5',
+  file: 'M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10Zm0 0v7h7M8 14h8m-8 3h5',
+  pin: 'M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 0 1 16 0Zm-5 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+  calendar: 'M4 7h16v14H4zM4 11h16M8 3v6m8-6v6',
+  wallet: 'M20 8V5H5a2 2 0 0 0 0 4h15v11H5a2 2 0 0 1-2-2V7m17 6h-5v4h5',
+  shield: 'M12 22s7-3 7-9V6l-7-3-7 3v7c0 6 7 9 7 9Zm-3-10 2 2 4-4',
+  user: 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2',
+  home: 'm3 10 9-7 9 7m-16-1v12h14V9m-10 12v-7h6v7',
+  plus: 'M12 5v14M5 12h14',
 }
+
+type IconName = keyof typeof paths
+function Icon({ name, className = 'size-4' }: { name: IconName; className?: string }) {
+  return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" className={`shrink-0 ${className}`} aria-hidden="true"><path d={paths[name]} /></svg>
+}
+
+const shell = 'mx-auto w-full max-w-[1320px] px-5 sm:px-8 min-[1440px]:px-0'
+const card = 'min-w-0 rounded-panel border border-line bg-white'
+const eyebrow = 'text-xs font-[750] tracking-[.15em] uppercase'
+const grid = 'grid min-w-0 gap-x-5 gap-y-4 sm:grid-cols-2'
+const control = 'min-h-11 w-full min-w-0 rounded-panel border border-line bg-white px-3.5 py-2.5 text-sm text-ink hover:border-teal focus:border-teal read-only:bg-stone'
+const note = 'rounded-panel border border-line bg-sage p-4 text-sm leading-relaxed text-ink'
+
+function Button({ variant = 'outline', className = '', ...props }: ComponentProps<'button'> & { variant?: 'outline' | 'dark' | 'gold' | 'quiet' | 'inverse' }) {
+  const variants = {
+    outline: 'border-line bg-white text-ink hover:border-teal hover:bg-sage',
+    dark: 'border-deep bg-deep text-white hover:border-link hover:bg-link',
+    gold: 'border-gold bg-gold text-deep hover:bg-gold-hover',
+    quiet: 'border-transparent text-link hover:bg-sage',
+    inverse: 'border-transparent text-paper hover:bg-white/10',
+  }
+  return <button type="button" className={`inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border px-3.5 py-2 text-sm leading-snug font-[650] disabled:cursor-not-allowed disabled:bg-stone disabled:text-copy ${variants[variant]} ${className}`} {...props} />
+}
+
+function Wordmark() {
+  return <div className="shrink-0"><div className="text-[25px] leading-none font-[750] tracking-[-.055em]">ProInspect</div><div className="mt-1.5 text-xs leading-none font-[700] tracking-[.13em] text-focus-dark">PROPERTY SERVICES</div></div>
+}
+
+const templates = {
+  Residential: { label: 'Residential', title: 'Modern 3-bedroom courtyard home', location: 'Mount Lawley, WA', id: 'PROP-PER-104', rent: '$740 / week', days: 14, decision: 'Private landlord (self-managing owner)' },
+  Collective: { label: 'Collective Room', title: 'Furnished ensuite bedroom', location: 'Victoria Park, WA', id: 'ROOM-COL-208', rent: '$310 / week', days: 0, decision: 'Collective Living investor' },
+  Hosted: { label: 'Hosted Room', title: 'Queen bedroom in an owner-occupied home', location: 'Subiaco, WA · exact location withheld', id: 'ROOM-HST-305', rent: '$265 / week', days: 21, decision: 'Resident host (homeowner)' },
+}
+type Template = keyof typeof templates
+const dateAhead = (days: number) => {
+  const date = new Date()
+  date.setDate(date.getDate() + days)
+  return date
+}
+const dateDisplay = (date: Date) => date.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' })
+const dateInput = (days: number) => {
+  const date = dateAhead(days)
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+}
+const renting = 'Renting via agency / landlord'
+const contractor = 'Self-employed / contractor'
+const otherIncome = 'Student / savings / other'
+const initialValues = {
+  first: 'Jordan', last: 'Taylor', email: 'jordan.taylor@example.com', phone: '0400 000 000',
+  move: '', term: '12 months', inspection: 'Yes — Attended an open home',
+  pets: 'Yes', petDetails: 'One medium Groodle, 4 years old and house-trained', vehicles: 'One vehicle',
+  living: renting, address: 'Sample residence, Subiaco WA', time: '2 years, 4 months', currentRent: '580', manager: 'Sample Property Manager', managerEmail: 'manager@example.com', reason: 'Moving closer to work and looking for a home with a courtyard.',
+  employment: 'Full-time employed', employer: 'Example Engineering', role: 'Project Coordinator', business: '', abn: '', funding: '', income: '1650', start: '2023-08-01',
+  ref1Name: 'Samira Patel', ref1Role: 'Current Property Manager', ref1Phone: '0400 000 001', ref2Name: 'David Chen', ref2Role: 'Line Manager', ref2Phone: '0400 000 002',
+  routine: 'Weekday work hours, quiet weeknights.', cleaning: 'Happy to share a weekly roster for common areas.', quiet: 'Comfortable with 10 pm to 7 am quiet hours.', smoking: 'Non-smoker',
+}
+type Values = typeof initialValues
+type FieldName = keyof Values
+type FieldSpec = { name: FieldName; label: string; type?: string; items?: string[]; wide?: boolean; required?: boolean; readOnly?: boolean }
+type DemoDoc = { id: string; name: string; category: string; status: 'Clean sample' | 'Simulating scan' | 'Blocked sample' }
+type CoApplicant = { id: string; name: string; email: string; employer: string; income: string; complete: boolean }
+type Draft = { values: Values; docs: DemoDoc[]; co: CoApplicant[]; declarations: boolean[] }
+const categories = ['Photo identification', 'Proof of income', 'Rental history ledger', 'Bank statement']
+function makeDraft(template: Template): Draft {
+  return {
+    values: { ...initialValues, move: dateInput(templates[template].days) },
+    docs: ['Sample_Identification.pdf', 'Sample_Payslips.pdf', 'Sample_Rental_Ledger.pdf'].map((name, i) => ({ id: `sample-${i}`, name, category: categories[i], status: 'Clean sample' })),
+    co: [{ id: 'alex', name: 'Alex Rivera', email: 'alex.rivera@example.com', employer: 'Example Health Services', income: '1480', complete: true }],
+    declarations: [true, true, true, false],
+  }
+}
+
+function Field({ label, value, update, type = 'text', items, wide, required, readOnly }: Omit<FieldSpec, 'name'> & { value: string; update: (value: string) => void }) {
+  return <label className={`block min-w-0 text-sm font-[650] ${wide ? 'sm:col-span-2' : ''}`}>
+    <span className="mb-1.5 block">{label}{required && <span className="ml-0.5 text-link"> *</span>}</span>
+    {items ? <select className={`${control.replace(' read-only:bg-stone', '')} font-normal`} value={value} required={required} onChange={e => update(e.target.value)}>{items.map(item => <option key={item}>{item}</option>)}</select>
+      : type === 'textarea' ? <textarea className={`${control} resize-y font-normal`} rows={3} value={value} required={required} onChange={e => update(e.target.value)} />
+      : <input className={`${control} font-normal`} type={type} value={value} required={required} readOnly={readOnly} min={type === 'number' ? '0' : undefined} onChange={e => update(e.target.value)} />}
+  </label>
+}
+
+function PropertyCard({ template }: { template: Template }) {
+  const [imageFailed, setImageFailed] = useState(false)
+  const t = templates[template]
+  return <section className={`${card} overflow-hidden`} aria-label="Property details">
+    {template === 'Residential' && <figure className="relative aspect-[2.28] bg-sage">
+      {imageFailed ? <div className="flex h-full items-center justify-center gap-2 px-4 text-sm text-link"><Icon name="home" /> Property illustration unavailable</div> : <img src="/proinspect-courtyard.webp" alt="Concept image of a contemporary Australian courtyard home" width="900" height="506" className="h-full w-full object-cover object-[center_54%]" onError={() => setImageFailed(true)} />}
+      <figcaption className={`absolute bottom-3 left-3 rounded-panel bg-deep px-2.5 py-1.5 text-xs font-[650] text-white`}>Concept image</figcaption>
+    </figure>}
+    <div className="p-5 sm:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2"><span className={`${eyebrow} text-link`}>Property overview</span><span className="rounded-panel bg-sage px-2 py-1 text-xs font-[650] text-link">{t.label}</span></div>
+      <h2 className="mt-3 text-[23px] leading-[1.25] font-[650] tracking-[-.03em]">{t.title}</h2>
+      <p className="mt-2 flex items-center gap-2 text-sm text-copy"><Icon name="pin" className="size-4 text-teal" />{t.location}</p>
+      <dl className="mt-5 grid grid-cols-2 gap-3 border-t border-line pt-4">
+        {[{ icon: 'wallet' as const, label: 'Sample rent', value: t.rent }, { icon: 'calendar' as const, label: 'Sample availability', value: t.days ? dateDisplay(dateAhead(t.days)) : 'Available now' }].map(item =>
+          <div key={item.label}><dt className="flex items-center gap-1.5 text-sm text-copy"><Icon name={item.icon} className="size-4 text-teal" />{item.label}</dt><dd className="mt-1.5 text-sm font-[700]">{item.value}</dd></div>)}
+      </dl>
+      <p className="mt-4 border-t border-line pt-3 text-sm text-copy">Illustrative property · {t.id}</p>
+    </div>
+  </section>
+}
+
+function Safeguards({ template }: { template: Template }) {
+  const items = [
+    ['No application fees', 'No fees or payments are collected in this prototype.'],
+    ['Human review only', 'No automated scoring, screening or rejection.'],
+    [template === 'Residential' ? 'Separate co-applicant view' : 'Single-occupant room', template === 'Residential' ? 'The primary view shows completion status, not private evidence.' : 'The room template does not accept co-applicants.'],
+    ['Final decision-maker', templates[template].decision],
+  ]
+  return <section className="rounded-panel border border-line bg-sage p-5 sm:p-6">
+    <h2 className="flex items-center gap-2.5 text-lg font-[650] tracking-tight"><Icon name="shield" className="size-5 text-teal" /> Application safeguards</h2>
+    <ul className="mt-4 space-y-3.5">{items.map(([title, copy]) => <li key={title} className="grid grid-cols-[auto_minmax(0,1fr)] gap-2.5 text-sm leading-relaxed"><Icon name="check" className="mt-0.5 size-4 text-teal" /><div className="min-w-0"><strong className="block font-[700]">{title}</strong><p className="text-copy">{copy}</p></div></li>)}</ul>
+  </section>
+}
+
+function Stepper({ step, completed, select }: { step: number; completed: number[]; select: (n: number) => void }) {
+  const progress = Math.round(completed.length / 6 * 100)
+  return <nav aria-label="Application steps" className={`${card} p-4 sm:px-6 sm:py-5`}>
+    <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+      <span className={`${eyebrow} text-link`}>Application progress</span><span className="text-sm font-[650] text-copy">{progress}% complete</span>
+    </div>
+    <div role="progressbar" aria-label="Application completion" aria-valuenow={progress} className="mb-4 h-1 w-full overflow-hidden rounded-full bg-sage"><div className="h-full bg-teal transition-[width]" style={{ width: `${progress}%` }} /></div>
+    <ol className="grid grid-cols-2 gap-1.5 min-[390px]:grid-cols-3 md:grid-cols-6">
+      {['Personal', 'Rental', 'Income', 'References', 'Documents', 'Review'].map((name, i) => <li key={name} className="min-w-0">
+        <button type="button" onClick={() => select(i)} aria-current={i === step ? 'step' : undefined} className={`flex min-h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-panel border px-1 py-1.5 text-sm font-[650] md:flex-col min-[1200px]:flex-row ${i === step ? 'border-teal bg-sage text-link' : 'border-transparent text-copy hover:bg-stone'}`}>
+          <span className={`flex size-5 shrink-0 items-center justify-center rounded-full text-xs ${i === step || completed.includes(i) ? 'bg-deep text-white' : 'bg-sage text-link'}`}>{completed.includes(i) && i !== step ? <><Icon name="check" className="size-3" /><span className="sr-only">Complete</span></> : i + 1}</span>{name}
+        </button>
+      </li>)}
+    </ol>
+  </nav>
+}
+
+const declarations = [
+  ['Applicant declaration', 'I confirm the sample details are accurate for this demonstration. Submission does not establish a tenancy or grant portal access.'],
+  ['Privacy collection notice', 'I acknowledge this prototype uses fictional data and does not send or store an application on a server.'],
+  ['Tenancy database notice', 'I acknowledge that a live residential application may require a separate WA tenancy database notice. This is not that notice.'],
+  ['Reference verification consent', 'I understand a live reference check would require my consent. No referee is contacted in this prototype.'],
+]
+
+function Summary({ draft, template, extended = false }: { draft: Draft; template: Template; extended?: boolean }) {
+  const { values: v, docs, co } = draft
+  const rows = [
+    ['Primary applicant', `${v.first} ${v.last}`], ['Move-in and term', `${v.move ? dateDisplay(new Date(`${v.move}T12:00`)) : 'Not provided'} · ${v.term}`],
+    ['Weekly income', `$${v.income || '0'} · ${v.employment}`], ['Supporting documents', `${docs.filter(doc => doc.status === 'Clean sample').length} clean samples`],
+    ...(template === 'Residential' ? [['Co-applicants', `${co.length} participant${co.length === 1 ? '' : 's'}`]] : []),
+    ['Application fee', '$0.00 AUD'],
+    ...(extended ? [['Email', v.email], ['Phone', v.phone], ['Inspection status', v.inspection], ['Living arrangement', v.living], ['Current residence', v.address], ...(v.living === renting ? [['Current weekly rent', `$${v.currentRent}`]] : []), ...(v.employment === contractor ? [['Business', v.business]] : v.employment === otherIncome ? [['Funding source', v.funding]] : [['Employer', v.employer]])] : []),
+  ]
+  return <dl className={`${grid} ${note}`}>{rows.map(([label, value]) => <div key={label} className="break-words"><dt className="text-copy">{label}</dt><dd className="font-[650]">{value}</dd></div>)}</dl>
+}
+
+function App() {
+  const [template, setTemplate] = useState<Template>('Residential')
+  const [drafts, setDrafts] = useState<Record<Template, Draft>>(() => ({ Residential: makeDraft('Residential'), Collective: makeDraft('Collective'), Hosted: makeDraft('Hosted') }))
+  const [step, setStep] = useState(0)
+  const [completedByTemplate, setCompleted] = useState<Record<Template, number[]>>({ Residential: [], Collective: [], Hosted: [] })
+  const [view, setView] = useState<'form' | 'co' | 'handoff' | 'submitted' | 'paused'>('form')
+  const [handoffBack, setHandoffBack] = useState<'form' | 'co' | 'submitted' | 'paused'>('form')
+  const [snapshot, setSnapshot] = useState<{ reference: string; data: Draft } | null>(null)
+  const [modal, setModal] = useState<'help' | 'save'>('help')
+  const [invite, setInvite] = useState({ name: '', email: '' })
+  const [coId, setCoId] = useState('alex')
+  const [category, setCategory] = useState(categories[0])
+  const [message, setMessage] = useState('')
+  const dialog = useRef<HTMLDialogElement>(null)
+  const title = useRef<HTMLHeadingElement>(null)
+  const stage = useRef<HTMLHeadingElement>(null)
+  const t = templates[template]
+  const draft = drafts[template]
+  const values = draft.values
+  const residential = template === 'Residential'
+  const completed = completedByTemplate[template]
+  const co = draft.co.find(item => item.id === coId) ?? draft.co[0]
+
+  function updateDraft(change: (previous: Draft) => Draft, key = template) {
+    setDrafts(prev => ({ ...prev, [key]: change(prev[key]) }))
+  }
+  function chooseStep(n: number) {
+    setStep(n)
+    setMessage('')
+    requestAnimationFrame(() => stage.current?.focus())
+  }
+  function chooseView(next: typeof view) {
+    setView(next)
+    setMessage('')
+    requestAnimationFrame(() => title.current?.focus())
+  }
+  function previewHandoff() {
+    if (view === 'handoff') chooseView(handoffBack)
+    else { setHandoffBack(view); chooseView('handoff') }
+  }
+  function openModal(next: typeof modal) {
+    setModal(next)
+    dialog.current?.showModal()
+  }
+  function inviteApplicant() {
+    if (draft.co.length >= 9) { setMessage('This template allows at most nine co-applicants.'); return }
+    if (!invite.name.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(invite.email.trim())) { setMessage('Enter a name and valid example email address.'); return }
+    if (draft.co.some(item => item.email.toLowerCase() === invite.email.trim().toLowerCase())) { setMessage('That email already has a demo invitation.'); return }
+    const entry = { id: crypto.randomUUID(), name: invite.name.trim(), email: invite.email.trim(), employer: '', income: '', complete: false }
+    updateDraft(data => ({ ...data, co: [...data.co, entry] }))
+    setInvite({ name: '', email: '' })
+    setMessage('Demo invitation added. No email was sent.')
+  }
+  function simulateDocument(blocked: boolean) {
+    const id = crypto.randomUUID()
+    const name = blocked ? 'Blocked_Test_Sample.pdf' : `Sample_${category.replaceAll(' ', '_')}.pdf`
+    updateDraft(data => ({ ...data, docs: [...data.docs, { id, name, category, status: 'Simulating scan' }] }))
+    window.setTimeout(() => updateDraft(data => ({ ...data, docs: data.docs.map(doc => doc.id === id ? { ...doc, status: blocked ? 'Blocked sample' : 'Clean sample' } : doc) })), 900)
+  }
+  function handleAdvance(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (step === 5) {
+      if (draft.declarations.some(value => !value)) { setMessage('Please check all four declarations before submitting the demo.'); return }
+      if (draft.docs.some(doc => doc.status !== 'Clean sample')) { setMessage('Wait for the simulated scan to finish and remove any blocked samples.'); return }
+      const necessary = [[values.first, values.last, values.phone, values.move], [values.address], [values.income, ...(values.employment === contractor ? [values.business, values.abn] : values.employment === otherIncome ? [] : [values.employer, values.role])]]
+      const incomplete = necessary.findIndex(list => list.some(value => !value.trim()))
+      if (incomplete >= 0) { chooseStep(incomplete); setMessage('Complete the required fields before submitting the demo.'); return }
+      setCompleted(prev => ({ ...prev, [template]: [0, 1, 2, 3, 4, 5] }))
+      setSnapshot({ reference: `DEMO-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`, data: structuredClone(draft) })
+      chooseView('submitted')
+    } else {
+      setCompleted(prev => ({ ...prev, [template]: [...new Set([...prev[template], step])] }))
+      chooseStep(step + 1)
+    }
+  }
+
+  const fields = (specs: FieldSpec[]) => <div className={grid}>{specs.map(({ name, ...spec }) => <Field key={name} {...spec} value={values[name]} update={value => {
+    updateDraft(data => ({ ...data, values: { ...data.values, [name]: value } }))
+    if (completed.includes(step)) setCompleted(prev => ({ ...prev, [template]: prev[template].filter(n => n !== step) }))
+  }} />)}</div>
+
+  const stages = [
+    ['Personal details & occupancy', 'Enter your contact details and let us know when you’d like to move in.'],
+    ['Rental & residential history', 'Tell us about your current living arrangement and rental history.'],
+    ['Employment & income', 'Choose your primary income source to see the fields that apply to you.'],
+    [residential ? 'References' : 'References & household compatibility', 'Add your referees. No one will be contacted in this prototype.'],
+    ['Supporting documents', 'Try the document workflow with sample files. Do not upload real identification or financial details.'],
+    ['Review, notices & declarations', 'Check the details below and confirm the declarations to create a local demo snapshot.'],
+  ]
+
+  function renderStage(): ReactNode {
+    switch (step) {
+      case 0: return <>
+        {fields([
+          { name: 'first', label: 'First name', required: true }, { name: 'last', label: 'Last name', required: true },
+          { name: 'email', label: 'Example email address', type: 'email', readOnly: true }, { name: 'phone', label: 'Mobile phone', type: 'tel', required: true },
+          { name: 'move', label: 'Preferred move-in date', type: 'date', required: true }, { name: 'term', label: 'Preferred term', items: ['12 months', '6 months', 'Periodic / flexible'] },
+          { name: 'inspection', label: `Have you inspected the ${residential ? 'property' : 'room'}?`, items: ['Yes — Attended an open home', 'Yes — Attended a private viewing', 'No — Viewed a video walkthrough', 'No — I’d like to request a viewing'], wide: true },
+        ])}
+        {residential ? <>
+          <section className="space-y-4 border-t border-line pt-5"><h3 className="text-lg font-[650] tracking-tight">Pets & vehicles</h3>
+            {fields([{ name: 'pets', label: 'Will you be applying with pets?', items: ['Yes', 'No'] }, { name: 'vehicles', label: 'Vehicles' }, ...(values.pets === 'Yes' ? [{ name: 'petDetails', label: 'Pet details (type, breed, age)', wide: true } as const] : [])])}
+          </section>
+          <section className="space-y-4 border-t border-line pt-5">
+            <div><h3 className="text-lg font-[650] tracking-tight">Co-applicants</h3><p className="mt-1 text-sm leading-relaxed text-copy">Add up to nine demo co-applicants. Only contact and completion details appear here.</p></div>
+            {draft.co.map(item => <div key={item.id} className={`${note} flex flex-wrap items-center justify-between gap-2`}>
+              <div className="min-w-0 break-words"><strong>{item.name}</strong><p>{item.email}</p><p className="font-[650] text-link">{item.complete ? 'Declaration complete' : 'Awaiting completion'}</p></div>
+              <div className="flex flex-wrap"><Button variant="quiet" onClick={() => { setCoId(item.id); chooseView('co') }}>Preview</Button><Button variant="quiet" onClick={() => { updateDraft(data => ({ ...data, co: data.co.filter(entry => entry.id !== item.id) })); setMessage('Demo invitation removed.') }}>Revoke</Button></div>
+            </div>)}
+            <div className={grid}><Field label="Co-applicant name" value={invite.name} update={name => setInvite(prev => ({ ...prev, name }))} /><Field label="Co-applicant email" value={invite.email} update={email => setInvite(prev => ({ ...prev, email }))} /></div>
+            <Button onClick={inviteApplicant}><Icon name="plus" /> Add demo invitation</Button>
+          </section>
+        </> : <p className={note}><strong>Room capacity:</strong> This room is for one occupant. Co-applicants cannot be added.</p>}
+      </>
+      case 1: return <>
+        {fields([{ name: 'living', label: 'Current living arrangement', items: [renting, 'Living with family / friends', 'Homeowner'], wide: true }, { name: 'address', label: 'Current residence', required: true, wide: true }, { name: 'time', label: 'Time at residence' },
+          ...(values.living === renting ? [{ name: 'currentRent', label: 'Current weekly rent (AUD)', type: 'number' }, { name: 'manager', label: 'Property manager / landlord' }, { name: 'managerEmail', label: 'Property manager / landlord email', type: 'email' }] as FieldSpec[] : []),
+          { name: 'reason', label: 'Reason for moving', type: 'textarea', wide: true },
+        ])}
+        {values.living !== renting && <p className={note}>Landlord details aren’t required for this living arrangement. You can nominate a personal referee in the References step.</p>}
+      </>
+      case 2: return fields([
+        { name: 'employment', label: 'Primary income / employment status', items: ['Full-time employed', 'Part-time / casual', contractor, otherIncome], wide: true },
+        ...(values.employment === contractor ? [{ name: 'business', label: 'Business name', required: true }, { name: 'abn', label: 'Australian Business Number', required: true }] as FieldSpec[] : values.employment === otherIncome ? [{ name: 'funding', label: 'Primary funding source', wide: true }] as FieldSpec[] : [{ name: 'employer', label: 'Employer / organisation', required: true }, { name: 'role', label: 'Job title / role', required: true }] as FieldSpec[]),
+        { name: 'income', label: 'Net weekly income (AUD)', type: 'number', required: true }, { name: 'start', label: 'Start date', type: 'date' },
+      ])
+      case 3: return <>
+        <div className={grid}>{([1, 2] as const).map(i => <fieldset key={i} className="min-w-0 rounded-panel border border-line bg-stone p-4"><legend className="px-1 text-sm font-[700]">Referee {i}</legend>{fields([{ name: `ref${i}Name`, label: 'Full name', wide: true }, { name: `ref${i}Role`, label: 'Relationship', wide: true }, { name: `ref${i}Phone`, label: 'Phone', type: 'tel', wide: true }])}</fieldset>)}</div>
+        {!residential && <section className="space-y-4 border-t border-line pt-5"><h3 className="text-lg font-[650]">Shared living expectations</h3>{fields([
+          { name: 'routine', label: 'Typical daily routine', wide: true }, { name: 'cleaning', label: 'Shared kitchen & common areas', type: 'textarea', wide: true }, { name: 'quiet', label: 'Quiet hours agreement' }, { name: 'smoking', label: 'Smoking / vaping', items: ['Non-smoker', 'Outdoor only'] },
+        ])}</section>}
+      </>
+      case 4: return <>
+        <div className="space-y-4 rounded-panel border border-dashed border-teal bg-stone p-4 sm:p-5">
+          <Field label="Document category" value={category} update={setCategory} items={categories} />
+          <div className="flex flex-wrap gap-2"><Button variant="dark" onClick={() => simulateDocument(false)}><Icon name="plus" /> Add clean sample</Button><Button onClick={() => simulateDocument(true)}>Test blocked sample</Button></div>
+        </div>
+        <ul className="space-y-2" aria-live="polite">{draft.docs.map(doc => <li className={`${card} flex flex-wrap items-center justify-between gap-2 p-3.5 text-sm`} key={doc.id}>
+          <div className="flex min-w-0 items-center gap-2"><Icon name="file" className="size-5 text-teal" /><div className="min-w-0 break-words"><strong>{doc.name}</strong><div className="text-copy">{doc.category}</div></div></div>
+          <div className="flex flex-wrap items-center gap-2"><span className={`rounded-panel px-2 py-1 text-xs font-[700] ${doc.status === 'Blocked sample' ? 'bg-red-50 text-red-800' : 'bg-sage text-link'}`}>{doc.status}</span><Button variant="quiet" aria-label={`Remove ${doc.name}`} onClick={() => updateDraft(data => ({ ...data, docs: data.docs.filter(item => item.id !== doc.id) }))}>Remove</Button></div>
+        </li>)}</ul>
+        {!draft.docs.length && <p className="text-sm text-copy">No sample documents added.</p>}
+      </>
+      default: return <>
+        <Summary draft={draft} template={template} />
+        <div className="space-y-3">{declarations.map(([label, detail], i) => <label key={label} className="flex cursor-pointer items-start gap-3 rounded-panel border border-line p-3.5 text-sm leading-relaxed hover:bg-stone">
+          <input type="checkbox" className="mt-1 size-4 shrink-0 accent-teal" checked={draft.declarations[i]} onChange={e => updateDraft(data => ({ ...data, declarations: data.declarations.map((value, index) => index === i ? e.target.checked : value) }))} />
+          <span><strong className="block">{label}</strong><span className="text-copy">{detail}</span></span>
+        </label>)}</div>
+      </>
+    }
+  }
+
+  const pageTitles = { form: 'Rental application', co: 'Co-applicant details', handoff: 'Application handoff', submitted: 'Application snapshot', paused: 'Application paused' }
+  return <div className="flex min-h-screen flex-col">
+    <header className="bg-deep text-white [--ring:var(--color-focus-dark)] print:hidden">
+      <div className={`${shell} flex min-h-[76px] flex-wrap items-center justify-between gap-x-5 gap-y-2 py-3`}>
+        <div className="flex items-center gap-5"><Wordmark /><span className="hidden border-l border-white/25 pl-5 text-sm font-medium text-paper sm:block">Rental Application Portal</span></div>
+        <div className="flex flex-wrap items-center gap-1 sm:gap-3">
+          <Button variant="inverse" onClick={() => openModal('help')}><Icon name="help" /> Need help?</Button>
+          <Button variant="gold" onClick={() => openModal('save')}><Icon name="bookmark" /> Save &amp; resume</Button>
+        </div>
+      </div>
+    </header>
+
+    <div className="border-b border-line bg-white print:hidden">
+      <div className={`${shell} flex flex-wrap items-center gap-x-4 gap-y-2 py-2.5 min-[1180px]:flex-nowrap`}>
+        <div className={`${eyebrow} flex items-center gap-2 text-link`}><Icon name="layers" /> Prototype</div>
+        <div role="group" aria-label="Application template" className="flex flex-wrap gap-1 lg:border-l lg:border-line lg:pl-4 min-[1180px]:shrink-0 min-[1180px]:flex-nowrap">
+          {(Object.keys(templates) as Template[]).map(key => <Button key={key} aria-pressed={template === key} variant="quiet" className={template === key ? 'border-line bg-sage' : ''} onClick={() => {
+            if (key === template) return
+            setTemplate(key); setStep(0); setSnapshot(null); setInvite({ name: '', email: '' }); chooseView('form')
+          }}>{templates[key].label}</Button>)}
+        </div>
+        <div className="flex flex-wrap items-center gap-1 lg:ml-auto min-[1180px]:shrink-0 min-[1180px]:flex-nowrap">
+          {residential && <div role="group" aria-label="Applicant perspective" className="flex flex-wrap gap-1 min-[1180px]:flex-nowrap">
+            {([['form', 'Primary applicant'], ['co', 'Co-applicant']] as const).map(([key, label]) => <Button key={key} aria-pressed={view === key} variant="quiet" className={view === key ? 'border-line bg-sage' : ''} onClick={() => chooseView(key)}>{label}</Button>)}
+          </div>}
+          <Button className="lg:ml-2" onClick={previewHandoff}><Icon name={view === 'handoff' ? 'back' : 'file'} /> {view === 'handoff' ? 'Back to application' : 'Handoff preview'}</Button>
+        </div>
+      </div>
+    </div>
+
+    <main className={`${shell} flex-1 pb-14 print:p-0`}>
+      <div className="pb-7 pt-6 sm:pb-8 sm:pt-7 print:hidden">
+        <nav aria-label="Breadcrumb" className="mb-5 flex flex-wrap items-center gap-2 text-sm text-copy"><span>Application portal</span><Icon name="chevron" className="size-3" /><span aria-current="page" className="font-[650] text-link">{t.label}</span></nav>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className={`${eyebrow} mb-2 text-link`}>{view === 'form' ? `${t.label} application` : 'Application preview'}</p>
+            <h1 ref={title} tabIndex={-1} className="text-[clamp(2.4rem,4.1vw,4rem)] leading-[1.08] font-[650] tracking-[-.045em]">{pageTitles[view]}</h1>
+            <p className="mt-2.5 text-base leading-relaxed text-copy">{view === 'form' ? 'Complete your details and review your application in six simple steps.' : view === 'co' ? `Applying with ${values.first} ${values.last} for the sample property.` : 'Explore this part of the rental application using example data.'}</p>
+          </div>
+          <span className="inline-flex items-center gap-2 rounded-panel border border-line bg-white px-3 py-2 text-sm font-[650] text-link"><span className="size-2 rounded-full bg-teal" /> {view === 'submitted' ? 'Demo submitted' : 'Session-only preview'}</span>
+        </div>
+      </div>
+
+      {view === 'form' && <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2.18fr)_minmax(0,1fr)] lg:gap-7">
+        <div className="min-w-0 space-y-5">
+          <Stepper step={step} select={chooseStep} completed={completed} />
+          <form className={`${card} p-5 sm:p-8`} onSubmit={handleAdvance}>
+            <div className="mb-5 border-b border-line pb-5">
+              <div className="mb-3 flex items-center gap-2 text-link"><Icon name={step === 0 ? 'user' : step === 1 ? 'home' : step === 2 ? 'wallet' : step === 3 ? 'user' : step === 4 ? 'file' : 'shield'} className="size-4" /><span className={eyebrow}>Step {String(step + 1).padStart(2, '0')} / 06</span></div>
+              <h2 ref={stage} tabIndex={-1} className="text-[clamp(1.65rem,2.45vw,2.35rem)] leading-[1.16] font-[650] tracking-[-.035em]">{stages[step][0]}</h2>
+              <p className="mt-2 text-sm leading-relaxed text-copy">{stages[step][1]}</p>
+            </div>
+            <div className="space-y-6">{renderStage()}</div>
+            {message && <p role="status" className={`${note} mt-5`}>{message}</p>}
+            <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
+              {step > 0 ? <Button onClick={() => chooseStep(step - 1)}><Icon name="back" /> Back</Button> : <span className="text-sm text-copy">Draft ID: DRF-9041</span>}
+              <Button type="submit" variant="dark">{step === 5 ? 'Submit demo application' : 'Save & continue'}<Icon name={step === 5 ? 'check' : 'arrow'} /></Button>
+            </div>
+          </form>
+        </div>
+        <aside className="min-w-0 space-y-5"><PropertyCard template={template} /><Safeguards template={template} /></aside>
+      </div>}
+
+      {view === 'co' && <div className={`${card} max-w-3xl space-y-5 p-5 sm:p-8`}>
+        <p className={note}><strong>Co-applicant preview:</strong> These sample income and identity details are not displayed in the primary applicant view. This preview does not enforce access controls.</p>
+        {co ? <>
+          <h2 className="text-2xl font-[650] tracking-tight">Your individual applicant section</h2>
+          {draft.co.length > 1 && <label className="block text-sm font-[650]"><span className="mb-1.5 block">Demo participant</span><select value={co.id} className={`${control.replace(' read-only:bg-stone', '')} font-normal`} onChange={e => setCoId(e.target.value)}>{draft.co.map(item => <option key={item.id} value={item.id}>{item.name} ({item.email})</option>)}</select></label>}
+          <div className={grid}>{([
+            ['name', 'Full name', 'text'], ['email', 'Example email', 'email'], ['employer', 'Employer', 'text'], ['income', 'Net weekly income (AUD)', 'number'],
+          ] as const).map(([key, label, type]) => <Field key={key} label={label} type={type} value={co[key]} readOnly={key === 'email'} update={value => updateDraft(data => ({ ...data, co: data.co.map(item => item.id === co.id ? { ...item, [key]: value, complete: false } : item) }))} />)}</div>
+          <p className={note}><strong>Example documents:</strong> {co.id === 'alex' ? 'Sample identification and payslips' : 'No sample documents'}</p>
+          <Button variant="dark" onClick={() => { updateDraft(data => ({ ...data, co: data.co.map(item => item.id === co.id ? { ...item, complete: true } : item) })); setMessage('Demo declaration confirmed for this session.') }}>Confirm my declaration</Button>
+          {message && <p role="status" className={note}>{message}</p>}
+        </> : <p className="text-sm text-copy">No participants yet. Add a demo invitation in the primary applicant form.</p>}
+        <Button onClick={() => chooseView('form')}><Icon name="back" /> Return to primary application</Button>
+      </div>}
+
+      {view === 'handoff' && <article className={`${card} max-w-4xl space-y-6 p-5 sm:p-9 print:max-w-none print:border-0`}>
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line pb-5">
+          <div><p className={`${eyebrow} text-link`}>ProInspect Property Services</p><h2 className="mt-2 text-3xl font-[650] tracking-tight print:text-ink">Application summary</h2><p className="mt-2 text-sm text-copy">{snapshot?.reference ?? 'Draft preview'} · {t.id} · {t.label}</p></div>
+          <Button onClick={() => window.print()} className="print:hidden"><Icon name="file" /> Print / save PDF</Button>
+        </div>
+        <p className={note}><strong>ILLUSTRATIVE EXAMPLE</strong> — not an issued report or approved statutory form.</p>
+        <Summary template={template} draft={snapshot?.data ?? draft} extended />
+        {!residential && <section className="space-y-1 text-sm leading-relaxed"><h3 className="mb-2 text-lg font-[650]">Shared living expectations</h3>{(['routine', 'cleaning', 'quiet', 'smoking'] as const).map(key => <p className="break-words" key={key}>{(snapshot?.data ?? draft).values[key]}</p>)}</section>}
+        <section><h3 className="text-lg font-[650]">Clean sample documents</h3><ul className="mt-3 space-y-2">{(snapshot?.data ?? draft).docs.filter(doc => doc.status === 'Clean sample').map(doc => <li key={doc.id} className="flex items-center gap-2 break-all text-sm"><Icon name="file" className="size-4 text-teal" />{doc.name}</li>)}</ul></section>
+        <p className={note}><strong>Decision authority:</strong> {t.decision}. No suitability score has been calculated and no documents have been shared.</p>
+      </article>}
+
+      {view === 'submitted' && <section className={`${card} max-w-3xl space-y-5 p-5 sm:p-8`}>
+        <div className="flex size-11 items-center justify-center rounded-panel bg-sage text-link"><Icon name="check" className="size-6" /></div>
+        <h2 className="text-2xl font-[650] tracking-tight">Demo application submitted</h2>
+        <p className="text-sm leading-relaxed text-copy">Snapshot {snapshot?.reference} was created in this session. Nothing was sent to ProInspect, and this does not reserve a property.</p>
+        {snapshot && <Summary draft={snapshot.data} template={template} />}
+        <div className="flex flex-wrap gap-2"><Button variant="dark" onClick={previewHandoff}>View handoff preview <Icon name="arrow" /></Button><Button onClick={() => { setSnapshot(null); setStep(0); chooseView('form') }}>Return to form</Button></div>
+      </section>}
+
+      {view === 'paused' && <section className={`${card} max-w-3xl space-y-4 p-5 sm:p-8`}><h2 className="text-2xl font-[650] tracking-tight">Your draft is still open</h2><p className="text-sm leading-relaxed text-copy">You can pick up where you left off while this page stays open. Refreshing or closing the page clears your changes.</p><Button variant="dark" onClick={() => chooseView('form')}>Resume application <Icon name="arrow" /></Button></section>}
+    </main>
+
+    <footer className="bg-deep text-white [--ring:var(--color-focus-dark)] print:hidden"><div className={`${shell} flex flex-wrap items-center justify-between gap-x-6 gap-y-4 py-6`}><Wordmark /><p className="text-sm text-paper">ProInspect rental application · Demonstration only</p><Button variant="inverse" onClick={() => openModal('help')}><Icon name="help" /> Application help</Button></div></footer>
+
+    <dialog ref={dialog} aria-labelledby="dialog-heading" className="m-auto max-h-[calc(100%-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-panel border border-line bg-white p-5 text-ink backdrop:bg-deep/70 sm:p-7" onClick={e => { if (e.target === e.currentTarget) dialog.current?.close() }}>
+      <div className="flex items-start justify-between gap-3"><div><p className={`${eyebrow} text-link`}>Application portal</p><h2 id="dialog-heading" className="mt-2 text-2xl font-[650] tracking-tight">{modal === 'help' ? 'Accessible application help' : 'Save & resume later'}</h2></div><Button variant="quiet" aria-label="Close dialog" onClick={() => dialog.current?.close()}><Icon name="close" /></Button></div>
+      <p className="mt-4 text-sm leading-relaxed text-copy">{modal === 'help' ? 'If you need an accessible or non-digital way to apply, ask the person or agency who shared the listing about assisted intake. This preview is not a live support service.' : 'Your edits are retained only while this page stays open. No resume link is generated and nothing is encrypted, stored, or sent by this prototype.'}</p>
+      <p className={`${note} mt-4`}>Sample property reference: <strong>{t.id}</strong></p>
+      <div className="mt-5 flex flex-wrap justify-end gap-2"><Button onClick={() => dialog.current?.close()}>{modal === 'help' ? 'Close' : 'Keep editing'}</Button>{modal === 'save' && <Button variant="dark" onClick={() => { dialog.current?.close(); chooseView('paused') }}>Pause application</Button>}</div>
+    </dialog>
+  </div>
+}
+
+export default App
