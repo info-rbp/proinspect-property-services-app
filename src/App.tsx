@@ -150,7 +150,7 @@ function Safeguards({ template }: { template: Template }) {
 
 const applicationSteps = [
   { id: 'applicants', label: 'Applicants', title: 'Applicant details', description: 'Choose how many people are applying and enter their contact details.', icon: 'user' },
-  { id: 'preferences', label: 'Preferences', title: 'Rental preferences', description: 'Tell us when you’d like to move in, your preferred rental term, and whether you’ve viewed the property.', icon: 'calendar' },
+  { id: 'preferences', label: 'Preferences', title: 'Rental preferences', description: 'Tell us when you’d like to move in, your preferred rental term, and whether you’ve viewed the property. The property owner/manager will attempt to accommodate requests.', icon: 'calendar' },
   { id: 'pets', label: 'Pets & vehicles', title: 'Pets and vehicles', description: 'Enter pet and vehicle details for each applicant.', icon: 'home' },
   { id: 'rental', label: 'Rental history', title: 'Rental & residential history', description: 'Tell us about your current living arrangement and rental history.', icon: 'home' },
   { id: 'income', label: 'Income', title: 'Employment & income', description: 'Choose your primary income source to see the fields that apply to you.', icon: 'wallet' },
