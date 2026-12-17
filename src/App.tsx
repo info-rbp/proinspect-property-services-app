@@ -331,27 +331,10 @@ function App() {
       </div>
     </header>
 
-    <div className="border-b border-line bg-white print:hidden">
-      <div className={`${shell} flex flex-wrap items-center gap-x-4 gap-y-2 py-2.5 min-[1180px]:flex-nowrap`}>
-        <div className={`${eyebrow} flex items-center gap-2 text-link`}><Icon name="layers" /> Prototype</div>
-        <div role="group" aria-label="Application template" className="flex flex-wrap gap-1 lg:border-l lg:border-line lg:pl-4 min-[1180px]:shrink-0 min-[1180px]:flex-nowrap">
-          {(Object.keys(templates) as Template[]).map(key => <Button key={key} aria-pressed={template === key} variant="quiet" className={template === key ? 'border-line bg-sage' : ''} onClick={() => {
-            if (key === template) return
-            setTemplate(key); setStep(0); setSnapshot(null); setInvite({ name: '', email: '' }); chooseView('form')
-          }}>{templates[key].label}</Button>)}
-        </div>
-        <div className="flex flex-wrap items-center gap-1 lg:ml-auto min-[1180px]:shrink-0 min-[1180px]:flex-nowrap">
-          {residential && <div role="group" aria-label="Applicant perspective" className="flex flex-wrap gap-1 min-[1180px]:flex-nowrap">
-            {([['form', 'Primary applicant'], ['co', 'Co-applicant']] as const).map(([key, label]) => <Button key={key} aria-pressed={view === key} variant="quiet" className={view === key ? 'border-line bg-sage' : ''} onClick={() => chooseView(key)}>{label}</Button>)}
-          </div>}
-          <Button className="lg:ml-2" onClick={previewHandoff}><Icon name={view === 'handoff' ? 'back' : 'file'} /> {view === 'handoff' ? 'Back to application' : 'Handoff preview'}</Button>
-        </div>
-      </div>
-    </div>
+    <div className="border-b border-line bg-white print:hidden" />
 
     <main className={`${shell} flex-1 pb-14 print:p-0`}>
       <div className="pb-7 pt-6 sm:pb-8 sm:pt-7 print:hidden">
-        <nav aria-label="Breadcrumb" className="mb-5 flex flex-wrap items-center gap-2 text-sm text-copy"><span>Application portal</span><Icon name="chevron" className="size-3" /><span aria-current="page" className="font-[650] text-link">{t.label}</span></nav>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className={`${eyebrow} mb-2 text-link`}>{view === 'form' ? `${t.label} application` : 'Application preview'}</p>
