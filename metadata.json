@@ -1,0 +1,8 @@
+{
+  "name": "ProInspect Bookings",
+  "description": "Property inspection and property services booking platform for ProInspect Property Services in Western Australia.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
