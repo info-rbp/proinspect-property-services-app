@@ -266,7 +266,7 @@ function App() {
           { name: 'inspection', label: `Have you inspected the ${residential ? 'property' : 'room'}?`, items: ['Yes — Attended an open home', 'Yes — Attended a private viewing', 'No — Viewed a video walkthrough', 'No — I’d like to request a viewing'], wide: true },
         ])}
         {residential ? <>
-          <section className="space-y-4 border-t border-line pt-5"><h3 className="text-lg font-[650] tracking-tight">Pets & vehicles</h3>
+          <section className="space-y-4 border-t border-line pt-5"><h3 className="text-lg font-[650] tracking-tight">Pets</h3>
             {fields([{ name: 'pets', label: 'Will you be applying with pets?', items: ['Yes', 'No'] }, { name: 'vehicles', label: 'Vehicles' }, ...(values.pets === 'Yes' ? [{ name: 'petDetails', label: 'Pet details (type, breed, age)', wide: true } as const] : [])])}
           </section>
           <section className="space-y-4 border-t border-line pt-5">
@@ -362,7 +362,7 @@ function App() {
             </div>
           </form>
         </div>
-        <aside className="min-w-0 space-y-5"><PropertyCard template={template} /><Safeguards template={template} /></aside>
+        <aside className="min-w-0 space-y-5"><PropertyCard template={template} /></aside>
       </div>}
 
       {view === 'co' && <div className={`${card} max-w-3xl space-y-5 p-5 sm:p-8`}>
