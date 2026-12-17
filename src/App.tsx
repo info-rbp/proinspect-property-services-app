@@ -62,27 +62,32 @@ const dateInput = (days: number) => {
 const renting = 'Renting via agency / landlord'
 const contractor = 'Self-employed / contractor'
 const otherIncome = 'Student / savings / other'
+type Vehicle = { id: string; rego: string; make: string; model: string; year: string }
+type ApplicantExtras = { pets: string; petDetails: string; parksVehicle: string; vehicles: Vehicle[] }
+const emptyExtras: ApplicantExtras = { pets: 'No', petDetails: '', parksVehicle: 'No', vehicles: [] }
+const newVehicle = (): Vehicle => ({ id: crypto.randomUUID(), rego: '', make: '', model: '', year: '' })
+const validVehicles = ({ parksVehicle, vehicles }: ApplicantExtras) => parksVehicle !== 'Yes' || (vehicles.length > 0 && vehicles.every(({ rego, make, model, year }) =>
+  Boolean(rego.trim() && make.trim() && model.trim()) && /^\d{4}$/.test(year) && Number(year) >= 1886 && Number(year) <= new Date().getFullYear() + 1))
 const initialValues = {
+  ...emptyExtras,
   first: 'Jordan', last: 'Taylor', email: 'jordan.taylor@example.com', phone: '0400 000 000',
   move: '', term: '12 months', inspection: 'Yes — Attended an open home',
-  pets: 'Yes', petDetails: 'One medium Groodle, 4 years old and house-trained', vehicles: 'One vehicle',
+  pets: 'Yes', petDetails: 'One medium Groodle, 4 years old and house-trained',
   living: renting, address: 'Sample residence, Subiaco WA', time: '2 years, 4 months', currentRent: '580', manager: 'Sample Property Manager', managerEmail: 'manager@example.com', reason: 'Moving closer to work and looking for a home with a courtyard.',
   employment: 'Full-time employed', employer: 'Example Engineering', role: 'Project Coordinator', business: '', abn: '', funding: '', income: '1650', start: '2023-08-01',
   ref1Name: 'Samira Patel', ref1Role: 'Current Property Manager', ref1Phone: '0400 000 001', ref2Name: 'David Chen', ref2Role: 'Line Manager', ref2Phone: '0400 000 002',
   routine: 'Weekday work hours, quiet weeknights.', cleaning: 'Happy to share a weekly roster for common areas.', quiet: 'Comfortable with 10 pm to 7 am quiet hours.', smoking: 'Non-smoker',
 }
 type Values = typeof initialValues
-type FieldName = keyof Values
+type FieldName = Exclude<keyof Values, 'vehicles'>
 type FieldSpec = { name: FieldName; label: string; type?: string; items?: string[]; wide?: boolean; required?: boolean; readOnly?: boolean }
 type DemoDoc = { id: string; name: string; category: string; status: 'Clean sample' | 'Simulating scan' | 'Blocked sample' }
-type ApplicantExtras = Pick<Values, 'pets' | 'petDetails' | 'vehicles'>
 type CoApplicant = ApplicantExtras & { id: string; name: string; email: string; employer: string; income: string; complete: boolean }
 type Draft = { values: Values; docs: DemoDoc[]; co: CoApplicant[]; applicantCount: number; declarations: boolean[] }
 const maxApplicants = 10
-const emptyExtras: ApplicantExtras = { pets: 'No', petDetails: '', vehicles: '' }
 const applicantLabel = (name: string, index: number) => name.trim() || `Co-applicant ${index + 1}`
 const validApplicantContact = ({ name, email }: CoApplicant) => Boolean(name.trim()) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
-const hasApplicantDetails = (item: CoApplicant) => [item.name, item.email, item.employer, item.income, item.petDetails, item.vehicles].some(value => value.trim()) || item.pets === 'Yes' || item.complete
+const hasApplicantDetails = (item: CoApplicant) => [item.name, item.email, item.employer, item.income, item.petDetails].some(value => value.trim()) || item.pets === 'Yes' || item.parksVehicle === 'Yes' || item.vehicles.length > 0 || item.complete
 const categories = ['Photo identification', 'Proof of income', 'Rental history ledger', 'Bank statement']
 function makeDraft(template: Template): Draft {
   return {
@@ -103,14 +108,45 @@ function Field({ label, value, update, type = 'text', items, wide, required, rea
   </label>
 }
 
-function PetsAndVehicles({ label, applicant, update }: { label: string; applicant: ApplicantExtras; update: (field: keyof ApplicantExtras, value: string) => void }) {
-  return <fieldset className="min-w-0 space-y-3 rounded-panel border border-line bg-stone p-4">
+function PetsAndVehicles({ label, applicant, update }: { label: string; applicant: ApplicantExtras; update: (changes: Partial<ApplicantExtras>) => void }) {
+  const vehicleSection = useRef<HTMLFieldSetElement>(null)
+  const addButton = useRef<HTMLButtonElement>(null)
+  const { parksVehicle, vehicles, pets, petDetails } = applicant
+
+  function addVehicle() {
+    const vehicle = newVehicle()
+    update({ vehicles: [...vehicles, vehicle] })
+    requestAnimationFrame(() => vehicleSection.current?.querySelector<HTMLInputElement>(`[data-vehicle="${vehicle.id}"] input`)?.focus())
+  }
+
+  return <fieldset className="min-w-0 space-y-4 rounded-panel border border-line p-4 sm:p-5">
     <legend className="max-w-full px-1 text-sm font-[700] break-words">{label}</legend>
-    <div className={grid}>
-      <Field label="Will you bring any pets?" value={applicant.pets} items={['No', 'Yes']} update={value => update('pets', value)} />
-      <Field label="Vehicles (optional)" value={applicant.vehicles} update={value => update('vehicles', value)} />
-      {applicant.pets === 'Yes' && <Field label="Pet details (type, breed, age)" value={applicant.petDetails} update={value => update('petDetails', value)} wide />}
-    </div>
+    <fieldset ref={vehicleSection} className="min-w-0 space-y-4 rounded-panel border border-line bg-stone p-4">
+      <legend className="px-1 text-sm font-[700]">Vehicles</legend>
+      <Field label="Will you park a vehicle at the property?" value={parksVehicle} items={['No', 'Yes']} update={value => update({
+        parksVehicle: value, ...(value === 'Yes' && vehicles.length === 0 ? { vehicles: [newVehicle()] } : {}),
+      })} />
+      {parksVehicle === 'Yes' && <>
+        {vehicles.map((vehicle, i) => <fieldset key={vehicle.id} data-vehicle={vehicle.id} className="min-w-0 rounded-panel border border-line bg-white p-4">
+          <legend className="px-1 text-sm font-[700]">Vehicle {i + 1}</legend>
+          <div className={grid}>{([
+            ['rego', 'Rego number', 'text'], ['make', 'Make', 'text'], ['model', 'Model', 'text'], ['year', 'Year', 'number'],
+          ] as const).map(([field, text, type]) => <Field key={field} label={text} value={vehicle[field]} type={type} required update={value => update({
+            vehicles: vehicles.map(item => item.id === vehicle.id ? { ...item, [field]: value } : item),
+          })} />)}</div>
+          {vehicles.length > 1 && <Button variant="quiet" className="mt-2" aria-label={`Remove vehicle ${i + 1}`} onClick={() => {
+            update({ vehicles: vehicles.filter(item => item.id !== vehicle.id) })
+            addButton.current?.focus()
+          }}>Remove vehicle</Button>}
+        </fieldset>)}
+        <Button ref={addButton} onClick={addVehicle}><Icon name="plus" /> Add another vehicle</Button>
+      </>}
+    </fieldset>
+    <fieldset className="min-w-0 space-y-4 rounded-panel border border-line bg-stone p-4">
+      <legend className="px-1 text-sm font-[700]">Pets</legend>
+      <Field label="Will you bring any pets?" value={pets} items={['No', 'Yes']} update={value => update({ pets: value })} />
+      {pets === 'Yes' && <Field label="Pet details (type, breed, age)" value={petDetails} update={value => update({ petDetails: value })} />}
+    </fieldset>
   </fieldset>
 }
 
@@ -268,7 +304,7 @@ function App() {
   function updateCoApplicant(id: string, change: Partial<CoApplicant>) {
     updateDraft(data => ({ ...data, co: data.co.map(item => item.id === id ? { ...item, ...change, complete: false } : item) }))
     if ('name' in change || 'email' in change) markIncomplete(0)
-    if ('pets' in change || 'petDetails' in change || 'vehicles' in change) markIncomplete(steps.findIndex(item => item.id === 'pets'))
+    if ('pets' in change || 'petDetails' in change || 'vehicles' in change || 'parksVehicle' in change) markIncomplete(steps.findIndex(item => item.id === 'pets'))
   }
   function simulateDocument(blocked: boolean) {
     const id = crypto.randomUUID()
@@ -278,6 +314,11 @@ function App() {
   }
   function handleAdvance(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if ((isReview || currentStep.id === 'pets') && residential && ![values, ...draft.co].every(validVehicles)) {
+      if (isReview) chooseStep(steps.findIndex(item => item.id === 'pets'))
+      setMessage('Enter the rego number, make, model and a valid four-digit year for each vehicle you plan to park at the property.')
+      return
+    }
     if (isReview) {
       if (draft.declarations.some(value => !value)) { setMessage('Please check all four declarations before submitting the demo.'); return }
       if (draft.docs.some(doc => doc.status !== 'Clean sample')) { setMessage('Wait for the simulated scan to finish and remove any blocked samples.'); return }
@@ -339,11 +380,11 @@ function App() {
         )}
       </>
       case 'pets': return <>
-        <PetsAndVehicles label="Primary applicant" applicant={values} update={(field, value) => {
-          updateDraft(data => ({ ...data, values: { ...data.values, [field]: value } }))
+        <PetsAndVehicles label="Primary applicant" applicant={values} update={changes => {
+          updateDraft(data => ({ ...data, values: { ...data.values, ...changes } }))
           markIncomplete(step)
         }} />
-        {draft.co.map((item, i) => <PetsAndVehicles key={item.id} label={applicantLabel(item.name, i)} applicant={item} update={(field, value) => updateCoApplicant(item.id, { [field]: value })} />)}
+        {draft.co.map((item, i) => <PetsAndVehicles key={item.id} label={applicantLabel(item.name, i)} applicant={item} update={changes => updateCoApplicant(item.id, changes)} />)}
       </>
       case 'preferences': return fields([
             { name: 'move', label: 'Preferred move-in date', type: 'date', required: true }, { name: 'term', label: 'Preferred term', items: ['12 months', '6 months', 'Month-to-Month'] },
