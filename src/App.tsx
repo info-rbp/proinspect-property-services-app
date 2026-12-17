@@ -80,6 +80,9 @@ type CoApplicant = ApplicantExtras & { id: string; name: string; email: string; 
 type Draft = { values: Values; docs: DemoDoc[]; co: CoApplicant[]; applicantCount: number; declarations: boolean[] }
 const maxApplicants = 10
 const emptyExtras: ApplicantExtras = { pets: 'No', petDetails: '', vehicles: '' }
+const applicantLabel = (name: string, index: number) => name.trim() || `Co-applicant ${index + 1}`
+const validApplicantContact = ({ name, email }: CoApplicant) => Boolean(name.trim()) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+const hasApplicantDetails = (item: CoApplicant) => [item.name, item.email, item.employer, item.income, item.petDetails, item.vehicles].some(value => value.trim()) || item.pets === 'Yes' || item.complete
 const categories = ['Photo identification', 'Proof of income', 'Rental history ledger', 'Bank statement']
 function makeDraft(template: Template): Draft {
   return {
@@ -100,9 +103,9 @@ function Field({ label, value, update, type = 'text', items, wide, required, rea
   </label>
 }
 
-function PetsAndVehicles({ applicant, update }: { applicant: ApplicantExtras; update: (field: keyof ApplicantExtras, value: string) => void }) {
+function PetsAndVehicles({ label, applicant, update }: { label: string; applicant: ApplicantExtras; update: (field: keyof ApplicantExtras, value: string) => void }) {
   return <fieldset className="min-w-0 space-y-3 rounded-panel border border-line bg-stone p-4">
-    <legend className="px-1 text-sm font-[700]">Pets and vehicles</legend>
+    <legend className="max-w-full px-1 text-sm font-[700] break-words">{label}</legend>
     <div className={grid}>
       <Field label="Will you bring any pets?" value={applicant.pets} items={['No', 'Yes']} update={value => update('pets', value)} />
       <Field label="Vehicles (optional)" value={applicant.vehicles} update={value => update('vehicles', value)} />
@@ -145,17 +148,29 @@ function Safeguards({ template }: { template: Template }) {
   </section>
 }
 
-function Stepper({ step, completed, select }: { step: number; completed: number[]; select: (n: number) => void }) {
-  const progress = Math.round(completed.length / 6 * 100)
+const applicationSteps = [
+  { id: 'applicants', label: 'Applicants', title: 'Applicant details', description: 'Choose how many people are applying and enter their contact details.', icon: 'user' },
+  { id: 'pets', label: 'Pets & vehicles', title: 'Pets and vehicles', description: 'Enter pet and vehicle details for each applicant.', icon: 'home' },
+  { id: 'preferences', label: 'Preferences', title: 'Rental preferences', description: 'Tell us when you’d like to move in, your preferred rental term, and whether you’ve viewed the property.', icon: 'calendar' },
+  { id: 'rental', label: 'Rental history', title: 'Rental & residential history', description: 'Tell us about your current living arrangement and rental history.', icon: 'home' },
+  { id: 'income', label: 'Income', title: 'Employment & income', description: 'Choose your primary income source to see the fields that apply to you.', icon: 'wallet' },
+  { id: 'references', label: 'References', title: 'References', description: 'Add your referees. No one will be contacted in this prototype.', icon: 'user' },
+  { id: 'documents', label: 'Documents', title: 'Supporting documents', description: 'Try the document workflow with sample files. Do not upload real identification or financial details.', icon: 'file' },
+  { id: 'review', label: 'Review', title: 'Review, notices & declarations', description: 'Check the details below and confirm the declarations to create a local demo snapshot.', icon: 'shield' },
+] as const
+type ApplicationStep = (typeof applicationSteps)[number]
+
+function Stepper({ steps, step, completed, select }: { steps: readonly ApplicationStep[]; step: number; completed: number[]; select: (n: number) => void }) {
+  const progress = Math.round(completed.length / steps.length * 100)
   return <nav aria-label="Application steps" className={`${card} p-4 sm:px-6 sm:py-5`}>
     <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
       <span className={`${eyebrow} text-link`}>Application progress</span><span className="text-sm font-[650] text-copy">{progress}% complete</span>
     </div>
     <div role="progressbar" aria-label="Application completion" aria-valuenow={progress} className="mb-4 h-1 w-full overflow-hidden rounded-full bg-sage"><div className="h-full bg-teal transition-[width]" style={{ width: `${progress}%` }} /></div>
-    <ol className="grid grid-cols-2 gap-1.5 min-[390px]:grid-cols-3 md:grid-cols-6">
-      {['Personal', 'Rental', 'Income', 'References', 'Documents', 'Review'].map((name, i) => <li key={name} className="min-w-0">
-        <button type="button" onClick={() => select(i)} aria-current={i === step ? 'step' : undefined} className={`flex min-h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-panel border px-1 py-1.5 text-sm font-[650] md:flex-col min-[1200px]:flex-row ${i === step ? 'border-teal bg-sage text-link' : 'border-transparent text-copy hover:bg-stone'}`}>
-          <span className={`flex size-5 shrink-0 items-center justify-center rounded-full text-xs ${i === step || completed.includes(i) ? 'bg-deep text-white' : 'bg-sage text-link'}`}>{completed.includes(i) && i !== step ? <><Icon name="check" className="size-3" /><span className="sr-only">Complete</span></> : i + 1}</span>{name}
+    <ol className="grid grid-cols-2 gap-1.5 sm:grid-cols-4 min-[1280px]:grid-cols-8">
+      {steps.map(({ id, label }, i) => <li key={id} className="min-w-0">
+        <button type="button" onClick={() => select(i)} aria-current={i === step ? 'step' : undefined} className={`flex min-h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-panel border px-1 py-1.5 text-center text-sm font-[650] min-[1280px]:flex-col ${i === step ? 'border-teal bg-sage text-link' : 'border-transparent text-copy hover:bg-stone'}`}>
+          <span className={`flex size-5 shrink-0 items-center justify-center rounded-full text-xs ${i === step || completed.includes(i) ? 'bg-deep text-white' : 'bg-sage text-link'}`}>{completed.includes(i) && i !== step ? <><Icon name="check" className="size-3" /><span className="sr-only">Complete</span></> : i + 1}</span>{label}
         </button>
       </li>)}
     </ol>
@@ -175,7 +190,7 @@ function Summary({ draft, template, extended = false }: { draft: Draft; template
     ['Primary applicant', `${v.first} ${v.last}`], ['Move-in and term', `${v.move ? dateDisplay(new Date(`${v.move}T12:00`)) : 'Not provided'} · ${v.term}`],
     ['Weekly income', `$${v.income || '0'} · ${v.employment}`], ['Supporting documents', `${docs.filter(doc => doc.status === 'Clean sample').length} clean samples`],
     ['Total applicants', String(draft.applicantCount)],
-    ...(template === 'Residential' && draft.applicantCount > 1 ? [['Co-applicants added', `${co.length} of ${draft.applicantCount - 1}`]] : []),
+    ...(template === 'Residential' && draft.applicantCount > 1 ? [['Co-applicant contact details', `${co.filter(validApplicantContact).length} of ${draft.applicantCount - 1} complete`]] : []),
     ['Application fee', '$0.00 AUD'],
     ...(extended ? [['Email', v.email], ['Phone', v.phone], ['Inspection status', v.inspection], ['Living arrangement', v.living], ['Current residence', v.address], ...(v.living === renting ? [['Current weekly rent', `$${v.currentRent}`]] : []), ...(v.employment === contractor ? [['Business', v.business]] : v.employment === otherIncome ? [['Funding source', v.funding]] : [['Employer', v.employer]])] : []),
   ]
@@ -192,7 +207,6 @@ function App() {
   const [snapshot, setSnapshot] = useState<{ reference: string; data: Draft } | null>(null)
   const [modal, setModal] = useState<'help' | 'save' | 'applicant-count'>('help')
   const [pendingCount, setPendingCount] = useState(1)
-  const [invite, setInvite] = useState({ name: '', email: '' })
   const [coId, setCoId] = useState('alex')
   const [category, setCategory] = useState(categories[0])
   const [message, setMessage] = useState('')
@@ -205,7 +219,9 @@ function App() {
   const residential = template === 'Residential'
   const completed = completedByTemplate[template]
   const co = draft.co.find(item => item.id === coId) ?? draft.co[0]
-  const remainingInvites = draft.applicantCount - 1 - draft.co.length
+  const steps = residential ? applicationSteps : applicationSteps.filter(item => item.id !== 'pets')
+  const currentStep = steps[step]
+  const isReview = currentStep.id === 'review'
 
   function updateDraft(change: (previous: Draft) => Draft, key = template) {
     setDrafts(prev => ({ ...prev, [key]: change(prev[key]) }))
@@ -230,31 +246,29 @@ function App() {
       if (dialog.current && !dialog.current.open) dialog.current.showModal()
     })
   }
-  function markPersonalIncomplete() {
-    setCompleted(prev => prev[template].includes(0) ? { ...prev, [template]: prev[template].filter(n => n !== 0) } : prev)
+  function markIncomplete(...indexes: number[]) {
+    setCompleted(prev => ({ ...prev, [template]: prev[template].filter(n => !indexes.includes(n)) }))
   }
   function applyApplicantCount(count: number) {
-    updateDraft(data => ({ ...data, applicantCount: count, co: data.co.slice(0, count - 1) }))
-    markPersonalIncomplete()
+    updateDraft(data => ({
+      ...data, applicantCount: count,
+      co: Array.from({ length: count - 1 }, (_, i) => data.co[i] ?? { ...emptyExtras, id: `co-${i + 1}`, name: '', email: '', employer: '', income: '', complete: false }),
+    }))
+    markIncomplete(0, steps.findIndex(item => item.id === 'pets'))
     setMessage('')
   }
   function chooseApplicantCount(count: number) {
-    if (count - 1 < draft.co.length) {
+    if (draft.co.slice(count - 1).some(hasApplicantDetails)) {
       setPendingCount(count)
       openModal('applicant-count')
     } else {
       applyApplicantCount(count)
     }
   }
-  function inviteApplicant() {
-    if (remainingInvites <= 0) return
-    if (!invite.name.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(invite.email.trim())) { setMessage('Enter a name and valid example email address.'); return }
-    if (draft.co.some(item => item.email.toLowerCase() === invite.email.trim().toLowerCase())) { setMessage('That email already has a demo invitation.'); return }
-    const entry = { ...emptyExtras, id: crypto.randomUUID(), name: invite.name.trim(), email: invite.email.trim(), employer: '', income: '', complete: false }
-    updateDraft(data => ({ ...data, co: [...data.co, entry] }))
-    markPersonalIncomplete()
-    setInvite({ name: '', email: '' })
-    setMessage('Demo invitation added. No email was sent.')
+  function updateCoApplicant(id: string, change: Partial<CoApplicant>) {
+    updateDraft(data => ({ ...data, co: data.co.map(item => item.id === id ? { ...item, ...change, complete: false } : item) }))
+    if ('name' in change || 'email' in change) markIncomplete(0)
+    if ('pets' in change || 'petDetails' in change || 'vehicles' in change) markIncomplete(steps.findIndex(item => item.id === 'pets'))
   }
   function simulateDocument(blocked: boolean) {
     const id = crypto.randomUUID()
@@ -264,94 +278,96 @@ function App() {
   }
   function handleAdvance(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    if (step === 5) {
+    if (isReview) {
       if (draft.declarations.some(value => !value)) { setMessage('Please check all four declarations before submitting the demo.'); return }
       if (draft.docs.some(doc => doc.status !== 'Clean sample')) { setMessage('Wait for the simulated scan to finish and remove any blocked samples.'); return }
-      if (remainingInvites > 0) { chooseStep(0); setMessage('Add the remaining co-applicants or change the applicant count before submitting.'); return }
-      const necessary = [[values.first, values.last, values.phone, values.move], [values.address], [values.income, ...(values.employment === contractor ? [values.business, values.abn] : values.employment === otherIncome ? [] : [values.employer, values.role])]]
-      const incomplete = necessary.findIndex(list => list.some(value => !value.trim()))
+      if (!draft.co.every(validApplicantContact)) { chooseStep(0); setMessage('Enter a name and valid email address for each co-applicant before submitting.'); return }
+      const requiredFields = {
+        applicants: [values.first, values.last, values.phone],
+        preferences: [values.move],
+        rental: [values.address],
+        income: [values.income, ...(values.employment === contractor ? [values.business, values.abn] : values.employment === otherIncome ? [] : [values.employer, values.role])],
+      }
+      const incomplete = steps.findIndex(({ id }) => id in requiredFields && requiredFields[id as keyof typeof requiredFields].some(value => !value.trim()))
       if (incomplete >= 0) { chooseStep(incomplete); setMessage('Complete the required fields before submitting the demo.'); return }
-      setCompleted(prev => ({ ...prev, [template]: [0, 1, 2, 3, 4, 5] }))
+      setCompleted(prev => ({ ...prev, [template]: steps.map((_, i) => i) }))
       setSnapshot({ reference: `DEMO-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`, data: structuredClone(draft) })
       chooseView('submitted')
     } else {
-      setCompleted(prev => ({ ...prev, [template]: [...new Set([...prev[template], step])] }))
+      if (currentStep.id !== 'applicants' || draft.co.every(validApplicantContact)) {
+        setCompleted(prev => ({ ...prev, [template]: [...new Set([...prev[template], step])] }))
+      }
       chooseStep(step + 1)
     }
   }
 
   const fields = (specs: FieldSpec[]) => <div className={grid}>{specs.map(({ name, ...spec }) => <Field key={name} {...spec} value={values[name]} update={value => {
     updateDraft(data => ({ ...data, values: { ...data.values, [name]: value } }))
-    if (completed.includes(step)) setCompleted(prev => ({ ...prev, [template]: prev[template].filter(n => n !== step) }))
+    if (completed.includes(step)) markIncomplete(step)
   }} />)}</div>
 
-  const stages = [
-    ['Personal details & occupancy', 'Enter your contact details and let us know when you’d like to move in.'],
-    ['Rental & residential history', 'Tell us about your current living arrangement and rental history.'],
-    ['Employment & income', 'Choose your primary income source to see the fields that apply to you.'],
-    [residential ? 'References' : 'References & household compatibility', 'Add your referees. No one will be contacted in this prototype.'],
-    ['Supporting documents', 'Try the document workflow with sample files. Do not upload real identification or financial details.'],
-    ['Review, notices & declarations', 'Check the details below and confirm the declarations to create a local demo snapshot.'],
-  ]
-
   function renderStage(): ReactNode {
-    switch (step) {
-      case 0: return <>
+    switch (currentStep.id) {
+      case 'applicants': return <>
         <div className={`${note} ${grid} items-end`}>
           <Field label="How many applicants will there be?" value={String(draft.applicantCount)} update={value => chooseApplicantCount(Number(value))} items={Array.from({ length: residential ? maxApplicants : 1 }, (_, i) => String(i + 1))} />
-          <p>{residential ? 'Include yourself in the total. Each applicant enters their own pet and vehicle details.' : 'This room is for one occupant. Co-applicants cannot be added.'}</p>
+          <p>{residential ? 'Include yourself in the total. One section will appear for each additional applicant.' : 'This room is for one occupant. Co-applicants cannot be added.'}</p>
         </div>
         <section className="space-y-4">
           <h3 className="text-lg font-[650] tracking-tight">Primary applicant</h3>
+          <p className={note}><strong>Primary contact:</strong> The primary applicant will be the one contacted about this rental application. This prototype does not send messages.</p>
           {fields([
             { name: 'first', label: 'First name', required: true }, { name: 'last', label: 'Last name', required: true },
             { name: 'email', label: 'Example email address', type: 'email', readOnly: true }, { name: 'phone', label: 'Mobile phone', type: 'tel', required: true },
           ])}
-          {residential && <PetsAndVehicles applicant={values} update={(field, value) => {
-            updateDraft(data => ({ ...data, values: { ...data.values, [field]: value } }))
-            markPersonalIncomplete()
-          }} />}
         </section>
-        {residential && draft.applicantCount > 1 && (
+        {draft.co.length > 0 && (
           <section className="space-y-4 border-t border-line pt-5">
-            <div><h3 className="text-lg font-[650] tracking-tight">Co-applicants</h3><p className="mt-1 text-sm leading-relaxed text-copy">{draft.co.length} of {draft.applicantCount - 1} co-applicants added. Select Preview to open an applicant’s individual details.</p></div>
-            {draft.co.map(item => <div key={item.id} className={`${note} flex flex-wrap items-center justify-between gap-2`}>
-              <div className="min-w-0 break-words"><strong>{item.name}</strong><p>{item.email}</p><p className="font-[650] text-link">{item.complete ? 'Declaration complete' : 'Awaiting completion'}</p></div>
-              <div className="flex flex-wrap"><Button variant="quiet" aria-label={`Preview ${item.name}`} onClick={() => { setCoId(item.id); chooseView('co') }}>Preview</Button><Button variant="quiet" aria-label={`Revoke invitation for ${item.name}`} onClick={() => { updateDraft(data => ({ ...data, co: data.co.filter(entry => entry.id !== item.id) })); markPersonalIncomplete(); setMessage('Demo invitation removed.') }}>Revoke</Button></div>
-            </div>)}
-            {remainingInvites > 0 && <>
-              <div className={grid}><Field label="Co-applicant name" value={invite.name} update={name => setInvite(prev => ({ ...prev, name }))} /><Field label="Co-applicant email" value={invite.email} update={email => setInvite(prev => ({ ...prev, email }))} /></div>
-              <Button onClick={inviteApplicant}><Icon name="plus" /> Add demo invitation</Button>
-            </>}
+            <div><h3 className="text-lg font-[650] tracking-tight">Co-applicants</h3><p className="mt-1 text-sm leading-relaxed text-copy">Enter a name and email for each person before submitting.</p></div>
+            {draft.co.map((item, i) => <fieldset key={item.id} className="min-w-0 rounded-panel border border-line bg-stone p-4">
+              <legend className="px-1 text-sm font-[700]">Co-applicant {i + 1}</legend>
+              <div className={grid}>
+                <Field label="Full name" value={item.name} update={name => updateCoApplicant(item.id, { name })} />
+                <Field label="Email address" type="email" value={item.email} update={email => updateCoApplicant(item.id, { email })} />
+              </div>
+              {validApplicantContact(item) && <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+                <span className="text-sm font-[650] text-link">{item.complete ? 'Declaration complete' : 'Awaiting declaration'}</span>
+                <Button variant="quiet" aria-label={`Preview ${applicantLabel(item.name, i)}`} onClick={() => { setCoId(item.id); chooseView('co') }}>Preview</Button>
+              </div>}
+            </fieldset>)}
           </section>
         )}
-        <section className="space-y-4 border-t border-line pt-5">
-          <h3 className="text-lg font-[650] tracking-tight">Rental preferences</h3>
-          {fields([
+      </>
+      case 'pets': return <>
+        <PetsAndVehicles label="Primary applicant" applicant={values} update={(field, value) => {
+          updateDraft(data => ({ ...data, values: { ...data.values, [field]: value } }))
+          markIncomplete(step)
+        }} />
+        {draft.co.map((item, i) => <PetsAndVehicles key={item.id} label={applicantLabel(item.name, i)} applicant={item} update={(field, value) => updateCoApplicant(item.id, { [field]: value })} />)}
+      </>
+      case 'preferences': return fields([
             { name: 'move', label: 'Preferred move-in date', type: 'date', required: true }, { name: 'term', label: 'Preferred term', items: ['12 months', '6 months', 'Periodic / flexible'] },
             { name: 'inspection', label: `Have you inspected the ${residential ? 'property' : 'room'}?`, items: ['Yes — Attended an open home', 'Yes — Attended a private viewing', 'No — Viewed a video walkthrough', 'No — I’d like to request a viewing'], wide: true },
-          ])}
-        </section>
-      </>
-      case 1: return <>
+      ])
+      case 'rental': return <>
         {fields([{ name: 'living', label: 'Current living arrangement', items: [renting, 'Living with family / friends', 'Homeowner'], wide: true }, { name: 'address', label: 'Current residence', required: true, wide: true }, { name: 'time', label: 'Time at residence' },
           ...(values.living === renting ? [{ name: 'currentRent', label: 'Current weekly rent (AUD)', type: 'number' }, { name: 'manager', label: 'Property manager / landlord' }, { name: 'managerEmail', label: 'Property manager / landlord email', type: 'email' }] as FieldSpec[] : []),
           { name: 'reason', label: 'Reason for moving', type: 'textarea', wide: true },
         ])}
         {values.living !== renting && <p className={note}>Landlord details aren’t required for this living arrangement. You can nominate a personal referee in the References step.</p>}
       </>
-      case 2: return fields([
+      case 'income': return fields([
         { name: 'employment', label: 'Primary income / employment status', items: ['Full-time employed', 'Part-time / casual', contractor, otherIncome], wide: true },
         ...(values.employment === contractor ? [{ name: 'business', label: 'Business name', required: true }, { name: 'abn', label: 'Australian Business Number', required: true }] as FieldSpec[] : values.employment === otherIncome ? [{ name: 'funding', label: 'Primary funding source', wide: true }] as FieldSpec[] : [{ name: 'employer', label: 'Employer / organisation', required: true }, { name: 'role', label: 'Job title / role', required: true }] as FieldSpec[]),
         { name: 'income', label: 'Net weekly income (AUD)', type: 'number', required: true }, { name: 'start', label: 'Start date', type: 'date' },
       ])
-      case 3: return <>
+      case 'references': return <>
         <div className={grid}>{([1, 2] as const).map(i => <fieldset key={i} className="min-w-0 rounded-panel border border-line bg-stone p-4"><legend className="px-1 text-sm font-[700]">Referee {i}</legend>{fields([{ name: `ref${i}Name`, label: 'Full name', wide: true }, { name: `ref${i}Role`, label: 'Relationship', wide: true }, { name: `ref${i}Phone`, label: 'Phone', type: 'tel', wide: true }])}</fieldset>)}</div>
         {!residential && <section className="space-y-4 border-t border-line pt-5"><h3 className="text-lg font-[650]">Shared living expectations</h3>{fields([
           { name: 'routine', label: 'Typical daily routine', wide: true }, { name: 'cleaning', label: 'Shared kitchen & common areas', type: 'textarea', wide: true }, { name: 'quiet', label: 'Quiet hours agreement' }, { name: 'smoking', label: 'Smoking / vaping', items: ['Non-smoker', 'Outdoor only'] },
         ])}</section>}
       </>
-      case 4: return <>
+      case 'documents': return <>
         <div className="space-y-4 rounded-panel border border-dashed border-teal bg-stone p-4 sm:p-5">
           <Field label="Document category" value={category} update={setCategory} items={categories} />
           <div className="flex flex-wrap gap-2"><Button variant="dark" onClick={() => simulateDocument(false)}><Icon name="plus" /> Add clean sample</Button><Button onClick={() => simulateDocument(true)}>Test blocked sample</Button></div>
@@ -392,7 +408,7 @@ function App() {
           <div>
             <p className={`${eyebrow} mb-2 text-link`}>{view === 'form' ? `${t.label} application` : 'Application preview'}</p>
             <h1 ref={title} tabIndex={-1} className="text-[clamp(2.4rem,4.1vw,4rem)] leading-[1.08] font-[650] tracking-[-.045em]">{pageTitles[view]}</h1>
-            <p className="mt-2.5 text-base leading-relaxed text-copy">{view === 'form' ? 'Complete your details and review your application in six simple steps.' : view === 'co' ? `Applying with ${values.first} ${values.last} for the sample property.` : 'Explore this part of the rental application using example data.'}</p>
+            <p className="mt-2.5 text-base leading-relaxed text-copy">{view === 'form' ? `Complete your details and review your application in ${steps.length} steps.` : view === 'co' ? `Applying with ${values.first} ${values.last} for the sample property.` : 'Explore this part of the rental application using example data.'}</p>
           </div>
           <span className="inline-flex items-center gap-2 rounded-panel border border-line bg-white px-3 py-2 text-sm font-[650] text-link"><span className="size-2 rounded-full bg-teal" /> {view === 'submitted' ? 'Demo submitted' : 'Session-only preview'}</span>
         </div>
@@ -400,18 +416,18 @@ function App() {
 
       {view === 'form' && <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2.18fr)_minmax(0,1fr)] lg:gap-7">
         <div className="min-w-0 space-y-5">
-          <Stepper step={step} select={chooseStep} completed={completed} />
+          <Stepper steps={steps} step={step} select={chooseStep} completed={completed} />
           <form className={`${card} p-5 sm:p-8`} onSubmit={handleAdvance}>
             <div className="mb-5 border-b border-line pb-5">
-              <div className="mb-3 flex items-center gap-2 text-link"><Icon name={step === 0 ? 'user' : step === 1 ? 'home' : step === 2 ? 'wallet' : step === 3 ? 'user' : step === 4 ? 'file' : 'shield'} className="size-4" /><span className={eyebrow}>Step {String(step + 1).padStart(2, '0')} / 06</span></div>
-              <h2 ref={stage} tabIndex={-1} className="text-[clamp(1.65rem,2.45vw,2.35rem)] leading-[1.16] font-[650] tracking-[-.035em]">{stages[step][0]}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-copy">{stages[step][1]}</p>
+              <div className="mb-3 flex items-center gap-2 text-link"><Icon name={currentStep.icon} className="size-4" /><span className={eyebrow}>Step {String(step + 1).padStart(2, '0')} / {String(steps.length).padStart(2, '0')}</span></div>
+              <h2 ref={stage} tabIndex={-1} className="text-[clamp(1.65rem,2.45vw,2.35rem)] leading-[1.16] font-[650] tracking-[-.035em]">{!residential && currentStep.id === 'references' ? 'References & household compatibility' : currentStep.title}</h2>
+              <p className="mt-2 text-sm leading-relaxed text-copy">{currentStep.description}</p>
             </div>
             <div className="space-y-6">{renderStage()}</div>
             {message && <p role="status" className={`${note} mt-5`}>{message}</p>}
             <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-5">
               {step > 0 ? <Button onClick={() => chooseStep(step - 1)}><Icon name="back" /> Back</Button> : <span className="text-sm text-copy">Draft ID: DRF-9041</span>}
-              <Button type="submit" variant="dark">{step === 5 ? 'Submit demo application' : 'Save & continue'}<Icon name={step === 5 ? 'check' : 'arrow'} /></Button>
+              <Button type="submit" variant="dark">{isReview ? 'Submit demo application' : 'Save & continue'}<Icon name={isReview ? 'check' : 'arrow'} /></Button>
             </div>
           </form>
         </div>
@@ -422,18 +438,14 @@ function App() {
         <p className={note}><strong>Co-applicant preview:</strong> These sample income and identity details are not displayed in the primary applicant view. This preview does not enforce access controls.</p>
         {co ? <>
           <h2 className="text-2xl font-[650] tracking-tight">Your individual applicant section</h2>
-          {draft.co.length > 1 && <label className="block text-sm font-[650]"><span className="mb-1.5 block">Demo participant</span><select value={co.id} className={`${control.replace(' read-only:bg-stone', '')} font-normal`} onChange={e => setCoId(e.target.value)}>{draft.co.map(item => <option key={item.id} value={item.id}>{item.name} ({item.email})</option>)}</select></label>}
+          {draft.co.length > 1 && <label className="block text-sm font-[650]"><span className="mb-1.5 block">Demo participant</span><select value={co.id} className={`${control.replace(' read-only:bg-stone', '')} font-normal`} onChange={e => setCoId(e.target.value)}>{draft.co.map((item, i) => <option key={item.id} value={item.id}>{applicantLabel(item.name, i)}</option>)}</select></label>}
           <div className={grid}>{([
             ['name', 'Full name', 'text'], ['email', 'Example email', 'email'], ['employer', 'Employer', 'text'], ['income', 'Net weekly income (AUD)', 'number'],
-          ] as const).map(([key, label, type]) => <Field key={key} label={label} type={type} value={co[key]} readOnly={key === 'email'} update={value => updateDraft(data => ({ ...data, co: data.co.map(item => item.id === co.id ? { ...item, [key]: value, complete: false } : item) }))} />)}</div>
-          <PetsAndVehicles applicant={co} update={(field, value) => {
-            updateDraft(data => ({ ...data, co: data.co.map(item => item.id === co.id ? { ...item, [field]: value, complete: false } : item) }))
-            setMessage('')
-          }} />
+          ] as const).map(([key, label, type]) => <Field key={key} label={label} type={type} value={co[key]} readOnly={key === 'email'} update={value => updateCoApplicant(co.id, { [key]: value })} />)}</div>
           <p className={note}><strong>Example documents:</strong> {co.id === 'alex' ? 'Sample identification and payslips' : 'No sample documents'}</p>
           <Button variant="dark" onClick={() => { updateDraft(data => ({ ...data, co: data.co.map(item => item.id === co.id ? { ...item, complete: true } : item) })); setMessage('Demo declaration confirmed for this session.') }}>Confirm my declaration</Button>
           {message && <p role="status" className={note}>{message}</p>}
-        </> : <p className="text-sm text-copy">No participants yet. Add a demo invitation in the primary applicant form.</p>}
+        </> : <p className="text-sm text-copy">No co-applicants yet. Increase the applicant count in the primary application to add one.</p>}
         <Button onClick={() => chooseView('form')}><Icon name="back" /> Return to primary application</Button>
       </div>}
 
@@ -465,7 +477,7 @@ function App() {
     <dialog ref={dialog} aria-labelledby="dialog-heading" className="m-auto max-h-[calc(100%-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-panel border border-line bg-white p-5 text-ink backdrop:bg-deep/70 sm:p-7" onClick={e => { if (e.target === e.currentTarget) dialog.current?.close() }}>
       {modal === 'applicant-count' ? <>
         <h2 id="dialog-heading" className="text-2xl font-[650] tracking-tight">Reduce the applicant count?</h2>
-        <p className="mt-4 text-sm leading-relaxed text-copy">This will remove the following co-applicants and their draft details: {draft.co.slice(pendingCount - 1).map(item => item.name).join(', ')}.</p>
+        <p className="mt-4 text-sm leading-relaxed text-copy">This will remove the following co-applicants and their draft details: {draft.co.slice(pendingCount - 1).map((item, i) => applicantLabel(item.name, pendingCount - 1 + i)).join(', ')}.</p>
         <div className="mt-5 flex flex-wrap justify-end gap-2">
           <Button onClick={() => dialog.current?.close()}>Keep current count</Button>
           <Button variant="dark" onClick={() => { applyApplicantCount(pendingCount); dialog.current?.close() }}>Reduce applicant count</Button>
