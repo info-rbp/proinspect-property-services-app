@@ -75,14 +75,18 @@ type Values = typeof initialValues
 type FieldName = keyof Values
 type FieldSpec = { name: FieldName; label: string; type?: string; items?: string[]; wide?: boolean; required?: boolean; readOnly?: boolean }
 type DemoDoc = { id: string; name: string; category: string; status: 'Clean sample' | 'Simulating scan' | 'Blocked sample' }
-type CoApplicant = { id: string; name: string; email: string; employer: string; income: string; complete: boolean }
-type Draft = { values: Values; docs: DemoDoc[]; co: CoApplicant[]; declarations: boolean[] }
+type ApplicantExtras = Pick<Values, 'pets' | 'petDetails' | 'vehicles'>
+type CoApplicant = ApplicantExtras & { id: string; name: string; email: string; employer: string; income: string; complete: boolean }
+type Draft = { values: Values; docs: DemoDoc[]; co: CoApplicant[]; applicantCount: number; declarations: boolean[] }
+const maxApplicants = 10
+const emptyExtras: ApplicantExtras = { pets: 'No', petDetails: '', vehicles: '' }
 const categories = ['Photo identification', 'Proof of income', 'Rental history ledger', 'Bank statement']
 function makeDraft(template: Template): Draft {
   return {
     values: { ...initialValues, move: dateInput(templates[template].days) },
     docs: ['Sample_Identification.pdf', 'Sample_Payslips.pdf', 'Sample_Rental_Ledger.pdf'].map((name, i) => ({ id: `sample-${i}`, name, category: categories[i], status: 'Clean sample' })),
-    co: [{ id: 'alex', name: 'Alex Rivera', email: 'alex.rivera@example.com', employer: 'Example Health Services', income: '1480', complete: true }],
+    applicantCount: template === 'Residential' ? 2 : 1,
+    co: template === 'Residential' ? [{ ...emptyExtras, id: 'alex', name: 'Alex Rivera', email: 'alex.rivera@example.com', employer: 'Example Health Services', income: '1480', complete: true }] : [],
     declarations: [true, true, true, false],
   }
 }
@@ -94,6 +98,17 @@ function Field({ label, value, update, type = 'text', items, wide, required, rea
       : type === 'textarea' ? <textarea className={`${control} resize-y font-normal`} rows={3} value={value} required={required} onChange={e => update(e.target.value)} />
       : <input className={`${control} font-normal`} type={type} value={value} required={required} readOnly={readOnly} min={type === 'number' ? '0' : undefined} onChange={e => update(e.target.value)} />}
   </label>
+}
+
+function PetsAndVehicles({ applicant, update }: { applicant: ApplicantExtras; update: (field: keyof ApplicantExtras, value: string) => void }) {
+  return <fieldset className="min-w-0 space-y-3 rounded-panel border border-line bg-stone p-4">
+    <legend className="px-1 text-sm font-[700]">Pets and vehicles</legend>
+    <div className={grid}>
+      <Field label="Will you bring any pets?" value={applicant.pets} items={['No', 'Yes']} update={value => update('pets', value)} />
+      <Field label="Vehicles (optional)" value={applicant.vehicles} update={value => update('vehicles', value)} />
+      {applicant.pets === 'Yes' && <Field label="Pet details (type, breed, age)" value={applicant.petDetails} update={value => update('petDetails', value)} wide />}
+    </div>
+  </fieldset>
 }
 
 function PropertyCard({ template }: { template: Template }) {
@@ -159,7 +174,8 @@ function Summary({ draft, template, extended = false }: { draft: Draft; template
   const rows = [
     ['Primary applicant', `${v.first} ${v.last}`], ['Move-in and term', `${v.move ? dateDisplay(new Date(`${v.move}T12:00`)) : 'Not provided'} · ${v.term}`],
     ['Weekly income', `$${v.income || '0'} · ${v.employment}`], ['Supporting documents', `${docs.filter(doc => doc.status === 'Clean sample').length} clean samples`],
-    ...(template === 'Residential' ? [['Co-applicants', `${co.length} participant${co.length === 1 ? '' : 's'}`]] : []),
+    ['Total applicants', String(draft.applicantCount)],
+    ...(template === 'Residential' && draft.applicantCount > 1 ? [['Co-applicants added', `${co.length} of ${draft.applicantCount - 1}`]] : []),
     ['Application fee', '$0.00 AUD'],
     ...(extended ? [['Email', v.email], ['Phone', v.phone], ['Inspection status', v.inspection], ['Living arrangement', v.living], ['Current residence', v.address], ...(v.living === renting ? [['Current weekly rent', `$${v.currentRent}`]] : []), ...(v.employment === contractor ? [['Business', v.business]] : v.employment === otherIncome ? [['Funding source', v.funding]] : [['Employer', v.employer]])] : []),
   ]
@@ -174,7 +190,8 @@ function App() {
   const [view, setView] = useState<'form' | 'co' | 'handoff' | 'submitted' | 'paused'>('form')
   const [handoffBack, setHandoffBack] = useState<'form' | 'co' | 'submitted' | 'paused'>('form')
   const [snapshot, setSnapshot] = useState<{ reference: string; data: Draft } | null>(null)
-  const [modal, setModal] = useState<'help' | 'save'>('help')
+  const [modal, setModal] = useState<'help' | 'save' | 'applicant-count'>('help')
+  const [pendingCount, setPendingCount] = useState(1)
   const [invite, setInvite] = useState({ name: '', email: '' })
   const [coId, setCoId] = useState('alex')
   const [category, setCategory] = useState(categories[0])
@@ -188,6 +205,7 @@ function App() {
   const residential = template === 'Residential'
   const completed = completedByTemplate[template]
   const co = draft.co.find(item => item.id === coId) ?? draft.co[0]
+  const remainingInvites = draft.applicantCount - 1 - draft.co.length
 
   function updateDraft(change: (previous: Draft) => Draft, key = template) {
     setDrafts(prev => ({ ...prev, [key]: change(prev[key]) }))
@@ -208,14 +226,33 @@ function App() {
   }
   function openModal(next: typeof modal) {
     setModal(next)
-    dialog.current?.showModal()
+    requestAnimationFrame(() => {
+      if (dialog.current && !dialog.current.open) dialog.current.showModal()
+    })
+  }
+  function markPersonalIncomplete() {
+    setCompleted(prev => prev[template].includes(0) ? { ...prev, [template]: prev[template].filter(n => n !== 0) } : prev)
+  }
+  function applyApplicantCount(count: number) {
+    updateDraft(data => ({ ...data, applicantCount: count, co: data.co.slice(0, count - 1) }))
+    markPersonalIncomplete()
+    setMessage('')
+  }
+  function chooseApplicantCount(count: number) {
+    if (count - 1 < draft.co.length) {
+      setPendingCount(count)
+      openModal('applicant-count')
+    } else {
+      applyApplicantCount(count)
+    }
   }
   function inviteApplicant() {
-    if (draft.co.length >= 9) { setMessage('This template allows at most nine co-applicants.'); return }
+    if (remainingInvites <= 0) return
     if (!invite.name.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(invite.email.trim())) { setMessage('Enter a name and valid example email address.'); return }
     if (draft.co.some(item => item.email.toLowerCase() === invite.email.trim().toLowerCase())) { setMessage('That email already has a demo invitation.'); return }
-    const entry = { id: crypto.randomUUID(), name: invite.name.trim(), email: invite.email.trim(), employer: '', income: '', complete: false }
+    const entry = { ...emptyExtras, id: crypto.randomUUID(), name: invite.name.trim(), email: invite.email.trim(), employer: '', income: '', complete: false }
     updateDraft(data => ({ ...data, co: [...data.co, entry] }))
+    markPersonalIncomplete()
     setInvite({ name: '', email: '' })
     setMessage('Demo invitation added. No email was sent.')
   }
@@ -230,6 +267,7 @@ function App() {
     if (step === 5) {
       if (draft.declarations.some(value => !value)) { setMessage('Please check all four declarations before submitting the demo.'); return }
       if (draft.docs.some(doc => doc.status !== 'Clean sample')) { setMessage('Wait for the simulated scan to finish and remove any blocked samples.'); return }
+      if (remainingInvites > 0) { chooseStep(0); setMessage('Add the remaining co-applicants or change the applicant count before submitting.'); return }
       const necessary = [[values.first, values.last, values.phone, values.move], [values.address], [values.income, ...(values.employment === contractor ? [values.business, values.abn] : values.employment === otherIncome ? [] : [values.employer, values.role])]]
       const incomplete = necessary.findIndex(list => list.some(value => !value.trim()))
       if (incomplete >= 0) { chooseStep(incomplete); setMessage('Complete the required fields before submitting the demo.'); return }
@@ -259,26 +297,41 @@ function App() {
   function renderStage(): ReactNode {
     switch (step) {
       case 0: return <>
-        {fields([
-          { name: 'first', label: 'First name', required: true }, { name: 'last', label: 'Last name', required: true },
-          { name: 'email', label: 'Example email address', type: 'email', readOnly: true }, { name: 'phone', label: 'Mobile phone', type: 'tel', required: true },
-          { name: 'move', label: 'Preferred move-in date', type: 'date', required: true }, { name: 'term', label: 'Preferred term', items: ['12 months', '6 months', 'Periodic / flexible'] },
-          { name: 'inspection', label: `Have you inspected the ${residential ? 'property' : 'room'}?`, items: ['Yes — Attended an open home', 'Yes — Attended a private viewing', 'No — Viewed a video walkthrough', 'No — I’d like to request a viewing'], wide: true },
-        ])}
-        {residential ? <>
-          <section className="space-y-4 border-t border-line pt-5"><h3 className="text-lg font-[650] tracking-tight">Pets</h3>
-            {fields([{ name: 'pets', label: 'Will you be applying with pets?', items: ['Yes', 'No'] }, { name: 'vehicles', label: 'Vehicles' }, ...(values.pets === 'Yes' ? [{ name: 'petDetails', label: 'Pet details (type, breed, age)', wide: true } as const] : [])])}
-          </section>
+        <div className={`${note} ${grid} items-end`}>
+          <Field label="How many applicants will there be?" value={String(draft.applicantCount)} update={value => chooseApplicantCount(Number(value))} items={Array.from({ length: residential ? maxApplicants : 1 }, (_, i) => String(i + 1))} />
+          <p>{residential ? 'Include yourself in the total. Each applicant enters their own pet and vehicle details.' : 'This room is for one occupant. Co-applicants cannot be added.'}</p>
+        </div>
+        <section className="space-y-4">
+          <h3 className="text-lg font-[650] tracking-tight">Primary applicant</h3>
+          {fields([
+            { name: 'first', label: 'First name', required: true }, { name: 'last', label: 'Last name', required: true },
+            { name: 'email', label: 'Example email address', type: 'email', readOnly: true }, { name: 'phone', label: 'Mobile phone', type: 'tel', required: true },
+          ])}
+          {residential && <PetsAndVehicles applicant={values} update={(field, value) => {
+            updateDraft(data => ({ ...data, values: { ...data.values, [field]: value } }))
+            markPersonalIncomplete()
+          }} />}
+        </section>
+        {residential && draft.applicantCount > 1 && (
           <section className="space-y-4 border-t border-line pt-5">
-            <div><h3 className="text-lg font-[650] tracking-tight">Co-applicants</h3><p className="mt-1 text-sm leading-relaxed text-copy">Add up to nine demo co-applicants. Only contact and completion details appear here.</p></div>
+            <div><h3 className="text-lg font-[650] tracking-tight">Co-applicants</h3><p className="mt-1 text-sm leading-relaxed text-copy">{draft.co.length} of {draft.applicantCount - 1} co-applicants added. Select Preview to open an applicant’s individual details.</p></div>
             {draft.co.map(item => <div key={item.id} className={`${note} flex flex-wrap items-center justify-between gap-2`}>
               <div className="min-w-0 break-words"><strong>{item.name}</strong><p>{item.email}</p><p className="font-[650] text-link">{item.complete ? 'Declaration complete' : 'Awaiting completion'}</p></div>
-              <div className="flex flex-wrap"><Button variant="quiet" onClick={() => { setCoId(item.id); chooseView('co') }}>Preview</Button><Button variant="quiet" onClick={() => { updateDraft(data => ({ ...data, co: data.co.filter(entry => entry.id !== item.id) })); setMessage('Demo invitation removed.') }}>Revoke</Button></div>
+              <div className="flex flex-wrap"><Button variant="quiet" aria-label={`Preview ${item.name}`} onClick={() => { setCoId(item.id); chooseView('co') }}>Preview</Button><Button variant="quiet" aria-label={`Revoke invitation for ${item.name}`} onClick={() => { updateDraft(data => ({ ...data, co: data.co.filter(entry => entry.id !== item.id) })); markPersonalIncomplete(); setMessage('Demo invitation removed.') }}>Revoke</Button></div>
             </div>)}
-            <div className={grid}><Field label="Co-applicant name" value={invite.name} update={name => setInvite(prev => ({ ...prev, name }))} /><Field label="Co-applicant email" value={invite.email} update={email => setInvite(prev => ({ ...prev, email }))} /></div>
-            <Button onClick={inviteApplicant}><Icon name="plus" /> Add demo invitation</Button>
+            {remainingInvites > 0 && <>
+              <div className={grid}><Field label="Co-applicant name" value={invite.name} update={name => setInvite(prev => ({ ...prev, name }))} /><Field label="Co-applicant email" value={invite.email} update={email => setInvite(prev => ({ ...prev, email }))} /></div>
+              <Button onClick={inviteApplicant}><Icon name="plus" /> Add demo invitation</Button>
+            </>}
           </section>
-        </> : <p className={note}><strong>Room capacity:</strong> This room is for one occupant. Co-applicants cannot be added.</p>}
+        )}
+        <section className="space-y-4 border-t border-line pt-5">
+          <h3 className="text-lg font-[650] tracking-tight">Rental preferences</h3>
+          {fields([
+            { name: 'move', label: 'Preferred move-in date', type: 'date', required: true }, { name: 'term', label: 'Preferred term', items: ['12 months', '6 months', 'Periodic / flexible'] },
+            { name: 'inspection', label: `Have you inspected the ${residential ? 'property' : 'room'}?`, items: ['Yes — Attended an open home', 'Yes — Attended a private viewing', 'No — Viewed a video walkthrough', 'No — I’d like to request a viewing'], wide: true },
+          ])}
+        </section>
       </>
       case 1: return <>
         {fields([{ name: 'living', label: 'Current living arrangement', items: [renting, 'Living with family / friends', 'Homeowner'], wide: true }, { name: 'address', label: 'Current residence', required: true, wide: true }, { name: 'time', label: 'Time at residence' },
@@ -373,6 +426,10 @@ function App() {
           <div className={grid}>{([
             ['name', 'Full name', 'text'], ['email', 'Example email', 'email'], ['employer', 'Employer', 'text'], ['income', 'Net weekly income (AUD)', 'number'],
           ] as const).map(([key, label, type]) => <Field key={key} label={label} type={type} value={co[key]} readOnly={key === 'email'} update={value => updateDraft(data => ({ ...data, co: data.co.map(item => item.id === co.id ? { ...item, [key]: value, complete: false } : item) }))} />)}</div>
+          <PetsAndVehicles applicant={co} update={(field, value) => {
+            updateDraft(data => ({ ...data, co: data.co.map(item => item.id === co.id ? { ...item, [field]: value, complete: false } : item) }))
+            setMessage('')
+          }} />
           <p className={note}><strong>Example documents:</strong> {co.id === 'alex' ? 'Sample identification and payslips' : 'No sample documents'}</p>
           <Button variant="dark" onClick={() => { updateDraft(data => ({ ...data, co: data.co.map(item => item.id === co.id ? { ...item, complete: true } : item) })); setMessage('Demo declaration confirmed for this session.') }}>Confirm my declaration</Button>
           {message && <p role="status" className={note}>{message}</p>}
@@ -406,10 +463,19 @@ function App() {
     <footer className="bg-deep text-white [--ring:var(--color-focus-dark)] print:hidden"><div className={`${shell} flex flex-wrap items-center justify-between gap-x-6 gap-y-4 py-6`}><Wordmark /><p className="text-sm text-paper">ProInspect rental application · Demonstration only</p><Button variant="inverse" onClick={() => openModal('help')}><Icon name="help" /> Application help</Button></div></footer>
 
     <dialog ref={dialog} aria-labelledby="dialog-heading" className="m-auto max-h-[calc(100%-2rem)] w-[calc(100%-2rem)] max-w-lg overflow-y-auto rounded-panel border border-line bg-white p-5 text-ink backdrop:bg-deep/70 sm:p-7" onClick={e => { if (e.target === e.currentTarget) dialog.current?.close() }}>
+      {modal === 'applicant-count' ? <>
+        <h2 id="dialog-heading" className="text-2xl font-[650] tracking-tight">Reduce the applicant count?</h2>
+        <p className="mt-4 text-sm leading-relaxed text-copy">This will remove the following co-applicants and their draft details: {draft.co.slice(pendingCount - 1).map(item => item.name).join(', ')}.</p>
+        <div className="mt-5 flex flex-wrap justify-end gap-2">
+          <Button onClick={() => dialog.current?.close()}>Keep current count</Button>
+          <Button variant="dark" onClick={() => { applyApplicantCount(pendingCount); dialog.current?.close() }}>Reduce applicant count</Button>
+        </div>
+      </> : <>
       <div className="flex items-start justify-between gap-3"><div><p className={`${eyebrow} text-link`}>Application portal</p><h2 id="dialog-heading" className="mt-2 text-2xl font-[650] tracking-tight">{modal === 'help' ? 'Accessible application help' : 'Save & resume later'}</h2></div><Button variant="quiet" aria-label="Close dialog" onClick={() => dialog.current?.close()}><Icon name="close" /></Button></div>
       <p className="mt-4 text-sm leading-relaxed text-copy">{modal === 'help' ? 'If you need an accessible or non-digital way to apply, ask the person or agency who shared the listing about assisted intake. This preview is not a live support service.' : 'Your edits are retained only while this page stays open. No resume link is generated and nothing is encrypted, stored, or sent by this prototype.'}</p>
       <p className={`${note} mt-4`}>Sample property reference: <strong>{t.id}</strong></p>
       <div className="mt-5 flex flex-wrap justify-end gap-2"><Button onClick={() => dialog.current?.close()}>{modal === 'help' ? 'Close' : 'Keep editing'}</Button>{modal === 'save' && <Button variant="dark" onClick={() => { dialog.current?.close(); chooseView('paused') }}>Pause application</Button>}</div>
+      </>}
     </dialog>
   </div>
 }
