@@ -346,7 +346,7 @@ function App() {
         {draft.co.map((item, i) => <PetsAndVehicles key={item.id} label={applicantLabel(item.name, i)} applicant={item} update={(field, value) => updateCoApplicant(item.id, { [field]: value })} />)}
       </>
       case 'preferences': return fields([
-            { name: 'move', label: 'Preferred move-in date', type: 'date', required: true }, { name: 'term', label: 'Preferred term', items: ['12 months', '6 months', 'Periodic / flexible'] },
+            { name: 'move', label: 'Preferred move-in date', type: 'date', required: true }, { name: 'term', label: 'Preferred term', items: ['12 months', '6 months', 'Month-to-Month'] },
             { name: 'inspection', label: `Have you inspected the ${residential ? 'property' : 'room'}?`, items: ['Yes — Attended an open home', 'Yes — Attended a private viewing', 'No — Viewed a video walkthrough', 'No — I’d like to request a viewing'], wide: true },
       ])
       case 'rental': return <>
