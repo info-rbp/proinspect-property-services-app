@@ -85,6 +85,13 @@ function historyIssue(history: Residence[]) {
 }
 const contractor = 'Self-employed / contractor'
 const otherIncome = 'Student / savings / other'
+const employmentOptions = ['Full-time employed', 'Part-time / casual', contractor, otherIncome]
+const emptyIncome = { employment: '', employer: '', role: '', business: '', abn: '', funding: '', income: '', start: '' }
+const emptyReferences = { ref1Name: '', ref1Role: '', ref1Phone: '', ref2Name: '', ref2Role: '', ref2Phone: '' }
+type EmploymentDetails = typeof emptyIncome
+type ReferenceDetails = typeof emptyReferences
+const validIncome = (item: EmploymentDetails) => employmentOptions.includes(item.employment) && item.income.trim() !== '' && Number.isFinite(Number(item.income)) && Number(item.income) >= 0 &&
+  (item.employment === otherIncome || (item.employment === contractor ? Boolean(item.business.trim() && item.abn.trim()) : Boolean(item.employer.trim() && item.role.trim())))
 type Vehicle = { id: string; rego: string; make: string; model: string; year: string }
 type ApplicantExtras = { pets: string; petDetails: string; parksVehicle: string; vehicles: Vehicle[] }
 const emptyExtras: ApplicantExtras = { pets: 'No', petDetails: '', parksVehicle: 'No', vehicles: [] }
@@ -102,14 +109,17 @@ const initialValues = {
 }
 type Values = typeof initialValues
 type FieldName = Exclude<keyof Values, 'vehicles'>
-type FieldSpec = { name: FieldName; label: string; type?: string; items?: string[]; wide?: boolean; required?: boolean; readOnly?: boolean }
+type FieldSpec = { name: FieldName; label: string; type?: string; items?: string[]; wide?: boolean; required?: boolean; readOnly?: boolean; emptyOption?: string; increment?: string }
 type DemoDoc = { id: string; name: string; category: string; status: 'Clean sample' | 'Simulating scan' | 'Blocked sample' }
-type CoApplicant = ApplicantExtras & { id: string; name: string; email: string; employer: string; income: string; complete: boolean; history: Residence[] }
+type CoApplicant = ApplicantExtras & EmploymentDetails & ReferenceDetails & { id: string; name: string; email: string; complete: boolean; history: Residence[] }
 type Draft = { values: Values; history: Residence[]; docs: DemoDoc[]; co: CoApplicant[]; applicantCount: number; declarations: boolean[] }
 const maxApplicants = 10
 const applicantLabel = (name: string, index: number) => name.trim() || `Co-applicant ${index + 1}`
 const validApplicantContact = ({ name, email }: CoApplicant) => Boolean(name.trim()) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
-const hasApplicantDetails = (item: CoApplicant) => [item.name, item.email, item.employer, item.income, item.petDetails].some(value => value.trim()) || item.pets === 'Yes' || item.parksVehicle === 'Yes' || item.vehicles.length > 0 || item.complete ||
+const hasApplicantDetails = (item: CoApplicant) => [item.name, item.email, item.petDetails].some(value => value.trim()) ||
+  (Object.keys(emptyIncome) as (keyof EmploymentDetails)[]).some(key => item[key].trim()) ||
+  (Object.keys(emptyReferences) as (keyof ReferenceDetails)[]).some(key => item[key].trim()) ||
+  item.pets === 'Yes' || item.parksVehicle === 'Yes' || item.vehicles.length > 0 || item.complete ||
   item.history.length > 1 || item.history.some(({ address, start, end, living, current, rent, manager, managerEmail, reason }) => !current || living !== renting || [address, start, end, rent, manager, managerEmail, reason].some(value => value.trim()))
 const categories = ['Photo identification', 'Proof of income', 'Rental history ledger', 'Bank statement']
 function makeDraft(template: Template): Draft {
@@ -118,18 +128,51 @@ function makeDraft(template: Template): Draft {
     history: [{ ...emptyResidence('primary-current'), address: 'Sample residence, Subiaco WA', start: historyStart(), rent: '580', manager: 'Sample Property Manager', managerEmail: 'manager@example.com', reason: 'Moving closer to work and looking for a home with a courtyard.' }],
     docs: ['Sample_Identification.pdf', 'Sample_Payslips.pdf', 'Sample_Rental_Ledger.pdf'].map((name, i) => ({ id: `sample-${i}`, name, category: categories[i], status: 'Clean sample' })),
     applicantCount: template === 'Residential' ? 2 : 1,
-    co: template === 'Residential' ? [{ ...emptyExtras, id: 'alex', name: 'Alex Rivera', email: 'alex.rivera@example.com', employer: 'Example Health Services', income: '1480', complete: true, history: [{ ...emptyResidence('alex-current'), address: 'Sample residence, West Perth WA', start: historyStart() }] }] : [],
+    co: template === 'Residential' ? [{ ...emptyExtras, ...emptyIncome, ...emptyReferences, id: 'alex', name: 'Alex Rivera', email: 'alex.rivera@example.com', employment: 'Full-time employed', employer: 'Example Health Services', role: 'Administration Officer', income: '1480', complete: true, history: [{ ...emptyResidence('alex-current'), address: 'Sample residence, West Perth WA', start: historyStart() }] }] : [],
     declarations: [true, true, true, false],
   }
 }
 
-function Field({ label, value, update, type = 'text', items, wide, required, readOnly }: Omit<FieldSpec, 'name'> & { value: string; update: (value: string) => void }) {
+function Field({ label, value, update, type = 'text', items, wide, required, readOnly, emptyOption, increment }: Omit<FieldSpec, 'name'> & { value: string; update: (value: string) => void }) {
   return <label className={`block min-w-0 text-sm font-[650] ${wide ? 'sm:col-span-2' : ''}`}>
     <span className="mb-1.5 block">{label}{required && <span className="ml-0.5 text-link"> *</span>}</span>
-    {items ? <select className={`${control.replace(' read-only:bg-stone', '')} font-normal`} value={value} required={required} onChange={e => update(e.target.value)}>{items.map(item => <option key={item}>{item}</option>)}</select>
+    {items ? <select className={`${control.replace(' read-only:bg-stone', '')} font-normal`} value={value} required={required} onChange={e => update(e.target.value)}>{emptyOption && <option value="">{emptyOption}</option>}{items.map(item => <option key={item}>{item}</option>)}</select>
       : type === 'textarea' ? <textarea className={`${control} resize-y font-normal`} rows={3} value={value} required={required} onChange={e => update(e.target.value)} />
-      : <input className={`${control} font-normal`} type={type} value={value} required={required} readOnly={readOnly} min={type === 'number' ? '0' : undefined} onChange={e => update(e.target.value)} />}
+      : <input className={`${control} font-normal`} type={type} value={value} required={required} readOnly={readOnly} min={type === 'number' ? '0' : undefined} step={increment} onChange={e => update(e.target.value)} />}
   </label>
+}
+
+function ApplicantIncome({ label, applicant, update }: { label: string; applicant: EmploymentDetails; update: (changes: Partial<EmploymentDetails>) => void }) {
+  return <fieldset className="min-w-0 rounded-panel border border-line p-4 sm:p-5">
+    <legend className="max-w-full break-words px-1 text-sm font-[700]">{label}</legend>
+    <div className={grid}>
+      <Field label="Primary income / employment status" value={applicant.employment} items={employmentOptions} emptyOption="Select an income source" update={employment => update({ employment })} required wide />
+      {applicant.employment === contractor ? <>
+        <Field label="Business name" value={applicant.business} update={business => update({ business })} required />
+        <Field label="Australian Business Number" value={applicant.abn} update={abn => update({ abn })} required />
+      </> : applicant.employment === otherIncome ?
+        <Field label="Primary funding source" value={applicant.funding} update={funding => update({ funding })} wide />
+        : applicant.employment && <>
+          <Field label="Employer / organisation" value={applicant.employer} update={employer => update({ employer })} required />
+          <Field label="Job title / role" value={applicant.role} update={role => update({ role })} required />
+        </>}
+      <Field label="Net weekly income (AUD)" value={applicant.income} type="number" increment="0.01" update={income => update({ income })} required />
+      <Field label="Start date" value={applicant.start} type="date" update={start => update({ start })} />
+    </div>
+  </fieldset>
+}
+
+function ApplicantReferences({ label, applicant, update }: { label: string; applicant: ReferenceDetails; update: (changes: Partial<ReferenceDetails>) => void }) {
+  return <fieldset className="min-w-0 rounded-panel border border-line p-4 sm:p-5">
+    <legend className="max-w-full break-words px-1 text-sm font-[700]">{label}</legend>
+    <div className={grid}>{([1, 2] as const).map(i => <fieldset key={i} className="min-w-0 space-y-3 rounded-panel border border-line bg-stone p-4">
+      <legend className="px-1 text-sm font-[700]">Referee {i}</legend>
+      {([['Name', 'Full name', 'text'], ['Role', 'Relationship', 'text'], ['Phone', 'Phone', 'tel']] as const).map(([suffix, title, type]) => {
+        const key = `ref${i}${suffix}` as const
+        return <Field key={key} label={title} type={type} value={applicant[key]} update={value => update({ [key]: value })} />
+      })}
+    </fieldset>)}</div>
+  </fieldset>
 }
 
 function RentalHistory({ label, history, update }: { label: string; history: Residence[]; update: (history: Residence[]) => void }) {
@@ -252,8 +295,8 @@ const applicationSteps = [
   { id: 'preferences', label: 'Preferences', title: 'Rental preferences', description: 'Tell us when you’d like to move in, your preferred rental term, and whether you’ve viewed the property. The property owner/manager will attempt to accommodate requests.', icon: 'calendar' },
   { id: 'pets', label: 'Pets & vehicles', title: 'Pets and vehicles', description: 'Enter pet and vehicle details for each applicant.', icon: 'home' },
   { id: 'rental', label: 'Rental history', title: 'Rental & residential history', description: 'Provide the last two years of residential history for each applicant, including periods when they weren’t renting.', icon: 'home' },
-  { id: 'income', label: 'Income', title: 'Employment & income', description: 'Choose your primary income source to see the fields that apply to you.', icon: 'wallet' },
-  { id: 'references', label: 'References', title: 'References', description: 'Add your referees. No one will be contacted in this prototype.', icon: 'user' },
+  { id: 'income', label: 'Income', title: 'Employment & income', description: 'Choose a primary income source for each applicant. The fields adapt to the source you select.', icon: 'wallet' },
+  { id: 'references', label: 'References', title: 'References', description: 'Add referees separately for each applicant. No one will be contacted in this prototype.', icon: 'user' },
   { id: 'documents', label: 'Documents', title: 'Supporting documents', description: 'Try the document workflow with sample files. Do not upload real identification or financial details.', icon: 'file' },
   { id: 'review', label: 'Review', title: 'Review, notices & declarations', description: 'Check the details below and confirm the declarations to create a local demo snapshot.', icon: 'shield' },
 ] as const
@@ -289,9 +332,10 @@ function Summary({ draft, template, extended = false }: { draft: Draft; template
   const completeHistories = [draft.history, ...co.map(item => item.history)].filter(history => !historyIssue(history)).length
   const rows = [
     ['Primary applicant', `${v.first} ${v.last}`], ['Move-in and term', `${v.move ? dateDisplay(new Date(`${v.move}T12:00`)) : 'Not provided'} · ${v.term}`],
-    ['Weekly income', `$${v.income || '0'} · ${v.employment}`], ['Supporting documents', `${docs.filter(doc => doc.status === 'Clean sample').length} clean samples`],
+    ['Primary applicant’s weekly income', v.income ? `$${v.income} · ${v.employment}` : 'Not provided'], ['Supporting documents', `${docs.filter(doc => doc.status === 'Clean sample').length} clean samples`],
     ['Total applicants', String(draft.applicantCount)],
     ['Two-year histories', `${completeHistories} of ${draft.applicantCount} complete`],
+    ['Income details', `${[v, ...co].filter(validIncome).length} of ${draft.applicantCount} complete`],
     ...(template === 'Residential' && draft.applicantCount > 1 ? [['Co-applicant contact details', `${co.filter(validApplicantContact).length} of ${draft.applicantCount - 1} complete`]] : []),
     ['Application fee', '$0.00 AUD'],
     ...(extended ? [['Email', v.email], ['Phone', v.phone], ['Inspection status', v.inspection], ...(currentResidence ? [['Living arrangement', currentResidence.living], ['Current residence', currentResidence.address], ...(currentResidence.living === renting && currentResidence.rent ? [['Current weekly rent', `$${currentResidence.rent}`]] : [])] : []), ...(v.employment === contractor ? [['Business', v.business]] : v.employment === otherIncome ? [['Funding source', v.funding]] : [['Employer', v.employer]])] : []),
@@ -354,9 +398,9 @@ function App() {
   function applyApplicantCount(count: number) {
     updateDraft(data => ({
       ...data, applicantCount: count,
-      co: Array.from({ length: count - 1 }, (_, i) => data.co[i] ?? { ...emptyExtras, id: `co-${i + 1}`, name: '', email: '', employer: '', income: '', complete: false, history: [emptyResidence(`co-${i + 1}-current`)] }),
+      co: Array.from({ length: count - 1 }, (_, i) => data.co[i] ?? { ...emptyExtras, ...emptyIncome, ...emptyReferences, id: `co-${i + 1}`, name: '', email: '', complete: false, history: [emptyResidence(`co-${i + 1}-current`)] }),
     }))
-    markIncomplete(0, steps.findIndex(item => item.id === 'pets'), steps.findIndex(item => item.id === 'rental'))
+    markIncomplete(0, ...['pets', 'rental', 'income', 'references'].map(id => steps.findIndex(item => item.id === id)))
     setMessage('')
   }
   function chooseApplicantCount(count: number) {
@@ -372,6 +416,8 @@ function App() {
     if ('name' in change || 'email' in change) markIncomplete(0)
     if ('pets' in change || 'petDetails' in change || 'vehicles' in change || 'parksVehicle' in change) markIncomplete(steps.findIndex(item => item.id === 'pets'))
     if ('history' in change) markIncomplete(steps.findIndex(item => item.id === 'rental'))
+    if (Object.keys(change).some(key => key in emptyIncome)) markIncomplete(steps.findIndex(item => item.id === 'income'))
+    if (Object.keys(change).some(key => key in emptyReferences)) markIncomplete(steps.findIndex(item => item.id === 'references'))
   }
   function simulateDocument(blocked: boolean) {
     const id = crypto.randomUUID()
@@ -397,6 +443,14 @@ function App() {
         return
       }
     }
+    if (isReview || currentStep.id === 'income') {
+      const incomplete = [values, ...draft.co].findIndex(item => !validIncome(item))
+      if (incomplete >= 0) {
+        if (isReview) chooseStep(steps.findIndex(item => item.id === 'income'))
+        setMessage(`Complete the required employment and income details for ${incomplete === 0 ? 'the primary applicant' : applicantLabel(draft.co[incomplete - 1].name, incomplete - 1)}.`)
+        return
+      }
+    }
     if (isReview) {
       if (draft.declarations.some(value => !value)) { setMessage('Please check all four declarations before submitting the demo.'); return }
       if (draft.docs.some(doc => doc.status !== 'Clean sample')) { setMessage('Wait for the simulated scan to finish and remove any blocked samples.'); return }
@@ -404,7 +458,6 @@ function App() {
       const requiredFields = {
         applicants: [values.first, values.last, values.phone],
         preferences: [values.move],
-        income: [values.income, ...(values.employment === contractor ? [values.business, values.abn] : values.employment === otherIncome ? [] : [values.employer, values.role])],
       }
       const incomplete = steps.findIndex(({ id }) => id in requiredFields && requiredFields[id as keyof typeof requiredFields].some(value => !value.trim()))
       if (incomplete >= 0) { chooseStep(incomplete); setMessage('Complete the required fields before submitting the demo.'); return }
@@ -479,13 +532,23 @@ function App() {
           setMessage('')
         }} />)}
       </>
-      case 'income': return fields([
-        { name: 'employment', label: 'Primary income / employment status', items: ['Full-time employed', 'Part-time / casual', contractor, otherIncome], wide: true },
-        ...(values.employment === contractor ? [{ name: 'business', label: 'Business name', required: true }, { name: 'abn', label: 'Australian Business Number', required: true }] as FieldSpec[] : values.employment === otherIncome ? [{ name: 'funding', label: 'Primary funding source', wide: true }] as FieldSpec[] : [{ name: 'employer', label: 'Employer / organisation', required: true }, { name: 'role', label: 'Job title / role', required: true }] as FieldSpec[]),
-        { name: 'income', label: 'Net weekly income (AUD)', type: 'number', required: true }, { name: 'start', label: 'Start date', type: 'date' },
-      ])
+      case 'income': return <>
+        <ApplicantIncome label="Primary applicant" applicant={values} update={changes => {
+          updateDraft(data => ({ ...data, values: { ...data.values, ...changes } }))
+          markIncomplete(step)
+          setMessage('')
+        }} />
+        {draft.co.map((item, i) => <ApplicantIncome key={item.id} label={applicantLabel(item.name, i)} applicant={item} update={changes => {
+          updateCoApplicant(item.id, changes)
+          setMessage('')
+        }} />)}
+      </>
       case 'references': return <>
-        <div className={grid}>{([1, 2] as const).map(i => <fieldset key={i} className="min-w-0 rounded-panel border border-line bg-stone p-4"><legend className="px-1 text-sm font-[700]">Referee {i}</legend>{fields([{ name: `ref${i}Name`, label: 'Full name', wide: true }, { name: `ref${i}Role`, label: 'Relationship', wide: true }, { name: `ref${i}Phone`, label: 'Phone', type: 'tel', wide: true }])}</fieldset>)}</div>
+        <ApplicantReferences label="Primary applicant" applicant={values} update={changes => {
+          updateDraft(data => ({ ...data, values: { ...data.values, ...changes } }))
+          markIncomplete(step)
+        }} />
+        {draft.co.map((item, i) => <ApplicantReferences key={item.id} label={applicantLabel(item.name, i)} applicant={item} update={changes => updateCoApplicant(item.id, changes)} />)}
         {!residential && <section className="space-y-4 border-t border-line pt-5"><h3 className="text-lg font-[650]">Shared living expectations</h3>{fields([
           { name: 'routine', label: 'Typical daily routine', wide: true }, { name: 'cleaning', label: 'Shared kitchen & common areas', type: 'textarea', wide: true }, { name: 'quiet', label: 'Quiet hours agreement' }, { name: 'smoking', label: 'Smoking / vaping', items: ['Non-smoker', 'Outdoor only'] },
         ])}</section>}
@@ -558,13 +621,14 @@ function App() {
       </div>}
 
       {view === 'co' && <div className={`${card} max-w-3xl space-y-5 p-5 sm:p-8`}>
-        <p className={note}><strong>Co-applicant preview:</strong> These sample income and identity details are not displayed in the primary applicant view. This preview does not enforce access controls.</p>
+        <p className={note}><strong>Co-applicant preview:</strong> Employment and income details are shared with this applicant’s section in the form. This prototype does not enforce access controls.</p>
         {co ? <>
           <h2 className="text-2xl font-[650] tracking-tight">Your individual applicant section</h2>
           {draft.co.length > 1 && <label className="block text-sm font-[650]"><span className="mb-1.5 block">Demo participant</span><select value={co.id} className={`${control.replace(' read-only:bg-stone', '')} font-normal`} onChange={e => setCoId(e.target.value)}>{draft.co.map((item, i) => <option key={item.id} value={item.id}>{applicantLabel(item.name, i)}</option>)}</select></label>}
           <div className={grid}>{([
-            ['name', 'Full name', 'text'], ['email', 'Example email', 'email'], ['employer', 'Employer', 'text'], ['income', 'Net weekly income (AUD)', 'number'],
+            ['name', 'Full name', 'text'], ['email', 'Example email', 'email'],
           ] as const).map(([key, label, type]) => <Field key={key} label={label} type={type} value={co[key]} readOnly={key === 'email'} update={value => updateCoApplicant(co.id, { [key]: value })} />)}</div>
+          <ApplicantIncome label="Employment and income" applicant={co} update={changes => updateCoApplicant(co.id, changes)} />
           <p className={note}><strong>Example documents:</strong> {co.id === 'alex' ? 'Sample identification and payslips' : 'No sample documents'}</p>
           <Button variant="dark" onClick={() => { updateDraft(data => ({ ...data, co: data.co.map(item => item.id === co.id ? { ...item, complete: true } : item) })); setMessage('Demo declaration confirmed for this session.') }}>Confirm my declaration</Button>
           {message && <p role="status" className={note}>{message}</p>}
