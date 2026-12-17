@@ -12,12 +12,14 @@ import { CustomerPortalView } from './components/CustomerPortalView';
 import { GmailSendConfirmModal } from './components/GmailSendConfirmModal';
 import { GuestManageView } from './components/GuestManageView';
 import { IdentityHandoffModal } from './components/IdentityHandoffModal';
+import { SheetsSyncConfirmModal } from './components/SheetsSyncConfirmModal';
 import { StaffAdminView } from './components/StaffAdminView';
 import { StripeTestCheckoutView } from './components/StripeTestCheckoutView';
 import { TopBar, type ActiveRoute } from './components/TopBar';
 import { api, setAccessToken } from './lib/api';
 import type { GmailEmailDraft } from './lib/gmailDrafts';
 import type { CalendarSyncDraft } from './shared/calendarConfig';
+import type { SheetsDbConfig, SheetsSyncDraft } from './shared/sheetsConfig';
 import {
   clearGoogleAccessToken,
   signInWithGoogleForGmail,
@@ -60,6 +62,9 @@ export default function App() {
   const [gmailSentTick, setGmailSentTick] = useState(0);
   const [pendingCalendarDraft, setPendingCalendarDraft] = useState<CalendarSyncDraft | null>(null);
   const [calendarSyncTick, setCalendarSyncTick] = useState(0);
+  const [sheetsConfig, setSheetsConfig] = useState<SheetsDbConfig | null>(null);
+  const [pendingSheetsDraft, setPendingSheetsDraft] = useState<SheetsSyncDraft | null>(null);
+  const [sheetsSyncTick, setSheetsSyncTick] = useState(0);
 
   useEffect(() => {
     const unsubscribe = subscribeGoogleAuth((fbUser, token) => {
@@ -127,15 +132,26 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    Promise.all([api.getServices(), api.getHealth()])
-      .then(([catRes, healthRes]) => {
+    Promise.all([api.getServices(), api.getHealth(), api.getSheetsConfig()])
+      .then(([catRes, healthRes, sheetsRes]) => {
         setServices(catRes.services);
         setReadiness(healthRes);
+        setSheetsConfig(sheetsRes.config);
       })
       .catch((err) => {
         setLoadError(err instanceof Error ? err.message : 'Unable to connect to ProInspect API.');
       });
   }, []);
+
+  useEffect(() => {
+    if (sheetsSyncTick === 0) return;
+    api
+      .getSheetsConfig()
+      .then((res) => setSheetsConfig(res.config))
+      .catch(() => {
+        // Ignore transient refresh errors
+      });
+  }, [sheetsSyncTick]);
 
   function handleStartPathway(pathway: BookingPathway, serviceCode?: string) {
     if (serviceCode) setSelectedServiceCode(serviceCode);
@@ -200,10 +216,10 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#FAF9F6] text-slate-900">
+    <div className="min-h-screen flex flex-col bg-[#F5F3EE] text-[#142F38]">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-teal-700 focus:text-white focus:rounded-lg"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:px-4 focus:py-2 focus:bg-[#E6BD84] focus:text-[#17323A] focus:font-semibold focus:rounded-lg"
       >
         Skip to main content
       </a>
@@ -231,13 +247,13 @@ export default function App() {
       )}
 
       {authNotice && (
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 w-full">
-          <div className="p-4 rounded-xl bg-teal-50 border border-teal-200 text-sm text-teal-950 flex items-center justify-between gap-3">
+        <div className="max-w-[1320px] mx-auto px-5 sm:px-10 lg:px-[60px] pt-6 w-full">
+          <div className="p-4 rounded-[3px] bg-[#E9EFEC] border border-[#147B79] text-sm text-[#142F38] flex items-center justify-between gap-3">
             <span>{authNotice}</span>
             <button
               type="button"
               onClick={() => setAuthNotice(null)}
-              className="text-xs font-medium text-teal-800 hover:underline cursor-pointer"
+              className="text-xs font-bold text-[#135B60] hover:underline cursor-pointer"
             >
               Dismiss
             </button>
@@ -251,6 +267,7 @@ export default function App() {
             services={services}
             selectedServiceCode={selectedServiceCode}
             onStartPathway={handleStartPathway}
+            onOpenManage={() => setRoute('manage')}
           />
         )}
 
@@ -262,6 +279,7 @@ export default function App() {
             currentUser={currentUser}
             clients={clients}
             googleAccessToken={googleAccessToken}
+            sheetsConfig={sheetsConfig}
             onOpenAuthModal={() => setAuthModalOpen(true)}
             onNavigateToManage={(tok) => {
               setGuestTokenParam(tok);
@@ -274,6 +292,7 @@ export default function App() {
             }}
             onRequestSendGmailDraft={(draft) => setPendingGmailDraft(draft)}
             onRequestCalendarSync={(draft) => setPendingCalendarDraft(draft)}
+            onRequestSheetsSync={(draft) => setPendingSheetsDraft(draft)}
           />
         )}
 
@@ -281,6 +300,7 @@ export default function App() {
           <CustomerPortalView
             currentUser={currentUser}
             clients={clients}
+            sheetsConfig={sheetsConfig}
             onOpenAuthModal={() => setAuthModalOpen(true)}
             onStartNewBooking={() => {
               setWizardPathway(currentUser?.role === 'AGENCY_USER' ? 'AGENCY' : 'SUBSCRIPTION');
@@ -288,14 +308,17 @@ export default function App() {
             }}
             onRequestSendGmailDraft={(draft) => setPendingGmailDraft(draft)}
             onRequestCalendarSync={(draft) => setPendingCalendarDraft(draft)}
+            onRequestSheetsSync={(draft) => setPendingSheetsDraft(draft)}
           />
         )}
 
         {route === 'manage' && (
           <GuestManageView
             initialToken={guestTokenParam}
+            sheetsConfig={sheetsConfig}
             onRequestSendGmailDraft={(draft) => setPendingGmailDraft(draft)}
             onRequestCalendarSync={(draft) => setPendingCalendarDraft(draft)}
+            onRequestSheetsSync={(draft) => setPendingSheetsDraft(draft)}
           />
         )}
 
@@ -307,11 +330,15 @@ export default function App() {
             googleAccessToken={googleAccessToken}
             gmailSentTick={gmailSentTick}
             calendarSyncTick={calendarSyncTick}
+            sheetsConfig={sheetsConfig}
+            sheetsSyncTick={sheetsSyncTick}
+            onSheetsConfigUpdated={(cfg) => setSheetsConfig(cfg)}
             onConnectGoogle={handleConnectGoogleForGmail}
             onGoogleTokenExpired={handleGoogleTokenExpired}
             onOpenAuthModal={() => setAuthModalOpen(true)}
             onRequestSendGmailDraft={(draft) => setPendingGmailDraft(draft)}
             onRequestCalendarSync={(draft) => setPendingCalendarDraft(draft)}
+            onRequestSheetsSync={(draft) => setPendingSheetsDraft(draft)}
           />
         )}
 
@@ -330,32 +357,72 @@ export default function App() {
         {route === 'confirmation' && (
           <ConfirmationView
             bookingRef={confirmationRef}
+            sheetsConfig={sheetsConfig}
             onStartNewBooking={() => setRoute('landing')}
             onOpenManage={() => setRoute('manage')}
             onRequestSendGmailDraft={(draft) => setPendingGmailDraft(draft)}
             onRequestCalendarSync={(draft) => setPendingCalendarDraft(draft)}
+            onRequestSheetsSync={(draft) => setPendingSheetsDraft(draft)}
           />
         )}
       </div>
 
-      <footer className="border-t border-slate-200 bg-white mt-12">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-500">
-          <div>
-            ProInspect Property Services · Western Australia ·{' '}
-            <span className="font-mono">bookings.proinspect.systems</span>
+      <footer className="bg-[#102E35] text-[#F5F6EF] border-t border-white/10">
+        <div className="max-w-[1320px] mx-auto px-5 sm:px-10 lg:px-[60px] py-10 space-y-6">
+          <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 pb-6 border-b border-white/15">
+            <div className="space-y-2 max-w-md">
+              <div className="flex flex-col items-start">
+                <span className="text-lg font-bold tracking-[-0.03em] leading-none text-white">
+                  ProInspect
+                </span>
+                <span className="text-[0.58rem] font-semibold tracking-[0.2em] uppercase text-[#E6BD84] mt-1 leading-none">
+                  PROPERTY SERVICES
+                </span>
+              </div>
+              <p className="text-xs text-[#F5F6EF]/80 leading-relaxed pt-1">
+                Independent property inspections, condition reporting, and property support services
+                across Western Australia.
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-6 text-xs font-semibold text-[#F5F6EF]/90">
+              <button
+                type="button"
+                onClick={() => setRoute('landing')}
+                className="pi-focus-dark hover:text-[#E6BD84] hover:underline cursor-pointer"
+              >
+                Book Service
+              </button>
+              <button
+                type="button"
+                onClick={() => setRoute('manage')}
+                className="pi-focus-dark hover:text-[#E6BD84] hover:underline cursor-pointer"
+              >
+                Guest Booking Lookup
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setRoute('portal');
+                  if (!currentUser) setAuthModalOpen(true);
+                }}
+                className="pi-focus-dark hover:text-[#E6BD84] hover:underline cursor-pointer"
+              >
+                Customer Portal
+              </button>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-4">
-            <span>Timezone: Australia/Perth (AWST)</span>
-            <span aria-hidden="true">·</span>
-            <span>Currency: AUD (inc. GST)</span>
-            <span aria-hidden="true">·</span>
-            <button
-              type="button"
-              onClick={() => setRoute('manage')}
-              className="text-slate-700 hover:text-slate-900 underline cursor-pointer"
-            >
-              Guest Booking Lookup
-            </button>
+
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#F5F6EF]/75">
+            <div>
+              ProInspect Property Services · Western Australia ·{' '}
+              <span className="font-mono text-[#F5F6EF]/90">bookings.proinspect.systems</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-4">
+              <span>Timezone: Australia/Perth (AWST)</span>
+              <span aria-hidden="true">·</span>
+              <span>Currency: AUD (inc. GST)</span>
+            </div>
           </div>
         </div>
       </footer>
@@ -388,6 +455,16 @@ export default function App() {
         onGoogleTokenExpired={handleGoogleTokenExpired}
         onClose={() => setPendingCalendarDraft(null)}
         onSynced={() => setCalendarSyncTick((t) => t + 1)}
+      />
+
+      <SheetsSyncConfirmModal
+        draft={pendingSheetsDraft}
+        googleEmail={googleEmail}
+        googleAccessToken={googleAccessToken}
+        onConnectGoogle={handleConnectGoogleForGmail}
+        onGoogleTokenExpired={handleGoogleTokenExpired}
+        onClose={() => setPendingSheetsDraft(null)}
+        onSynced={() => setSheetsSyncTick((t) => t + 1)}
       />
     </div>
   );

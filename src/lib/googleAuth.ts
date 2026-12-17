@@ -47,7 +47,19 @@ export const CALENDAR_SCOPES = [
   'https://www.googleapis.com/auth/calendar.settings.readonly',
 ] as const;
 
-export const WORKSPACE_SCOPES = [...GMAIL_SCOPES, ...CALENDAR_SCOPES] as const;
+export const DRIVE_AND_SHEETS_SCOPES = [
+  'https://www.googleapis.com/auth/drive',
+  'https://www.googleapis.com/auth/drive.file',
+  'https://www.googleapis.com/auth/drive.readonly',
+  'https://www.googleapis.com/auth/spreadsheets',
+  'https://www.googleapis.com/auth/spreadsheets.readonly',
+] as const;
+
+export const WORKSPACE_SCOPES = [
+  ...GMAIL_SCOPES,
+  ...CALENDAR_SCOPES,
+  ...DRIVE_AND_SHEETS_SCOPES,
+] as const;
 
 let appInstance: FirebaseApp | null = null;
 let authInstance: Auth | null = null;

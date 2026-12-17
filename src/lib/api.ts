@@ -10,6 +10,11 @@ import type {
   ServiceCategory,
 } from '../shared/types';
 import type { CalendarEventItem } from '../shared/calendarConfig';
+import type {
+  DriveSpreadsheetFile,
+  SheetsDbConfig,
+  SpreadsheetTabInfo,
+} from '../shared/sheetsConfig';
 
 // In-memory session token only (never stored in localStorage/sessionStorage)
 let inMemoryAccessToken: string | null = null;
@@ -219,12 +224,175 @@ export const api = {
     if (!resp.ok) {
       throw new ApiError(resp.status, data.error || 'Google Calendar sync failed', data.code, data.issues);
     }
-    return data as {
+      return data as {
       synced: boolean;
       action: 'CREATE' | 'UPDATE' | 'DELETE';
       calendarId: string;
       eventId: string | null;
       htmlLink: string | null;
+    };
+  },
+
+  getSheetsConfig: () => apiFetch<{ config: SheetsDbConfig | null }>('/api/sheets/config'),
+
+  saveSheetsConfig: async (
+    googleAccessToken: string,
+    payload: {
+      spreadsheetId: string;
+      spreadsheetTitle: string;
+      sheetTitle: string;
+      spreadsheetUrl?: string | null;
+    }
+  ) => {
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${googleAccessToken}`,
+    };
+    if (inMemoryAccessToken) {
+      headers['X-ProInspect-Auth'] = `Bearer ${inMemoryAccessToken}`;
+    }
+    const resp = await fetch('/api/sheets/config', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(payload),
+    });
+    const text = await resp.text();
+    const data = text ? JSON.parse(text) : {};
+    if (!resp.ok) {
+      throw new ApiError(
+        resp.status,
+        data.error || 'Failed to save Google Sheets database config',
+        data.code,
+        data.issues
+      );
+    }
+    return data as { config: SheetsDbConfig };
+  },
+
+  listDriveSpreadsheets: async (googleAccessToken: string) => {
+    const resp = await fetch('/api/sheets/files', {
+      headers: { Authorization: `Bearer ${googleAccessToken}` },
+    });
+    const text = await resp.text();
+    const data = text ? JSON.parse(text) : {};
+    if (!resp.ok) {
+      throw new ApiError(
+        resp.status,
+        data.error || 'Failed to list Google Spreadsheets',
+        data.code,
+        data.issues
+      );
+    }
+    return data as { files: DriveSpreadsheetFile[] };
+  },
+
+  getSpreadsheetData: async (
+    googleAccessToken: string,
+    spreadsheetId: string,
+    sheetTitle?: string
+  ) => {
+    const qs = sheetTitle ? `?sheetTitle=${encodeURIComponent(sheetTitle)}` : '';
+    const resp = await fetch(`/api/sheets/spreadsheets/${encodeURIComponent(spreadsheetId)}${qs}`, {
+      headers: { Authorization: `Bearer ${googleAccessToken}` },
+    });
+    const text = await resp.text();
+    const data = text ? JSON.parse(text) : {};
+    if (!resp.ok) {
+      throw new ApiError(
+        resp.status,
+        data.error || 'Failed to read Google Sheet',
+        data.code,
+        data.issues
+      );
+    }
+    return data as {
+      spreadsheetId: string;
+      title: string;
+      spreadsheetUrl: string;
+      sheets: SpreadsheetTabInfo[];
+      activeSheetTitle: string;
+      headers: string[];
+      rows: string[][];
+    };
+  },
+
+  createBookingsSpreadsheet: async (
+    googleAccessToken: string,
+    payload: { title: string; sheetTitle: string }
+  ) => {
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${googleAccessToken}`,
+    };
+    if (inMemoryAccessToken) {
+      headers['X-ProInspect-Auth'] = `Bearer ${inMemoryAccessToken}`;
+    }
+    const resp = await fetch('/api/sheets/spreadsheets', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify(payload),
+    });
+    const text = await resp.text();
+    const data = text ? JSON.parse(text) : {};
+    if (!resp.ok) {
+      throw new ApiError(
+        resp.status,
+        data.error || 'Failed to create Google Sheet',
+        data.code,
+        data.issues
+      );
+    }
+    return data as {
+      spreadsheetId: string;
+      title: string;
+      spreadsheetUrl: string;
+      sheetTitle: string;
+    };
+  },
+
+  syncBookingsToSheet: async (
+    googleAccessToken: string,
+    spreadsheetId: string,
+    payload: {
+      sheetTitle: string;
+      bookingId?: string | null;
+      bookingReference?: string | null;
+      guestToken?: string | null;
+      syncAll?: boolean;
+    }
+  ) => {
+    const headers: Record<string, string> = {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${googleAccessToken}`,
+    };
+    if (inMemoryAccessToken) {
+      headers['X-ProInspect-Auth'] = `Bearer ${inMemoryAccessToken}`;
+    }
+    const resp = await fetch(
+      `/api/sheets/spreadsheets/${encodeURIComponent(spreadsheetId)}/sync-bookings`,
+      {
+        method: 'POST',
+        headers,
+        body: JSON.stringify(payload),
+      }
+    );
+    const text = await resp.text();
+    const data = text ? JSON.parse(text) : {};
+    if (!resp.ok) {
+      throw new ApiError(
+        resp.status,
+        data.error || 'Failed to sync bookings to Google Sheets',
+        data.code,
+        data.issues
+      );
+    }
+    return data as {
+      synced: boolean;
+      spreadsheetId: string;
+      sheetTitle: string;
+      inserted: number;
+      updated: number;
+      totalProcessed: number;
     };
   },
 

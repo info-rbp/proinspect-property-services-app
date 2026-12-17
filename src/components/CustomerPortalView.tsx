@@ -1,9 +1,11 @@
-import { Building2, Calendar, ExternalLink, Mail, Plus, RefreshCw, XCircle } from 'lucide-react';
+import { Building2, Calendar, ExternalLink, FileSpreadsheet, Mail, Plus, RefreshCw, XCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import { buildBookingCalendarDraft } from '../lib/calendarDrafts';
 import { buildBookingConfirmationDraft, type GmailEmailDraft } from '../lib/gmailDrafts';
+import { buildSingleBookingSheetsDraft } from '../lib/sheetsDrafts';
 import type { CalendarSyncDraft } from '../shared/calendarConfig';
+import type { SheetsDbConfig, SheetsSyncDraft } from '../shared/sheetsConfig';
 import { formatAudCents, formatPerthTimeRange } from '../shared/timezone';
 import type {
   AuthenticatedUser,
@@ -17,19 +19,23 @@ import type {
 interface CustomerPortalViewProps {
   currentUser: AuthenticatedUser | null;
   clients: ClientAccount[];
+  sheetsConfig: SheetsDbConfig | null;
   onOpenAuthModal: () => void;
   onStartNewBooking: () => void;
   onRequestSendGmailDraft: (draft: GmailEmailDraft) => void;
   onRequestCalendarSync: (draft: CalendarSyncDraft) => void;
+  onRequestSheetsSync: (draft: SheetsSyncDraft) => void;
 }
 
 export function CustomerPortalView({
   currentUser,
   clients,
+  sheetsConfig,
   onOpenAuthModal,
   onStartNewBooking,
   onRequestSendGmailDraft,
   onRequestCalendarSync,
+  onRequestSheetsSync,
 }: CustomerPortalViewProps) {
   const [selectedClientId, setSelectedClientId] = useState(clients[0]?.id || '');
   const [properties, setProperties] = useState<PropertyRecord[]>([]);
@@ -80,16 +86,17 @@ export function CustomerPortalView({
 
   if (!currentUser) {
     return (
-      <main id="main-content" className="max-w-3xl mx-auto px-4 sm:px-6 py-16 text-center space-y-4">
-        <h1 className="text-2xl font-bold text-slate-900">ProInspect Customer &amp; Agency Portal</h1>
-        <p className="text-sm text-slate-600">
+      <main id="main-content" className="max-w-[780px] mx-auto px-5 sm:px-8 py-16 text-center space-y-5">
+        <p className="pi-eyebrow text-[#147B79]">CUSTOMER &amp; AGENCY WORKSPACE</p>
+        <h1 className="pi-h2 text-[#142F38] mx-auto">ProInspect Customer &amp; Agency Portal</h1>
+        <p className="text-[0.95rem] leading-[1.8] text-[#4A6067] max-w-[54ch] mx-auto">
           Sign in through the shared ProInspect identity adapter to view authorised properties,
           subscription entitlements, invoices, and operational bookings.
         </p>
         <button
           type="button"
           onClick={onOpenAuthModal}
-          className="px-5 py-2.5 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 rounded-lg cursor-pointer"
+          className="px-6 py-3 min-h-[44px] text-[0.87rem] font-semibold text-white bg-[#086E71] hover:bg-[#102E35] rounded-lg transition-colors cursor-pointer"
         >
           Sign In to ProInspect
         </button>
@@ -161,13 +168,13 @@ export function CustomerPortalView({
   }
 
   return (
-    <main id="main-content" className="max-w-6xl mx-auto px-4 sm:px-6 py-8 space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200">
+    <main id="main-content" className="max-w-[1320px] mx-auto px-5 sm:px-8 lg:px-[60px] py-10 space-y-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#DCE5DF]">
         <div>
-          <p className="text-xs text-slate-500">
-            Signed in as {currentUser.fullName} · {currentUser.role}
+          <p className="pi-eyebrow text-[#147B79]">
+            SIGNED IN AS {currentUser.fullName.toUpperCase()} · {currentUser.role}
           </p>
-          <h1 className="text-2xl font-bold text-slate-900 mt-0.5">ProInspect Customer Workspace</h1>
+          <h1 className="pi-h2 text-[#142F38] mt-1">ProInspect Customer Workspace</h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -176,7 +183,7 @@ export function CustomerPortalView({
               aria-label="Select authorised client account"
               value={selectedClientId}
               onChange={(e) => setSelectedClientId(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+              className="rounded-lg border border-[#DCE5DF] bg-white px-3 py-2 min-h-[44px] text-sm text-[#142F38]"
             >
               {clients.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -188,15 +195,15 @@ export function CustomerPortalView({
           <button
             type="button"
             onClick={handleOpenBillingPortal}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-slate-800 bg-white border border-slate-300 hover:border-teal-700 rounded-lg cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[44px] text-[0.87rem] font-semibold text-[#142F38] bg-white border border-[#DCE5DF] hover:border-[#147B79] hover:bg-[#E9EFEC] rounded-lg transition-colors cursor-pointer"
           >
             Stripe Billing Portal
-            <ExternalLink className="w-4 h-4" />
+            <ExternalLink className="w-4 h-4 text-[#147B79]" />
           </button>
           <button
             type="button"
             onClick={onStartNewBooking}
-            className="px-4 py-2 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 rounded-lg cursor-pointer"
+            className="px-5 py-2 min-h-[44px] text-[0.87rem] font-semibold text-white bg-[#086E71] hover:bg-[#102E35] rounded-lg transition-colors cursor-pointer"
           >
             New Booking
           </button>
@@ -204,24 +211,25 @@ export function CustomerPortalView({
       </div>
 
       {error && (
-        <div role="alert" className="p-4 rounded-xl bg-red-50 border border-red-200 text-sm text-red-900">
+        <div role="alert" className="p-4 rounded-[3px] bg-red-50 border border-red-200 text-sm text-red-900">
           {error}
         </div>
       )}
       {portalMessage && (
-        <div className="p-4 rounded-xl bg-teal-50 border border-teal-200 text-sm text-teal-950">
+        <div className="p-4 rounded-[3px] bg-[#E9EFEC] border border-[#147B79]/30 text-sm text-[#142F38]">
           {portalMessage}
         </div>
       )}
 
       {/* Subscription Entitlements */}
       {subscription && (
-        <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+        <section className="bg-white border border-[#DCE5DF] rounded-[3px] p-6 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <h2 className="text-lg font-semibold text-slate-900">{subscription.productName}</h2>
-              <p className="text-xs text-slate-500 mt-0.5">
-                Status: <span className="font-mono font-semibold text-slate-900">{subscription.status}</span> ·{' '}
+              <p className="pi-eyebrow text-[#147B79]">SUBSCRIPTION SCHEDULE</p>
+              <h2 className="pi-h3 text-[#142F38] mt-1">{subscription.productName}</h2>
+              <p className="text-xs text-[#4A6067] mt-1">
+                Status: <span className="font-mono font-semibold text-[#142F38]">{subscription.status}</span> ·{' '}
                 {subscription.restrictions.join(' · ')}
               </p>
             </div>
@@ -229,14 +237,14 @@ export function CustomerPortalView({
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {subscription.entitlements.map((ent) => (
-              <div key={ent.id} className="p-4 rounded-lg bg-[#FAF9F6] border border-slate-200">
-                <p className="text-sm font-semibold text-slate-900">{ent.serviceName}</p>
-                <p className="text-xs font-mono text-slate-600 mt-1 tabular-nums">
+              <div key={ent.id} className="p-4 rounded-[3px] bg-[#F5F3EE] border border-[#DCE5DF]">
+                <p className="text-sm font-semibold text-[#142F38]">{ent.serviceName}</p>
+                <p className="text-xs font-mono text-[#147B79] mt-1.5 tabular-nums font-semibold">
                   {ent.isExcluded
                     ? 'Excluded (standard fee applies)'
                     : `${ent.allowanceRemaining} of ${ent.allowanceTotal} remaining`}
                 </p>
-                {ent.notes && <p className="text-xs text-slate-500 mt-1">{ent.notes}</p>}
+                {ent.notes && <p className="text-xs text-[#4A6067] mt-1 leading-relaxed">{ent.notes}</p>}
               </div>
             ))}
           </div>
@@ -244,16 +252,16 @@ export function CustomerPortalView({
       )}
 
       {/* Authorised Portfolio Properties */}
-      <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+      <section className="bg-white border border-[#DCE5DF] rounded-[3px] p-6 space-y-5">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
-            <Building2 className="w-5 h-5 text-teal-700" />
+          <h2 className="pi-h3 text-[#142F38] flex items-center gap-2">
+            <Building2 className="w-5 h-5 text-[#147B79]" strokeWidth={1.75} />
             Authorised Properties ({properties.length})
           </h2>
           <button
             type="button"
             onClick={() => setShowAddProp((v) => !v)}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-teal-800 cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-[0.9rem] font-bold text-[#135B60] hover:underline cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Onboard Property
@@ -261,20 +269,20 @@ export function CustomerPortalView({
         </div>
 
         {showAddProp && (
-          <div className="p-4 rounded-lg bg-[#FAF9F6] border border-slate-200 grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div className="p-4 rounded-[3px] bg-[#F5F3EE] border border-[#DCE5DF] grid grid-cols-1 sm:grid-cols-4 gap-3">
             <input
               type="text"
               placeholder="Street address"
               value={newAddr}
               onChange={(e) => setNewAddr(e.target.value)}
-              className="sm:col-span-2 rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
+              className="sm:col-span-2 rounded-lg border border-[#DCE5DF] px-3 py-2 text-sm text-[#142F38] bg-white"
             />
             <input
               type="text"
               placeholder="Suburb"
               value={newSuburb}
               onChange={(e) => setNewSuburb(e.target.value)}
-              className="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
+              className="rounded-lg border border-[#DCE5DF] px-3 py-2 text-sm text-[#142F38] bg-white"
             />
             <div className="flex gap-2">
               <input
@@ -282,12 +290,12 @@ export function CustomerPortalView({
                 placeholder="6000"
                 value={newPostcode}
                 onChange={(e) => setNewPostcode(e.target.value)}
-                className="w-24 rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono bg-white"
+                className="w-24 rounded-lg border border-[#DCE5DF] px-3 py-2 text-sm font-mono text-[#142F38] bg-white"
               />
               <button
                 type="button"
                 onClick={handleAddProperty}
-                className="px-3 py-2 text-sm font-medium text-white bg-teal-700 rounded-lg cursor-pointer"
+                className="px-4 py-2 text-sm font-semibold text-white bg-[#086E71] hover:bg-[#102E35] rounded-lg transition-colors cursor-pointer"
               >
                 Save
               </button>
@@ -297,12 +305,12 @@ export function CustomerPortalView({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           {properties.map((p) => (
-            <div key={p.id} className="p-4 rounded-lg border border-slate-200 text-sm">
-              <p className="font-semibold text-slate-900">
+            <div key={p.id} className="p-4 rounded-[3px] border border-[#DCE5DF] bg-[#F5F3EE]/40 text-sm">
+              <p className="font-semibold text-[#142F38]">
                 {p.lotOrUnit ? `${p.lotOrUnit}, ` : ''}
                 {p.addressLine1}
               </p>
-              <p className="text-xs text-slate-600 mt-0.5">
+              <p className="text-xs text-[#4A6067] mt-1">
                 {p.suburb} WA {p.postcode} · {p.sector}
               </p>
             </div>
@@ -311,17 +319,17 @@ export function CustomerPortalView({
       </section>
 
       {/* Bookings & Work Orders */}
-      <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
-        <h2 className="text-lg font-semibold text-slate-900">Bookings &amp; Work Orders</h2>
+      <section className="bg-white border border-[#DCE5DF] rounded-[3px] p-6 space-y-4">
+        <h2 className="pi-h3 text-[#142F38]">Bookings &amp; Work Orders</h2>
         {bookings.length === 0 ? (
-          <p className="text-sm text-slate-600">No bookings recorded for this account yet.</p>
+          <p className="text-sm text-[#4A6067]">No bookings recorded for this account yet.</p>
         ) : (
-          <div className="divide-y divide-slate-200">
+          <div className="divide-y divide-[#DCE5DF]">
             {bookings.map((b) => (
-              <div key={b.id} className="py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div key={b.id} className="py-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="space-y-1">
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                    <span className="font-mono font-semibold text-slate-900">{b.bookingReference}</span>
+                  <div className="flex flex-wrap items-center gap-2 text-xs text-[#4A6067]">
+                    <span className="font-mono font-semibold text-[#142F38]">{b.bookingReference}</span>
                     <span>·</span>
                     <span>{b.bookingStatus}</span>
                     <span>·</span>
@@ -329,14 +337,14 @@ export function CustomerPortalView({
                     {b.workOrderNumber && (
                       <>
                         <span>·</span>
-                        <span className="font-mono">{b.workOrderNumber}</span>
+                        <span className="font-mono text-[#142F38]">{b.workOrderNumber}</span>
                       </>
                     )}
                   </div>
-                  <p className="text-sm font-semibold text-slate-900">
+                  <p className="text-sm font-semibold text-[#142F38]">
                     {b.serviceName} — {b.propertyAddress}
                   </p>
-                  <p className="text-xs font-mono text-slate-600">
+                  <p className="text-xs font-mono text-[#4A6067] tabular-nums">
                     {formatPerthTimeRange(b.scheduledStartUtc, b.scheduledEndUtc)}
                   </p>
                 </div>
@@ -355,19 +363,31 @@ export function CustomerPortalView({
                           : 'CONFIRMATION';
                       onRequestSendGmailDraft(buildBookingConfirmationDraft(b, { kind }));
                     }}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-teal-900 bg-teal-50 border border-teal-200 rounded-lg hover:bg-teal-100 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] text-xs font-semibold text-[#142F38] bg-[#E9EFEC] border border-[#DCE5DF] rounded-lg hover:border-[#147B79] transition-colors cursor-pointer"
                   >
-                    <Mail className="w-3.5 h-3.5" />
+                    <Mail className="w-3.5 h-3.5 text-[#147B79]" />
                     Send Confirmation via Gmail
                   </button>
                   {b.scheduledStartUtc && b.scheduledEndUtc && (
                     <button
                       type="button"
                       onClick={() => onRequestCalendarSync(buildBookingCalendarDraft(b))}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-800 bg-white border border-slate-300 rounded-lg hover:border-teal-700 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] text-xs font-semibold text-[#142F38] bg-white border border-[#DCE5DF] rounded-lg hover:border-[#147B79] hover:bg-[#F5F3EE] transition-colors cursor-pointer"
                     >
-                      <Calendar className="w-3.5 h-3.5 text-teal-700" />
+                      <Calendar className="w-3.5 h-3.5 text-[#147B79]" />
                       Sync to Google Calendar
+                    </button>
+                  )}
+                  {sheetsConfig && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        onRequestSheetsSync(buildSingleBookingSheetsDraft(b, sheetsConfig))
+                      }
+                      className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] text-xs font-semibold text-[#142F38] bg-white border border-[#DCE5DF] rounded-lg hover:border-[#147B79] hover:bg-[#F5F3EE] transition-colors cursor-pointer"
+                    >
+                      <FileSpreadsheet className="w-3.5 h-3.5 text-[#147B79]" />
+                      Sync to Google Sheet
                     </button>
                   )}
                   {b.bookingStatus !== 'CANCELLED' && b.bookingStatus !== 'COMPLETED' && (
@@ -375,15 +395,15 @@ export function CustomerPortalView({
                       <button
                         type="button"
                         onClick={() => setRescheduleTargetId(b.id)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 border border-slate-300 rounded-lg hover:bg-slate-50 cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] text-xs font-semibold text-[#142F38] border border-[#DCE5DF] rounded-lg hover:bg-[#F5F3EE] transition-colors cursor-pointer"
                       >
-                        <RefreshCw className="w-3.5 h-3.5" />
+                        <RefreshCw className="w-3.5 h-3.5 text-[#147B79]" />
                         Reschedule
                       </button>
                       <button
                         type="button"
                         onClick={() => handleCancel(b.id)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-red-700 border border-red-200 rounded-lg hover:bg-red-50 cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[40px] text-xs font-semibold text-red-700 border border-red-200 rounded-lg hover:bg-red-50 transition-colors cursor-pointer"
                       >
                         <XCircle className="w-3.5 h-3.5" />
                         Cancel
@@ -398,7 +418,7 @@ export function CustomerPortalView({
                       aria-label="New appointment window"
                       value={newSlotId}
                       onChange={(e) => setNewSlotId(e.target.value)}
-                      className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-white"
+                      className="rounded-lg border border-[#DCE5DF] px-2.5 py-2 text-xs text-[#142F38] bg-white"
                     >
                       <option value="">Choose new Perth slot</option>
                       {slots
@@ -413,7 +433,7 @@ export function CustomerPortalView({
                     <button
                       type="button"
                       onClick={() => handleReschedule(b.id)}
-                      className="px-3 py-1.5 text-xs font-medium text-white bg-teal-700 rounded-lg cursor-pointer"
+                      className="px-3.5 py-2 text-xs font-semibold text-white bg-[#086E71] hover:bg-[#102E35] rounded-lg transition-colors cursor-pointer"
                     >
                       Apply
                     </button>
@@ -426,32 +446,32 @@ export function CustomerPortalView({
       </section>
 
       {/* Invoices */}
-      <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
-        <h2 className="text-lg font-semibold text-slate-900">Invoices &amp; Account Billing</h2>
+      <section className="bg-white border border-[#DCE5DF] rounded-[3px] p-6 space-y-4">
+        <h2 className="pi-h3 text-[#142F38]">Invoices &amp; Account Billing</h2>
         {invoices.length === 0 ? (
-          <p className="text-sm text-slate-600">No invoices issued yet.</p>
+          <p className="text-sm text-[#4A6067]">No invoices issued yet.</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
-                <tr className="border-b border-slate-200 text-xs text-slate-500">
-                  <th className="py-2 pr-4">Invoice #</th>
-                  <th className="py-2 pr-4">Booking Ref</th>
-                  <th className="py-2 pr-4">Recipient</th>
-                  <th className="py-2 pr-4">Status</th>
-                  <th className="py-2 text-right">Total (AUD)</th>
+                <tr className="border-b border-[#DCE5DF] text-xs text-[#4A6067]">
+                  <th className="py-2.5 pr-4">Invoice #</th>
+                  <th className="py-2.5 pr-4">Booking Ref</th>
+                  <th className="py-2.5 pr-4">Recipient</th>
+                  <th className="py-2.5 pr-4">Status</th>
+                  <th className="py-2.5 text-right">Total (AUD)</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-[#DCE5DF]/60">
                 {invoices.map((inv) => (
                   <tr key={String(inv.id)}>
-                    <td className="py-2.5 pr-4 font-mono text-xs">{String(inv.invoice_number)}</td>
-                    <td className="py-2.5 pr-4 font-mono text-xs">{String(inv.booking_reference)}</td>
-                    <td className="py-2.5 pr-4 text-xs text-slate-700">
+                    <td className="py-3 pr-4 font-mono text-xs text-[#142F38]">{String(inv.invoice_number)}</td>
+                    <td className="py-3 pr-4 font-mono text-xs text-[#142F38]">{String(inv.booking_reference)}</td>
+                    <td className="py-3 pr-4 text-xs text-[#4A6067]">
                       {String(inv.recipient_name)} ({String(inv.recipient_email)})
                     </td>
-                    <td className="py-2.5 pr-4 text-xs font-mono">{String(inv.status)}</td>
-                    <td className="py-2.5 text-right font-mono tabular-nums">
+                    <td className="py-3 pr-4 text-xs font-mono text-[#142F38]">{String(inv.status)}</td>
+                    <td className="py-3 text-right font-mono font-semibold text-[#142F38] tabular-nums">
                       {formatAudCents(Number(inv.total_cents))}
                     </td>
                   </tr>

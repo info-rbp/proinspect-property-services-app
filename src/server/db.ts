@@ -41,6 +41,17 @@ export function initDatabase(dbPath?: string): DatabaseSync {
     seedSyntheticWaCatalogAndFixtures(db);
   }
   ensureConstructionServicesSeeded(db);
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS workspace_configs (
+      config_key TEXT PRIMARY KEY,
+      spreadsheet_id TEXT NOT NULL,
+      spreadsheet_title TEXT NOT NULL,
+      sheet_title TEXT NOT NULL,
+      spreadsheet_url TEXT,
+      updated_by TEXT,
+      updated_at_utc TEXT NOT NULL
+    )
+  `);
   dbInstance = db;
   return db;
 }

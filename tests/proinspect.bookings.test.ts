@@ -981,4 +981,122 @@ describe('ProInspect Bookings — Comprehensive 25-Point Integration Suite', () 
     expect(noCalAuth.status).toBe(401);
     expect(noCalAuth.data.code).toBe('CALENDAR_AUTH_REQUIRED');
   });
+
+  it('28. Google Sheets DB sanitization, URL parsing, and security guards work properly', async () => {
+    const {
+      sanitizeSheetFormulaCell,
+      validateSpreadsheetId,
+      bookingToSheetRow,
+      SHEETS_BOOKING_HEADERS,
+    } = await import('../src/server/googleSheets.js');
+
+    // Formula-injection neutralization
+    expect(sanitizeSheetFormulaCell('=HYPERLINK("http://evil")')).toBe('\'=HYPERLINK("http://evil")');
+    expect(sanitizeSheetFormulaCell('+SUM(A1:A2)')).toBe('\'+SUM(A1:A2)');
+    expect(sanitizeSheetFormulaCell('@cmd')).toBe('\'@cmd');
+    expect(sanitizeSheetFormulaCell('42 St Georges Tce\nPerth')).toBe('42 St Georges Tce Perth');
+
+    // Spreadsheet URL & ID validation
+    expect(
+      validateSpreadsheetId('https://docs.google.com/spreadsheets/d/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/edit#gid=0')
+    ).toBe('1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms');
+    expect(validateSpreadsheetId('invalid/id?evil=1')).toBeNull();
+
+    // Booking row omits confidential lockbox codes
+    const bookingRow = bookingToSheetRow({
+      id: 'bkg_test_sheet',
+      bookingReference: 'PI-2026-9999',
+      serviceOrderId: 'so_test_sheet',
+      pathway: 'GUEST',
+      serviceId: 'svc_routine',
+      serviceCode: 'PRO-RES-02-001',
+      serviceName: 'Routine Inspection',
+      sector: 'RESIDENTIAL',
+      clientId: null,
+      clientName: null,
+      propertyId: 'prop_test_sheet',
+      propertyAddress: '42 St Georges Terrace, Perth WA 6000',
+      suburb: 'Perth',
+      postcode: '6000',
+      customerName: 'Sam Owner',
+      customerEmail: 'sam@example.com.au',
+      customerPhone: '+61 412 000 111',
+      authorityToArrange: 'OWNER',
+      statutoryNoticeAcknowledged: true,
+      termsVersion: 'PI-TERMS-2026.1',
+      termsAcceptedAtUtc: '2026-08-01T00:00:00.000Z',
+      privacyVersion: 'PI-PRIVACY-2026.1',
+      privacyAcceptedAtUtc: '2026-08-01T00:00:00.000Z',
+      scheduledStartUtc: '2026-08-01T01:00:00.000Z',
+      scheduledEndUtc: '2026-08-01T02:30:00.000Z',
+      bookingStatus: 'SCHEDULED',
+      schedulingStatus: 'SCHEDULED',
+      paymentStatus: 'PAID',
+      workOrderNumber: 'WO-2026-888',
+      workOrderStatus: 'OPEN',
+      assignedStaffId: null,
+      assignedStaffName: null,
+      subtotalCents: 22000,
+      gstCents: 2200,
+      totalCents: 24200,
+      currency: 'AUD',
+      emailVerified: true,
+      preparationNotes: 'Key safe code SECRET-PIN-4821',
+      googleCalendarEventId: null,
+      calendarSyncStatus: 'NOT_REQUIRED',
+      createdAtUtc: '2026-08-01T00:00:00.000Z',
+    });
+    expect(bookingRow.length).toBe(SHEETS_BOOKING_HEADERS.length);
+    expect(bookingRow.join(' ')).not.toContain('SECRET-PIN-4821');
+
+    // Config endpoint returns gracefully before any sheet is linked
+    const cfgRes = await jsonReq('/api/sheets/config');
+    expect(cfgRes.status).toBe(200);
+    expect(cfgRes.data.config).toBeNull();
+
+    // Config save requires Google OAuth Bearer token and Staff/Admin ProInspect role
+    const noTokenCfg = await jsonReq('/api/sheets/config', {
+      method: 'POST',
+      body: {
+        spreadsheetId: '1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms',
+        spreadsheetTitle: 'ProInspect Bookings',
+        sheetTitle: 'Bookings',
+      },
+    });
+    expect(noTokenCfg.status).toBe(401);
+    expect(noTokenCfg.data.code).toBe('SHEETS_AUTH_REQUIRED');
+
+    const nonStaffCfg = await jsonReq('/api/sheets/config', {
+      method: 'POST',
+      token: 'fake-google-token',
+      body: {
+        spreadsheetId: '1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms',
+        spreadsheetTitle: 'ProInspect Bookings',
+        sheetTitle: 'Bookings',
+      },
+    });
+    expect(nonStaffCfg.status).toBe(403);
+    expect(nonStaffCfg.data.code).toBe('STAFF_REQUIRED');
+
+    // Sync endpoint requires Google OAuth Bearer token and Staff/Admin privileges for syncAll
+    const noSyncAuth = await jsonReq(
+      '/api/sheets/spreadsheets/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/sync-bookings',
+      {
+        method: 'POST',
+        body: { sheetTitle: 'Bookings', syncAll: true },
+      }
+    );
+    expect(noSyncAuth.status).toBe(401);
+
+    const nonStaffSyncAll = await jsonReq(
+      '/api/sheets/spreadsheets/1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms/sync-bookings',
+      {
+        method: 'POST',
+        token: 'fake-google-token',
+        body: { sheetTitle: 'Bookings', syncAll: true },
+      }
+    );
+    expect(nonStaffSyncAll.status).toBe(403);
+    expect(nonStaffSyncAll.data.code).toBe('STAFF_REQUIRED');
+  });
 });

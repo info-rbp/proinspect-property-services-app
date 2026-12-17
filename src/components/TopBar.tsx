@@ -29,22 +29,27 @@ export function TopBar({
   ];
 
   return (
-    <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-200">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
-        {/* Zone 1: Single-element brand wordmark */}
+    <header className="sticky top-0 z-30 bg-[#102E35] text-[#F5F6EF] border-b border-white/10">
+      <div className="max-w-[1680px] mx-auto px-5 sm:px-8 lg:px-[60px] min-h-[68px] flex items-center justify-between gap-8">
+        {/* Zone 1: Brand wordmark matching ProInspect Property Services identity */}
         <button
           type="button"
           onClick={() => {
             setMobileMenuOpen(false);
             onNavigate('landing');
           }}
-          className="text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0 text-left cursor-pointer"
+          className="pi-focus-dark flex flex-col items-start text-left whitespace-nowrap shrink-0 cursor-pointer py-1"
         >
-          ProInspect Bookings
+          <span className="text-[1.15rem] font-bold tracking-[-0.03em] leading-none text-white">
+            ProInspect
+          </span>
+          <span className="text-[0.58rem] font-semibold tracking-[0.2em] uppercase text-[#E6BD84] mt-1 leading-none">
+            PROPERTY SERVICES
+          </span>
         </button>
 
-        {/* Zone 2: 4 concise single-line text links */}
-        <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-6 text-sm font-medium">
+        {/* Zone 2: Clean single-line navigation links */}
+        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-7 text-sm font-semibold">
           {navItems.map((item) => {
             const isActive =
               activeRoute === item.id ||
@@ -54,10 +59,10 @@ export function TopBar({
                 key={item.id}
                 type="button"
                 onClick={() => onNavigate(item.id)}
-                className={`whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors cursor-pointer ${
+                className={`pi-focus-dark whitespace-nowrap shrink-0 py-2 border-b-2 transition-colors cursor-pointer ${
                   isActive
-                    ? 'border-teal-700 text-slate-900'
-                    : 'border-transparent text-slate-600 hover:text-slate-900 hover:border-slate-300'
+                    ? 'border-[#E6BD84] text-[#E6BD84]'
+                    : 'border-transparent text-[#F5F6EF]/90 hover:text-white hover:border-[#E6BD84]/50'
                 }`}
               >
                 {item.label}
@@ -66,13 +71,13 @@ export function TopBar({
           })}
         </nav>
 
-        {/* Zone 3: 1 primary action */}
+        {/* Zone 3: Primary warm-gold action or account sign-out + mobile menu toggle */}
         <div className="flex items-center gap-3 shrink-0">
           {currentUser ? (
             <button
               type="button"
               onClick={onSignOut}
-              className="hidden md:inline-flex items-center px-4 py-2 text-sm font-medium text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="pi-focus-dark hidden lg:inline-flex items-center justify-center px-4 py-2 min-h-[44px] text-[0.87rem] font-semibold text-[#F5F6EF] bg-white/10 hover:bg-white/15 border border-white/20 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               Sign Out
             </button>
@@ -80,7 +85,7 @@ export function TopBar({
             <button
               type="button"
               onClick={onOpenAuthModal}
-              className="hidden md:inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="pi-focus-dark hidden lg:inline-flex items-center justify-center px-5 py-2 min-h-[44px] text-[0.87rem] font-semibold text-[#17323A] bg-[#E6BD84] hover:bg-[#F3D29E] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               Sign In
             </button>
@@ -91,7 +96,7 @@ export function TopBar({
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileMenuOpen}
             onClick={() => setMobileMenuOpen((v) => !v)}
-            className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer"
+            className="pi-focus-dark lg:hidden inline-flex items-center justify-center w-11 h-11 min-h-[44px] rounded-lg border border-white/20 text-[#F5F6EF] hover:bg-white/10 cursor-pointer"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -99,21 +104,30 @@ export function TopBar({
       </div>
 
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-1">
-          {navItems.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onNavigate(item.id);
-              }}
-              className="w-full text-left px-3 py-3 rounded-lg text-sm font-medium text-slate-800 hover:bg-slate-100 min-h-[44px]"
-            >
-              {item.label}
-            </button>
-          ))}
-          <div className="pt-2 border-t border-slate-100">
+        <div className="lg:hidden border-t border-white/10 bg-[#102E35] px-5 py-4 space-y-1.5">
+          {navItems.map((item) => {
+            const isActive =
+              activeRoute === item.id ||
+              (item.id === 'landing' && (activeRoute === 'wizard' || activeRoute === 'confirmation'));
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onNavigate(item.id);
+                }}
+                className={`pi-focus-dark w-full text-left px-3.5 py-3 rounded-lg text-sm font-semibold min-h-[44px] transition-colors cursor-pointer ${
+                  isActive
+                    ? 'bg-white/10 text-[#E6BD84]'
+                    : 'text-[#F5F6EF] hover:bg-white/10'
+                }`}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+          <div className="pt-3 mt-2 border-t border-white/10">
             {currentUser ? (
               <button
                 type="button"
@@ -121,7 +135,7 @@ export function TopBar({
                   setMobileMenuOpen(false);
                   onSignOut();
                 }}
-                className="w-full px-4 py-3 text-sm font-medium text-slate-900 bg-slate-100 rounded-lg min-h-[44px]"
+                className="pi-focus-dark w-full px-4 py-3 text-sm font-semibold text-[#F5F6EF] bg-white/10 border border-white/20 rounded-lg min-h-[44px] cursor-pointer"
               >
                 Sign Out ({currentUser.fullName})
               </button>
@@ -132,7 +146,7 @@ export function TopBar({
                   setMobileMenuOpen(false);
                   onOpenAuthModal();
                 }}
-                className="w-full px-4 py-3 text-sm font-medium text-white bg-teal-700 rounded-lg min-h-[44px]"
+                className="pi-focus-dark w-full px-4 py-3 text-sm font-semibold text-[#17323A] bg-[#E6BD84] hover:bg-[#F3D29E] rounded-lg min-h-[44px] cursor-pointer"
               >
                 Sign In to ProInspect
               </button>

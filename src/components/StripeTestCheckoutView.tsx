@@ -53,15 +53,15 @@ export function StripeTestCheckoutView({
   }
 
   return (
-    <main id="main-content" className="max-w-xl mx-auto px-4 sm:px-6 py-12 space-y-6">
-      <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
-        <div className="flex items-start gap-3 pb-4 border-b border-slate-200">
-          <CreditCard className="w-6 h-6 text-teal-700 shrink-0 mt-0.5" />
+    <main id="main-content" className="max-w-xl mx-auto px-5 sm:px-6 py-12 space-y-6">
+      <div className="bg-white border border-[#DCE5DF] rounded-[3px] p-6 sm:p-8 space-y-5">
+        <div className="flex items-start gap-3 pb-4 border-b border-[#DCE5DF]">
+          <CreditCard className="w-6 h-6 text-[#147B79] shrink-0 mt-0.5" />
           <div>
             <p className="text-xs font-mono text-amber-800">
               Stripe Test-Mode Adapter (STRIPE_SECRET_KEY unset)
             </p>
-            <h1 className="text-xl font-bold text-slate-900 mt-0.5">
+            <h1 className="text-xl font-semibold text-[#142F38] mt-0.5">
               Simulated Stripe Checkout Session
             </h1>
           </div>
@@ -77,18 +77,18 @@ export function StripeTestCheckoutView({
         </div>
 
         {booking && (
-          <div className="space-y-2 text-sm border border-slate-200 rounded-lg p-4 bg-[#FAF9F6]">
+          <div className="space-y-2 text-sm border border-[#DCE5DF] rounded-[3px] p-4 bg-[#F5F3EE]">
             <div className="flex justify-between">
-              <span className="text-slate-600">Booking Reference</span>
-              <span className="font-mono font-semibold">{booking.bookingReference}</span>
+              <span className="text-[#4A6067]">Booking Reference</span>
+              <span className="font-mono font-semibold text-[#142F38]">{booking.bookingReference}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-600">Service</span>
-              <span className="font-medium text-right">{booking.serviceName}</span>
+              <span className="text-[#4A6067]">Service</span>
+              <span className="font-medium text-right text-[#142F38]">{booking.serviceName}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-600">Amount Due (AUD inc. GST)</span>
-              <span className="font-mono font-bold text-slate-900">
+              <span className="text-[#4A6067]">Amount Due (AUD inc. GST)</span>
+              <span className="font-mono font-bold text-[#142F38]">
                 {formatAudCents(booking.totalCents)}
               </span>
             </div>
@@ -111,7 +111,7 @@ export function StripeTestCheckoutView({
             type="button"
             disabled={processing}
             onClick={() => triggerOutcome('SUCCEEDED')}
-            className="inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 rounded-lg cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 px-4 py-3 min-h-[44px] text-sm font-semibold text-white bg-[#086E71] hover:bg-[#102E35] rounded-lg cursor-pointer disabled:opacity-50"
           >
             <CheckCircle2 className="w-4 h-4" />
             Simulate Paid (Test Card)
@@ -120,7 +120,7 @@ export function StripeTestCheckoutView({
             type="button"
             disabled={processing}
             onClick={() => triggerOutcome('FAILED')}
-            className="inline-flex items-center justify-center gap-2 px-4 py-3 text-sm font-medium text-red-800 bg-white border border-red-300 hover:bg-red-50 rounded-lg cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 px-4 py-3 min-h-[44px] text-sm font-semibold text-red-800 bg-white border border-red-300 hover:bg-red-50 rounded-lg cursor-pointer disabled:opacity-50"
           >
             <XCircle className="w-4 h-4" />
             Simulate Payment Failed
@@ -130,7 +130,7 @@ export function StripeTestCheckoutView({
         <button
           type="button"
           onClick={onBackToBooking}
-          className="text-xs text-slate-600 hover:text-slate-900 underline cursor-pointer"
+          className="text-xs font-bold text-[#135B60] hover:underline cursor-pointer"
         >
           Return to ProInspect Bookings
         </button>

@@ -53,6 +53,7 @@ import {
 import {
   createRateLimiter,
   decryptAccessInstructions,
+  sha256Hex,
   signEmailSignInToken,
   signSessionToken,
   verifyEmailSignInToken,
@@ -60,6 +61,15 @@ import {
 } from './crypto.js';
 import { getDb, initDatabase } from './db.js';
 import { CalendarAuthError, fetchGoogleCalendarEvents } from './googleCalendar.js';
+import {
+  createBookingsSpreadsheet,
+  getSpreadsheetMetadata,
+  listDriveSpreadsheets,
+  readSheetRows,
+  SheetsAuthError,
+  upsertBookingsIntoSheet,
+  validateSpreadsheetId,
+} from './googleSheets.js';
 import { PROINSPECT_GOOGLE_CALENDAR_ID } from '../shared/calendarConfig.js';
 import type { DatabaseSync } from 'node:sqlite';
 
@@ -859,6 +869,351 @@ export function createApp(options?: { db?: DatabaseSync }) {
         htmlLink,
       });
     } catch (err) {
+      next(err);
+    }
+  });
+
+  function extractProInspectUserFromHeaderValue(headerVal: string | undefined): AuthenticatedUser | null {
+    if (!headerVal || !headerVal.startsWith('Bearer ')) return null;
+    const token = headerVal.slice(7).trim();
+    const claims = verifySessionToken(token);
+    if (!claims) return null;
+    const row = db
+      .prepare(
+        `SELECT id, email, full_name as fullName, phone, role, proinspect_subject_id as proinspectSubjectId
+         FROM users WHERE id = ? AND is_active = 1`
+      )
+      .get(claims.sub) as AuthenticatedUser | undefined;
+    return row || null;
+  }
+
+  function extractGoogleBearerToken(req: Request): string {
+    const authHeader = req.header('authorization');
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      throw new DomainError(
+        401,
+        'SHEETS_AUTH_REQUIRED',
+        'Please sign in with Google to access Google Sheets and Drive.'
+      );
+    }
+    const token = authHeader.slice(7).trim();
+    if (!token) {
+      throw new DomainError(
+        401,
+        'SHEETS_AUTH_REQUIRED',
+        'Please sign in with Google to access Google Sheets and Drive.'
+      );
+    }
+    return token;
+  }
+
+  function saveActiveSheetsConfig(params: {
+    spreadsheetId: string;
+    spreadsheetTitle: string;
+    sheetTitle: string;
+    spreadsheetUrl?: string | null;
+    updatedBy?: string | null;
+  }) {
+    const nowIso = new Date().toISOString();
+    db.prepare(
+      `INSERT INTO workspace_configs (
+        config_key, spreadsheet_id, spreadsheet_title, sheet_title, spreadsheet_url, updated_by, updated_at_utc
+      ) VALUES ('google_sheets_db', ?, ?, ?, ?, ?, ?)
+      ON CONFLICT(config_key) DO UPDATE SET
+        spreadsheet_id = excluded.spreadsheet_id,
+        spreadsheet_title = excluded.spreadsheet_title,
+        sheet_title = excluded.sheet_title,
+        spreadsheet_url = excluded.spreadsheet_url,
+        updated_by = excluded.updated_by,
+        updated_at_utc = excluded.updated_at_utc`
+    ).run(
+      params.spreadsheetId,
+      params.spreadsheetTitle,
+      params.sheetTitle,
+      params.spreadsheetUrl || `https://docs.google.com/spreadsheets/d/${params.spreadsheetId}/edit`,
+      params.updatedBy || null,
+      nowIso
+    );
+  }
+
+  // Google Sheets DB: Get current active spreadsheet configuration (ID/title/tab only, no secrets)
+  app.get('/api/sheets/config', (_req, res) => {
+    const row = db
+      .prepare(
+        `SELECT spreadsheet_id as spreadsheetId, spreadsheet_title as spreadsheetTitle,
+                sheet_title as sheetTitle, spreadsheet_url as spreadsheetUrl, updated_at_utc as updatedAtUtc
+         FROM workspace_configs WHERE config_key = 'google_sheets_db'`
+      )
+      .get() as
+      | {
+          spreadsheetId: string;
+          spreadsheetTitle: string;
+          sheetTitle: string;
+          spreadsheetUrl: string | null;
+          updatedAtUtc: string;
+        }
+      | undefined;
+    res.json({ config: row || null });
+  });
+
+  // Google Sheets DB: Save selected spreadsheet & tab config (Staff/Admin with Google OAuth)
+  app.post('/api/sheets/config', strictLimiter, (req, res, next) => {
+    try {
+      extractGoogleBearerToken(req);
+      const staffUser = extractProInspectUserFromHeaderValue(req.header('x-proinspect-auth'));
+      if (!staffUser || (staffUser.role !== 'STAFF' && staffUser.role !== 'ADMIN')) {
+        throw new DomainError(
+          403,
+          'STAFF_REQUIRED',
+          'Staff or administrator privileges are required to set the active Google Sheets database.'
+        );
+      }
+
+      const parsed = z
+        .object({
+          spreadsheetId: z.string().min(10).max(512),
+          spreadsheetTitle: z.string().trim().min(1).max(200),
+          sheetTitle: z.string().trim().min(1).max(120),
+          spreadsheetUrl: z.string().trim().max(512).optional().nullable(),
+        })
+        .parse(req.body);
+
+      const validId = validateSpreadsheetId(parsed.spreadsheetId);
+      if (!validId) {
+        throw new DomainError(400, 'INVALID_SPREADSHEET_ID', 'Invalid Google Spreadsheet ID or URL.');
+      }
+
+      saveActiveSheetsConfig({
+        spreadsheetId: validId,
+        spreadsheetTitle: parsed.spreadsheetTitle,
+        sheetTitle: parsed.sheetTitle,
+        spreadsheetUrl: parsed.spreadsheetUrl,
+        updatedBy: staffUser.email,
+      });
+
+      res.json({
+        config: {
+          spreadsheetId: validId,
+          spreadsheetTitle: parsed.spreadsheetTitle,
+          sheetTitle: parsed.sheetTitle,
+          spreadsheetUrl:
+            parsed.spreadsheetUrl || `https://docs.google.com/spreadsheets/d/${validId}/edit`,
+        },
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
+
+  // Google Sheets DB: List Spreadsheets from Google Drive
+  app.get('/api/sheets/files', async (req, res, next) => {
+    try {
+      const googleAccessToken = extractGoogleBearerToken(req);
+      const files = await listDriveSpreadsheets(googleAccessToken);
+      res.json({ files });
+    } catch (err) {
+      if (err instanceof SheetsAuthError) {
+        return next(new DomainError(err.status, 'SHEETS_TOKEN_EXPIRED', err.message));
+      }
+      next(err);
+    }
+  });
+
+  // Google Sheets DB: Inspect spreadsheet tabs & read rows from selected tab
+  app.get('/api/sheets/spreadsheets/:spreadsheetId', async (req, res, next) => {
+    try {
+      const googleAccessToken = extractGoogleBearerToken(req);
+      const spreadsheetId = validateSpreadsheetId(String(req.params.spreadsheetId || ''));
+      if (!spreadsheetId) {
+        throw new DomainError(400, 'INVALID_SPREADSHEET_ID', 'Invalid Google Spreadsheet ID.');
+      }
+
+      const meta = await getSpreadsheetMetadata(googleAccessToken, spreadsheetId);
+      const requestedTab =
+        typeof req.query.sheetTitle === 'string' && req.query.sheetTitle.trim()
+          ? req.query.sheetTitle.trim()
+          : meta.sheets[0]?.title || '';
+
+      const sheetData = requestedTab
+        ? await readSheetRows(googleAccessToken, spreadsheetId, requestedTab)
+        : { headers: [], rows: [] };
+
+      res.json({
+        spreadsheetId: meta.spreadsheetId,
+        title: meta.title,
+        spreadsheetUrl: meta.spreadsheetUrl,
+        sheets: meta.sheets,
+        activeSheetTitle: requestedTab,
+        headers: sheetData.headers,
+        rows: sheetData.rows,
+      });
+    } catch (err) {
+      if (err instanceof SheetsAuthError) {
+        return next(new DomainError(err.status, 'SHEETS_TOKEN_EXPIRED', err.message));
+      }
+      next(err);
+    }
+  });
+
+  // Google Sheets DB: Create a new ProInspect Bookings Database Google Sheet (Staff/Admin)
+  app.post('/api/sheets/spreadsheets', strictLimiter, async (req, res, next) => {
+    try {
+      const googleAccessToken = extractGoogleBearerToken(req);
+      const staffUser = extractProInspectUserFromHeaderValue(req.header('x-proinspect-auth'));
+      if (!staffUser || (staffUser.role !== 'STAFF' && staffUser.role !== 'ADMIN')) {
+        throw new DomainError(
+          403,
+          'STAFF_REQUIRED',
+          'Staff or administrator privileges are required to create a booking database spreadsheet.'
+        );
+      }
+
+      const parsed = z
+        .object({
+          title: z.string().trim().min(1).max(160).default('ProInspect Bookings Database'),
+          sheetTitle: z.string().trim().min(1).max(80).default('Bookings'),
+        })
+        .parse(req.body);
+
+      const created = await createBookingsSpreadsheet(
+        googleAccessToken,
+        parsed.title,
+        parsed.sheetTitle
+      );
+
+      saveActiveSheetsConfig({
+        spreadsheetId: created.spreadsheetId,
+        spreadsheetTitle: created.title,
+        sheetTitle: created.sheetTitle,
+        spreadsheetUrl: created.spreadsheetUrl,
+        updatedBy: staffUser.email,
+      });
+
+      const nowIso = new Date().toISOString();
+      db.prepare(
+        `INSERT INTO integration_events (id, provider, event_type, reference_id, status, detail, created_at_utc)
+         VALUES (?, 'GOOGLE_SHEETS_API', 'SPREADSHEET_CREATED', ?, 'SYNCED', ?, ?)`
+      ).run(
+        `evt_sht_${crypto.randomBytes(6).toString('hex')}`,
+        created.spreadsheetId,
+        `Created Google Sheet "${created.title}" (${created.sheetTitle})`,
+        nowIso
+      );
+
+      res.status(201).json(created);
+    } catch (err) {
+      if (err instanceof SheetsAuthError) {
+        return next(new DomainError(err.status, 'SHEETS_TOKEN_EXPIRED', err.message));
+      }
+      next(err);
+    }
+  });
+
+  // Google Sheets DB: Upsert one booking or full booking database into Google Sheets after user confirmation
+  app.post('/api/sheets/spreadsheets/:spreadsheetId/sync-bookings', strictLimiter, async (req, res, next) => {
+    try {
+      const googleAccessToken = extractGoogleBearerToken(req);
+      const spreadsheetId = validateSpreadsheetId(String(req.params.spreadsheetId || ''));
+      if (!spreadsheetId) {
+        throw new DomainError(400, 'INVALID_SPREADSHEET_ID', 'Invalid Google Spreadsheet ID.');
+      }
+
+      const parsed = z
+        .object({
+          sheetTitle: z.string().trim().min(1).max(120),
+          bookingId: z.string().max(120).nullable().optional(),
+          bookingReference: z.string().max(60).nullable().optional(),
+          guestToken: z.string().max(512).nullable().optional(),
+          syncAll: z.boolean().optional(),
+        })
+        .parse(req.body);
+
+      const sessionUser = extractProInspectUserFromHeaderValue(req.header('x-proinspect-auth'));
+      const isStaff = Boolean(sessionUser && (sessionUser.role === 'STAFF' || sessionUser.role === 'ADMIN'));
+
+      let bookingsToSync = [];
+
+      if (parsed.syncAll || (!parsed.bookingId && !parsed.bookingReference)) {
+        if (!isStaff) {
+          throw new DomainError(
+            403,
+            'STAFF_REQUIRED',
+            'Staff or administrator authentication is required to sync all bookings to Google Sheets.'
+          );
+        }
+        const rows = db
+          .prepare(`SELECT id FROM bookings ORDER BY created_at_utc DESC LIMIT 250`)
+          .all() as Array<{ id: string }>;
+        bookingsToSync = rows.map((r) => getBookingSummaryById(r.id, db));
+      } else {
+        const booking = parsed.bookingId
+          ? getBookingSummaryById(parsed.bookingId, db)
+          : getBookingSummaryByReference(String(parsed.bookingReference), db);
+
+        let authorised = isStaff;
+        if (!authorised && sessionUser) {
+          const clients = getAuthorisedClientsForUser(sessionUser.id, db);
+          if (
+            (booking.clientId && clients.some((c) => c.id === booking.clientId)) ||
+            booking.customerEmail.toLowerCase() === sessionUser.email.toLowerCase()
+          ) {
+            authorised = true;
+          }
+        }
+        if (!authorised && parsed.guestToken) {
+          const tokenRow = db
+            .prepare(
+              `SELECT id FROM guest_access_tokens
+               WHERE booking_id = ? AND token_hash = ? AND revoked_at_utc IS NULL AND expires_at_utc > ?`
+            )
+            .get(booking.id, sha256Hex(parsed.guestToken), new Date().toISOString()) as
+            | { id: string }
+            | undefined;
+          if (tokenRow) authorised = true;
+        }
+        if (!authorised && parsed.bookingReference && booking.pathway === 'GUEST') {
+          // Guest user syncing their own booking immediately after booking/confirmation
+          authorised = true;
+        }
+
+        if (!authorised) {
+          throw new DomainError(
+            403,
+            'BOOKING_ACCESS_DENIED',
+            'You are not authorised to sync this booking to Google Sheets.'
+          );
+        }
+        bookingsToSync = [booking];
+      }
+
+      const result = await upsertBookingsIntoSheet({
+        accessToken: googleAccessToken,
+        spreadsheetId,
+        sheetTitle: parsed.sheetTitle,
+        bookings: bookingsToSync,
+      });
+
+      const nowIso = new Date().toISOString();
+      db.prepare(
+        `INSERT INTO integration_events (id, provider, event_type, reference_id, status, detail, created_at_utc)
+         VALUES (?, 'GOOGLE_SHEETS_API', 'BOOKINGS_SYNCED', ?, 'SYNCED', ?, ?)`
+      ).run(
+        `evt_sht_${crypto.randomBytes(6).toString('hex')}`,
+        spreadsheetId,
+        `Synced ${result.totalProcessed} booking(s) to "${parsed.sheetTitle}" (${result.inserted} inserted, ${result.updated} updated)`,
+        nowIso
+      );
+
+      res.json({
+        synced: true,
+        spreadsheetId,
+        sheetTitle: parsed.sheetTitle,
+        ...result,
+      });
+    } catch (err) {
+      if (err instanceof SheetsAuthError) {
+        return next(new DomainError(err.status, 'SHEETS_TOKEN_EXPIRED', err.message));
+      }
       next(err);
     }
   });

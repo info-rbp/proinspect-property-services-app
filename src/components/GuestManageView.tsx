@@ -1,22 +1,28 @@
-import { Calendar, Download, Mail, RefreshCw, ShieldAlert, XCircle } from 'lucide-react';
+import { Calendar, Download, FileSpreadsheet, Mail, RefreshCw, ShieldAlert, XCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import { buildBookingCalendarDraft } from '../lib/calendarDrafts';
 import { buildBookingConfirmationDraft, type GmailEmailDraft } from '../lib/gmailDrafts';
+import { buildSingleBookingSheetsDraft } from '../lib/sheetsDrafts';
 import type { CalendarSyncDraft } from '../shared/calendarConfig';
+import type { SheetsDbConfig, SheetsSyncDraft } from '../shared/sheetsConfig';
 import { formatAudCents, formatPerthTimeRange } from '../shared/timezone';
 import type { AvailabilitySlot, BookingSummary } from '../shared/types';
 
 interface GuestManageViewProps {
   initialToken: string | null;
+  sheetsConfig: SheetsDbConfig | null;
   onRequestSendGmailDraft: (draft: GmailEmailDraft) => void;
   onRequestCalendarSync: (draft: CalendarSyncDraft) => void;
+  onRequestSheetsSync: (draft: SheetsSyncDraft) => void;
 }
 
 export function GuestManageView({
   initialToken,
+  sheetsConfig,
   onRequestSendGmailDraft,
   onRequestCalendarSync,
+  onRequestSheetsSync,
 }: GuestManageViewProps) {
   const [tokenInput, setTokenInput] = useState(initialToken || '');
   const [activeToken, setActiveToken] = useState(initialToken || '');
@@ -113,10 +119,13 @@ export function GuestManageView({
   }
 
   return (
-    <main id="main-content" className="max-w-4xl mx-auto px-4 sm:px-6 py-8 space-y-6">
+    <main id="main-content" className="max-w-[1040px] mx-auto px-5 sm:px-10 py-10 space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">Manage Guest Booking</h1>
-        <p className="text-sm text-slate-600 mt-1">
+        <p className="pi-eyebrow text-[#147B79]">Guest Access</p>
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#142F38] mt-1">
+          Manage Guest Booking
+        </h1>
+        <p className="text-sm text-[#4A6067] mt-1 leading-[1.8]">
           Enter your single-purpose guest management token to view status, reschedule, cancel, or
           download issued reports. Guests do not receive general portal membership.
         </p>
@@ -127,7 +136,7 @@ export function GuestManageView({
           e.preventDefault();
           loadGuestData(tokenInput);
         }}
-        className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row gap-3"
+        className="bg-white border border-[#DCE5DF] rounded-[3px] p-4 flex flex-col sm:flex-row gap-3"
       >
         <input
           type="text"
@@ -135,39 +144,39 @@ export function GuestManageView({
           value={tokenInput}
           onChange={(e) => setTokenInput(e.target.value)}
           placeholder="Paste guest access token..."
-          className="flex-1 rounded-lg border border-slate-300 px-3 py-2.5 text-sm font-mono"
+          className="flex-1 rounded-lg border border-[#DCE5DF] px-3 py-2.5 text-sm font-mono text-[#142F38]"
         />
         <button
           type="submit"
-          className="px-5 py-2.5 text-sm font-medium text-white bg-teal-700 hover:bg-teal-800 rounded-lg cursor-pointer"
+          className="px-5 py-2.5 min-h-[44px] text-sm font-semibold text-white bg-[#086E71] hover:bg-[#102E35] rounded-lg cursor-pointer"
         >
           Load Booking
         </button>
       </form>
 
       {error && (
-        <div role="alert" className="p-4 rounded-xl bg-red-50 border border-red-200 flex items-start gap-2 text-sm text-red-900">
+        <div role="alert" className="p-4 rounded-[3px] bg-red-50 border border-red-200 flex items-start gap-2 text-sm text-red-900">
           <ShieldAlert className="w-5 h-5 text-red-700 shrink-0" />
           <span>{error}</span>
         </div>
       )}
       {message && (
-        <div className="p-4 rounded-xl bg-teal-50 border border-teal-200 text-sm text-teal-950">
+        <div className="p-4 rounded-[3px] bg-[#E9EFEC] border border-[#147B79] text-sm text-[#142F38]">
           {message}
         </div>
       )}
 
       {data && (
         <div className="space-y-6">
-          <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200">
+          <section className="bg-white border border-[#DCE5DF] rounded-[3px] p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#DCE5DF]">
               <div>
-                <p className="text-xs font-mono text-teal-800">{data.booking.bookingReference}</p>
-                <h2 className="text-xl font-bold text-slate-900 mt-0.5">
+                <p className="text-xs font-mono text-[#147B79]">{data.booking.bookingReference}</p>
+                <h2 className="pi-h3 text-[#142F38] mt-0.5">
                   {data.booking.serviceName}
                 </h2>
               </div>
-              <div className="text-right text-xs font-mono text-slate-700">
+              <div className="text-right text-xs font-mono text-[#4A6067]">
                 <div>Status: {data.booking.bookingStatus}</div>
                 <div>Payment: {data.booking.paymentStatus}</div>
               </div>
@@ -175,18 +184,18 @@ export function GuestManageView({
 
             <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
               <div>
-                <dt className="text-xs text-slate-500">Property</dt>
-                <dd className="font-medium text-slate-900">{data.booking.propertyAddress}</dd>
+                <dt className="text-xs text-[#4A6067]">Property</dt>
+                <dd className="font-medium text-[#142F38]">{data.booking.propertyAddress}</dd>
               </div>
               <div>
-                <dt className="text-xs text-slate-500">Appointment (Perth AWST)</dt>
-                <dd className="font-mono text-slate-900">
+                <dt className="text-xs text-[#4A6067]">Appointment (Perth AWST)</dt>
+                <dd className="font-mono text-[#142F38]">
                   {formatPerthTimeRange(data.booking.scheduledStartUtc, data.booking.scheduledEndUtc)}
                 </dd>
               </div>
             </dl>
 
-            <div className="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+            <div className="pt-4 border-t border-[#DCE5DF] flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
@@ -204,9 +213,9 @@ export function GuestManageView({
                       })
                     );
                   }}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-teal-900 bg-teal-50 border border-teal-200 hover:bg-teal-100 rounded-lg cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] text-xs font-semibold text-[#142F38] bg-[#E9EFEC] border border-[#147B79] hover:bg-[#DCE5DF] rounded-lg cursor-pointer"
                 >
-                  <Mail className="w-3.5 h-3.5" />
+                  <Mail className="w-3.5 h-3.5 text-[#147B79]" />
                   {data.booking.bookingStatus === 'CANCELLED'
                     ? 'Send Cancellation Confirmation via Gmail'
                     : lastActionKind === 'RESCHEDULE' || data.booking.bookingStatus === 'RESCHEDULED'
@@ -217,12 +226,28 @@ export function GuestManageView({
                   <button
                     type="button"
                     onClick={() => onRequestCalendarSync(buildBookingCalendarDraft(data.booking))}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-slate-800 bg-white border border-slate-300 hover:border-teal-700 rounded-lg cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] text-xs font-semibold text-[#142F38] bg-white border border-[#DCE5DF] hover:border-[#147B79] hover:bg-[#E9EFEC] rounded-lg cursor-pointer"
                   >
-                    <Calendar className="w-3.5 h-3.5 text-teal-700" />
+                    <Calendar className="w-3.5 h-3.5 text-[#147B79]" />
                     {data.booking.bookingStatus === 'CANCELLED'
                       ? 'Remove from Google Calendar'
                       : 'Sync to Google Calendar'}
+                  </button>
+                )}
+                {sheetsConfig && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onRequestSheetsSync(
+                        buildSingleBookingSheetsDraft(data.booking, sheetsConfig, {
+                          guestToken: activeToken || null,
+                        })
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] text-xs font-semibold text-[#142F38] bg-white border border-[#DCE5DF] hover:border-[#147B79] hover:bg-[#E9EFEC] rounded-lg cursor-pointer"
+                  >
+                    <FileSpreadsheet className="w-3.5 h-3.5 text-[#147B79]" />
+                    Sync to Google Sheet
                   </button>
                 )}
               </div>
@@ -234,7 +259,7 @@ export function GuestManageView({
                       aria-label="New appointment slot"
                       value={newSlotId}
                       onChange={(e) => setNewSlotId(e.target.value)}
-                      className="rounded-lg border border-slate-300 px-3 py-2 text-xs bg-white"
+                      className="rounded-lg border border-[#DCE5DF] px-3 py-2 text-xs bg-white text-[#142F38]"
                     >
                       <option value="">Select new Perth slot...</option>
                       {slots
@@ -249,7 +274,7 @@ export function GuestManageView({
                     <button
                       type="button"
                       onClick={handleReschedule}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-slate-900 border border-slate-300 rounded-lg hover:bg-slate-50 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] text-xs font-semibold text-[#142F38] border border-[#DCE5DF] rounded-lg hover:bg-[#F5F3EE] cursor-pointer"
                     >
                       <RefreshCw className="w-3.5 h-3.5" />
                       Reschedule
@@ -258,7 +283,7 @@ export function GuestManageView({
                   <button
                     type="button"
                     onClick={handleCancel}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-red-700 border border-red-200 rounded-lg hover:bg-red-50 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] text-xs font-semibold text-red-700 border border-red-200 rounded-lg hover:bg-red-50 cursor-pointer"
                   >
                     <XCircle className="w-3.5 h-3.5" />
                     Cancel Booking
@@ -269,13 +294,13 @@ export function GuestManageView({
           </section>
 
           {data.quotation && data.quotation.status === 'ISSUED' && (
-            <section className="bg-amber-50 border border-amber-200 rounded-xl p-6 space-y-4">
+            <section className="bg-amber-50 border border-amber-200 rounded-[3px] p-6 space-y-4">
               <h3 className="text-base font-semibold text-amber-950">
                 Issued Quotation Ready for Acceptance ({String(data.quotation.quote_number)})
               </h3>
               <p className="text-sm text-amber-900">
                 Approved Amount:{' '}
-                <span className="font-mono font-bold">
+                <span className="font-mono font-bold tabular-nums">
                   {formatAudCents(Number(data.quotation.total_cents))} inc. GST
                 </span>
               </p>
@@ -284,7 +309,7 @@ export function GuestManageView({
                   aria-label="Select slot for quotation acceptance"
                   value={quoteSlotId}
                   onChange={(e) => setQuoteSlotId(e.target.value)}
-                  className="rounded-lg border border-amber-300 bg-white px-3 py-2 text-xs"
+                  className="rounded-lg border border-amber-300 bg-white px-3 py-2 min-h-[44px] text-xs text-[#142F38]"
                 >
                   <option value="">Choose appointment window...</option>
                   {slots
@@ -299,14 +324,14 @@ export function GuestManageView({
                 <button
                   type="button"
                   onClick={() => handleQuoteDecision('ACCEPT')}
-                  className="px-4 py-2 text-xs font-medium text-white bg-teal-700 rounded-lg cursor-pointer"
+                  className="px-4 py-2 min-h-[44px] text-xs font-semibold text-white bg-[#086E71] hover:bg-[#102E35] rounded-lg transition-colors cursor-pointer"
                 >
                   Accept Quote &amp; Pay
                 </button>
                 <button
                   type="button"
                   onClick={() => handleQuoteDecision('DECLINE')}
-                  className="px-4 py-2 text-xs font-medium text-slate-700 bg-white border border-slate-300 rounded-lg cursor-pointer"
+                  className="px-4 py-2 min-h-[44px] text-xs font-semibold text-[#142F38] bg-white border border-[#DCE5DF] hover:border-[#147B79] rounded-lg transition-colors cursor-pointer"
                 >
                   Decline
                 </button>
@@ -316,35 +341,35 @@ export function GuestManageView({
 
           {/* Receipts & Issued Reports */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
-              <h3 className="text-base font-semibold text-slate-900">Authorised Receipts</h3>
+            <section className="bg-white border border-[#DCE5DF] rounded-[3px] p-5 space-y-3">
+              <h3 className="text-base font-semibold text-[#142F38]">Authorised Receipts</h3>
               {data.invoices.length === 0 ? (
-                <p className="text-xs text-slate-500">No payment receipts issued yet.</p>
+                <p className="text-xs text-[#4A6067]">No payment receipts issued yet.</p>
               ) : (
                 data.invoices.map((inv) => (
-                  <div key={inv.invoiceNumber} className="text-xs flex justify-between py-2 border-b border-slate-100">
-                    <span className="font-mono">{inv.invoiceNumber} ({inv.status})</span>
-                    <span className="font-mono font-semibold">{formatAudCents(inv.totalCents)}</span>
+                  <div key={inv.invoiceNumber} className="text-xs flex justify-between py-2 border-b border-[#DCE5DF]">
+                    <span className="font-mono text-[#142F38]">{inv.invoiceNumber} ({inv.status})</span>
+                    <span className="font-mono font-semibold text-[#142F38] tabular-nums">{formatAudCents(inv.totalCents)}</span>
                   </div>
                 ))
               )}
             </section>
 
-            <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
-              <h3 className="text-base font-semibold text-slate-900">Issued Reports</h3>
+            <section className="bg-white border border-[#DCE5DF] rounded-[3px] p-5 space-y-3">
+              <h3 className="text-base font-semibold text-[#142F38]">Issued Reports</h3>
               {data.reports.length === 0 ? (
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-[#4A6067]">
                   No reports have been explicitly issued to this booking yet.
                 </p>
               ) : (
                 data.reports.map((rep) => (
-                  <div key={rep.id} className="flex items-center justify-between gap-2 text-xs py-2 border-b border-slate-100">
-                    <span>{rep.title}</span>
+                  <div key={rep.id} className="flex items-center justify-between gap-2 text-xs py-2 border-b border-[#DCE5DF]">
+                    <span className="text-[#142F38]">{rep.title}</span>
                     <a
                       href={`/api/guest/reports/${encodeURIComponent(rep.id)}?token=${encodeURIComponent(activeToken)}`}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 text-teal-800 font-medium"
+                      className="inline-flex items-center gap-1 text-[#135B60] font-semibold hover:underline"
                     >
                       <Download className="w-3.5 h-3.5" />
                       Download
