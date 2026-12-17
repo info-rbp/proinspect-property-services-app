@@ -133,16 +133,16 @@ function makeDraft(template: Template): Draft {
   }
 }
 
-function Field({ label, value, update, type = 'text', items, wide, required, readOnly, emptyOption, increment }: Omit<FieldSpec, 'name'> & { value: string; update: (value: string) => void }) {
+function Field({ label, value, update, type = 'text', items, wide, required, readOnly, emptyOption, increment, hideRequiredMarker }: Omit<FieldSpec, 'name'> & { value: string; update: (value: string) => void; hideRequiredMarker?: boolean }) {
   return <label className={`block min-w-0 text-sm font-[650] ${wide ? 'sm:col-span-2' : ''}`}>
-    <span className="mb-1.5 block">{label}{required && <span className="ml-0.5 text-link"> *</span>}</span>
+    <span className="mb-1.5 block">{label}{required && !hideRequiredMarker && <span className="ml-0.5 text-link"> *</span>}</span>
     {items ? <select className={`${control.replace(' read-only:bg-stone', '')} font-normal`} value={value} required={required} onChange={e => update(e.target.value)}>{emptyOption && <option value="">{emptyOption}</option>}{items.map(item => <option key={item}>{item}</option>)}</select>
       : type === 'textarea' ? <textarea className={`${control} resize-y font-normal`} rows={3} value={value} required={required} onChange={e => update(e.target.value)} />
       : <input className={`${control} font-normal`} type={type} value={value} required={required} readOnly={readOnly} min={type === 'number' ? '0' : undefined} step={increment} onChange={e => update(e.target.value)} />}
   </label>
 }
 
-function ApplicantIncome({ label, applicant, update }: { label: string; applicant: EmploymentDetails; update: (changes: Partial<EmploymentDetails>) => void }) {
+function ApplicantIncome({ label, applicant, update, weeklyIncomeLabel }: { label: string; applicant: EmploymentDetails; update: (changes: Partial<EmploymentDetails>) => void; weeklyIncomeLabel?: string }) {
   return <fieldset className="min-w-0 rounded-panel border border-line p-4 sm:p-5">
     <legend className="max-w-full break-words px-1 text-sm font-[700]">{label}</legend>
     <div className={grid}>
@@ -156,7 +156,7 @@ function ApplicantIncome({ label, applicant, update }: { label: string; applican
           <Field label="Employer / organisation" value={applicant.employer} update={employer => update({ employer })} required />
           <Field label="Job title / role" value={applicant.role} update={role => update({ role })} required />
         </>}
-      <Field label="Net weekly income (AUD)" value={applicant.income} type="number" increment="0.01" update={income => update({ income })} required />
+      <Field label={weeklyIncomeLabel ?? 'Net weekly income (AUD)'} hideRequiredMarker={weeklyIncomeLabel !== undefined} value={applicant.income} type="number" increment="0.01" update={income => update({ income })} required />
       <Field label="Start date" value={applicant.start} type="date" update={start => update({ start })} />
     </div>
   </fieldset>
@@ -533,12 +533,12 @@ function App() {
         }} />)}
       </>
       case 'income': return <>
-        <ApplicantIncome label="Primary applicant" applicant={values} update={changes => {
+        <ApplicantIncome label="Primary applicant" applicant={values} weeklyIncomeLabel={residential ? 'Net weekly income' : undefined} update={changes => {
           updateDraft(data => ({ ...data, values: { ...data.values, ...changes } }))
           markIncomplete(step)
           setMessage('')
         }} />
-        {draft.co.map((item, i) => <ApplicantIncome key={item.id} label={applicantLabel(item.name, i)} applicant={item} update={changes => {
+        {draft.co.map((item, i) => <ApplicantIncome key={item.id} label={applicantLabel(item.name, i)} applicant={item} weeklyIncomeLabel={item.id === 'alex' ? 'Net weekly income' : undefined} update={changes => {
           updateCoApplicant(item.id, changes)
           setMessage('')
         }} />)}
