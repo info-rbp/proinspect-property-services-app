@@ -224,7 +224,7 @@ export function createApp(options?: { db?: DatabaseSync }) {
 
   // ProInspect Identity Handoff (Dev/Staging Personas + Real Token Verification Hook)
   app.get('/api/auth/handoff-personas', (_req, res) => {
-    const isLiveSso = process.env.NODE_ENV !== 'test';
+    const isLiveSso = process.env.NODE_ENV !== 'test' || process.env.PROINSPECT_ALLOW_TEST_AUTH !== 'true';
     if (isLiveSso) {
       return res.json({ personas: [], liveSsoConfigured: true });
     }
@@ -242,7 +242,7 @@ export function createApp(options?: { db?: DatabaseSync }) {
 
   app.post('/api/auth/handoff', strictLimiter, (req, res, next) => {
     try {
-      if (process.env.NODE_ENV !== 'test') throw new DomainError(403, 'HANDOFF_DISABLED', 'Use verified Google sign-in.');
+      if (process.env.NODE_ENV !== 'test' || process.env.PROINSPECT_ALLOW_TEST_AUTH !== 'true') throw new DomainError(403, 'HANDOFF_DISABLED', 'Use verified Google sign-in.');
       const { userId, email } = req.body as { userId?: string; email?: string };
       const row = userId
         ? (db
@@ -430,7 +430,7 @@ export function createApp(options?: { db?: DatabaseSync }) {
   // Generate a signed single-purpose ProInspect sign-in link ready for Gmail confirmation & dispatch
   app.post('/api/auth/signin-link', strictLimiter, (req, res, next) => {
     try {
-      if (process.env.NODE_ENV !== 'test') throw new DomainError(403, 'EMAIL_SIGNIN_DISABLED', 'Use verified Google sign-in.');
+      if (process.env.NODE_ENV !== 'test' || process.env.PROINSPECT_ALLOW_TEST_AUTH !== 'true') throw new DomainError(403, 'EMAIL_SIGNIN_DISABLED', 'Use verified Google sign-in.');
       const parsed = z
         .object({
           email: z.string().trim().email().max(254),
@@ -488,7 +488,7 @@ export function createApp(options?: { db?: DatabaseSync }) {
   // Exchange a Gmail sign-in link token for a ProInspect session
   app.post('/api/auth/signin-with-link', strictLimiter, (req, res, next) => {
     try {
-      if (process.env.NODE_ENV !== 'test') throw new DomainError(403, 'EMAIL_SIGNIN_DISABLED', 'Use verified Google sign-in.');
+      if (process.env.NODE_ENV !== 'test' || process.env.PROINSPECT_ALLOW_TEST_AUTH !== 'true') throw new DomainError(403, 'EMAIL_SIGNIN_DISABLED', 'Use verified Google sign-in.');
       const parsed = z
         .object({
           token: z.string().min(10).max(4096),
@@ -1230,6 +1230,7 @@ export function createApp(options?: { db?: DatabaseSync }) {
 
   app.post('/api/clients/:clientId/properties', requireAuth(), (req: AuthedRequest, res, next) => {
     try {
+      if (!getAuthorisedClientsForUser(req.authUser!.id, db).some(c => c.id === req.params.clientId && c.canBook)) throw new DomainError(403, 'CLIENT_ACCESS_DENIED', 'Property management permission required.');
       const parsed = PropertyInputSchema.parse(req.body);
       const accessNotes = typeof req.body.accessNotes === 'string' ? req.body.accessNotes : undefined;
       const property = onboardClientProperty(
