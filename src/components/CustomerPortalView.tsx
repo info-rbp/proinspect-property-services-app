@@ -1,5 +1,6 @@
 import { Building2, Calendar, ExternalLink, FileSpreadsheet, Mail, Plus, RefreshCw, XCircle } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
+import { ClientDashboard } from './ClientDashboard';
 import { api } from '../lib/api';
 import type { ClientSection } from './ClientPortalLayout';
 import { buildBookingCalendarDraft } from '../lib/calendarDrafts';
@@ -19,6 +20,7 @@ import type {
 
 interface CustomerPortalViewProps {
   activeSection: ClientSection;
+  onSectionChange: (section: ClientSection) => void;
   currentUser: AuthenticatedUser | null;
   clients: ClientAccount[];
   sheetsConfig: SheetsDbConfig | null;
@@ -31,6 +33,7 @@ interface CustomerPortalViewProps {
 
 export function CustomerPortalView({
   activeSection,
+  onSectionChange,
   currentUser,
   clients,
   sheetsConfig,
@@ -49,6 +52,8 @@ export function CustomerPortalView({
   const [rescheduleTargetId, setRescheduleTargetId] = useState<string | null>(null);
   const [newSlotId, setNewSlotId] = useState('');
   const [portalMessage, setPortalMessage] = useState<string | null>(null);
+  const [loadedAccount, setLoadedAccount] = useState<string | null>(null);
+  const requestVersion = useRef(0);
   const [error, setError] = useState<string | null>(null);
 
   // Onboard new property form
@@ -58,13 +63,15 @@ export function CustomerPortalView({
   const [newPostcode, setNewPostcode] = useState('6000');
 
   useEffect(() => {
-    if (clients.length > 0 && !selectedClientId) {
+    if (clients.length > 0 && !clients.some(c => c.id === selectedClientId)) {
       setSelectedClientId(clients[0].id);
     }
   }, [clients, selectedClientId]);
 
   async function loadPortalData() {
-    if (!currentUser || !selectedClientId) return;
+    if (!currentUser || !clients.some(c => c.id === selectedClientId)) return;
+    const version = ++requestVersion.current;
+    setLoadedAccount(null);
     setError(null);
     try {
       const [propsRes, subRes, bkgRes, availRes] = await Promise.all([
@@ -73,18 +80,21 @@ export function CustomerPortalView({
         api.getCustomerPortalBookings(),
         api.getAvailability(),
       ]);
+      if (version !== requestVersion.current) return;
       setProperties(propsRes.properties);
       setSubscription(subRes.subscription);
       setBookings(bkgRes.bookings);
       setInvoices(bkgRes.invoices);
       setSlots(availRes.slots);
+      setLoadedAccount(selectedClientId);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to load portal data.');
+      if (version === requestVersion.current) setError(err instanceof Error ? err.message : 'Unable to load portal data.');
     }
   }
 
   useEffect(() => {
     loadPortalData();
+    return () => { requestVersion.current++; };
   }, [currentUser, selectedClientId]);
 
   if (!currentUser) {
@@ -224,8 +234,11 @@ export function CustomerPortalView({
         </div>
       )}
 
+      {!clients.some(c => c.id === selectedClientId) ? <p role="status">No authorised client account selected.</p> : loadedAccount !== selectedClientId ? <div role="status" className="bg-white border border-[#DCE5DF] p-6">{error ? <button type="button" onClick={loadPortalData} className="underline text-[#135B60]">Retry loading account</button> : 'Loading your account…'}</div> : <>
+      {activeSection === 'overview' && <ClientDashboard propertyCount={properties.length} bookings={bookings} invoiceCount={invoices.length} subscription={subscription} onSectionChange={onSectionChange} onStartNewBooking={onStartNewBooking} />}
+      {activeSection === 'subscription' && !subscription && <p className="bg-white p-6 border border-[#DCE5DF]">No subscription recorded for this account.</p>}
       {/* Subscription Entitlements */}
-      {(activeSection === 'overview' || activeSection === 'subscription') && subscription && (
+      {(activeSection === 'subscription') && subscription && (
         <section className="bg-white border border-[#DCE5DF] rounded-[3px] p-6 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
@@ -255,7 +268,7 @@ export function CustomerPortalView({
       )}
 
       {/* Authorised Portfolio Properties */}
-      {(activeSection === 'overview' || activeSection === 'properties') && <section className="bg-white border border-[#DCE5DF] rounded-[3px] p-6 space-y-5">
+      {(activeSection === 'properties') && <section className="bg-white border border-[#DCE5DF] rounded-[3px] p-6 space-y-5">
         <div className="flex items-center justify-between gap-3">
           <h2 className="pi-h3 text-[#142F38] flex items-center gap-2">
             <Building2 className="w-5 h-5 text-[#147B79]" strokeWidth={1.75} />
@@ -322,7 +335,7 @@ export function CustomerPortalView({
       </section>}
 
       {/* Bookings & Work Orders */}
-      {(activeSection === 'overview' || activeSection === 'bookings') && <section className="bg-white border border-[#DCE5DF] rounded-[3px] p-6 space-y-4">
+      {(activeSection === 'bookings') && <section className="bg-white border border-[#DCE5DF] rounded-[3px] p-6 space-y-4">
         <h2 className="pi-h3 text-[#142F38]">Bookings &amp; Work Orders</h2>
         {bookings.length === 0 ? (
           <p className="text-sm text-[#4A6067]">No bookings recorded for this account yet.</p>
@@ -449,7 +462,7 @@ export function CustomerPortalView({
       </section>}
 
       {/* Invoices */}
-      {(activeSection === 'overview' || activeSection === 'billing') && <section className="bg-white border border-[#DCE5DF] rounded-[3px] p-6 space-y-4">
+      {(activeSection === 'billing') && <section className="bg-white border border-[#DCE5DF] rounded-[3px] p-6 space-y-4">
         <h2 className="pi-h3 text-[#142F38]">Invoices &amp; Account Billing</h2>
         {invoices.length === 0 ? (
           <p className="text-sm text-[#4A6067]">No invoices issued yet.</p>
@@ -484,6 +497,7 @@ export function CustomerPortalView({
           </div>
         )}
       </section>}
+      </>}
     </main>
   );
 }
