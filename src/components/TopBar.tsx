@@ -22,8 +22,8 @@ export function TopBar({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navItems: Array<{ id: ActiveRoute; label: string }> = [
-    { id: 'landing', label: 'Book Service' },
-    { id: 'portal', label: 'Customer Portal' },
+    { id: 'portal', label: 'Client Portal' },
+    { id: 'landing', label: 'Book a Service' },
     { id: 'manage', label: 'Manage Booking' },
     { id: 'staff', label: 'Staff Operations' },
   ];
@@ -46,9 +46,12 @@ export function TopBar({
           <span className="text-[0.58rem] font-semibold tracking-[0.2em] uppercase text-[#E6BD84] mt-1 leading-none">
             PROPERTY SERVICES
           </span>
+          <span className="text-[0.59rem] font-semibold tracking-[0.12em] uppercase text-[#F5F6EF]/80 mt-1 leading-none">
+            CLIENT PORTAL
+          </span>
         </button>
 
-        {/* Zone 2: Clean single-line navigation links */}
+        {/* Zone 2: Client Portal and booking navigation */}
         <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-7 text-sm font-semibold">
           {navItems.map((item) => {
             const isActive =
@@ -87,7 +90,7 @@ export function TopBar({
               onClick={onOpenAuthModal}
               className="pi-focus-dark hidden lg:inline-flex items-center justify-center px-5 py-2 min-h-[44px] text-[0.87rem] font-semibold text-[#17323A] bg-[#E6BD84] hover:bg-[#F3D29E] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              Sign In
+              Client Sign In
             </button>
           )}
 

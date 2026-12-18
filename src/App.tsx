@@ -408,7 +408,7 @@ export default function App() {
                 }}
                 className="pi-focus-dark hover:text-[#E6BD84] hover:underline cursor-pointer"
               >
-                Customer Portal
+                Client Portal
               </button>
             </div>
           </div>
@@ -416,7 +416,7 @@ export default function App() {
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#F5F6EF]/75">
             <div>
               ProInspect Property Services · Western Australia ·{' '}
-              <span className="font-mono text-[#F5F6EF]/90">bookings.proinspect.systems</span>
+              <span className="font-mono text-[#F5F6EF]/90">ProInspect Client Portal</span>
             </div>
             <div className="flex flex-wrap items-center gap-4">
               <span>Timezone: Australia/Perth (AWST)</span>
