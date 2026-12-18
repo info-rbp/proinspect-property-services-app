@@ -67,6 +67,8 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  getSession: () => apiFetch<{ user: AuthenticatedUser; clients: ClientAccount[] }>('/api/auth/me'),
+  logout: () => apiFetch<{ ok: boolean }>('/api/auth/logout', { method: 'POST' }),
   getHealth: () => apiFetch<IntegrationReadiness & { status: string }>('/api/health'),
 
   getServices: () =>
@@ -464,11 +466,11 @@ export const api = {
       body: JSON.stringify({ sessionId, outcome }),
     }),
 
-  getCustomerPortalBookings: () =>
+  getCustomerPortalBookings: (clientId?: string) =>
     apiFetch<{
       bookings: BookingSummary[];
       invoices: Array<Record<string, unknown>>;
-    }>('/api/customer/bookings'),
+    }>(clientId ? '/api/customer/bookings?clientId=' + encodeURIComponent(clientId) : '/api/customer/bookings'),
 
   createStripeBillingPortal: (clientId: string) =>
     apiFetch<{ url: string; isSimulated: boolean; warning?: string }>(

@@ -1,4 +1,4 @@
-import { Mail, ShieldCheck, X } from 'lucide-react';
+import { ShieldCheck, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
 import type { GmailEmailDraft } from '../lib/gmailDrafts';
@@ -30,14 +30,11 @@ export function IdentityHandoffModal({
   onClose,
   onAuthenticated,
   onGoogleSignIn,
-  onRequestSendGmailDraft,
 }: IdentityHandoffModalProps) {
   const [personas, setPersonas] = useState<
     Array<{ id: string; email: string; fullName: string; role: string }>
   >([]);
-  const [signInEmailInput, setSignInEmailInput] = useState('');
   const [loading, setLoading] = useState(false);
-  const [sendingLink, setSendingLink] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -80,27 +77,6 @@ export function IdentityHandoffModal({
     }
   }
 
-  async function handlePrepareEmailSignInLink(e: React.FormEvent) {
-    e.preventDefault();
-    if (!signInEmailInput.trim()) return;
-    setSendingLink(true);
-    setError(null);
-    try {
-      const res = await api.requestEmailSignInLink(signInEmailInput.trim());
-      onClose();
-      onRequestSendGmailDraft({
-        label: 'Email Sign-In Link (via Gmail)',
-        to: res.recipientEmail,
-        subject: res.subject,
-        bodyText: res.bodyText,
-        templateKey: 'GMAIL_SIGNIN_LINK',
-      });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to generate sign-in link');
-    } finally {
-      setSendingLink(false);
-    }
-  }
 
   const describePersona = (email: string, role: string) => {
     if (email.includes('sarah')) return 'Active Subscription Customer · Perth Metro Portfolio';
@@ -125,8 +101,7 @@ export function IdentityHandoffModal({
               Sign In to ProInspect
             </h2>
             <p className="mt-1 text-sm text-[#4A6067]">
-              Sign in with Google to authorize Gmail sending, send a sign-in link via Gmail, or pick a
-              ProInspect portal account.
+              Sign in with your verified Google account to access ProInspect.
             </p>
           </div>
           <button
@@ -166,36 +141,6 @@ export function IdentityHandoffModal({
             <GoogleSignInButton onClick={handleGoogleAuth} disabled={loading} />
           </div>
         </div>
-
-        {/* Send Sign-In Link via Gmail */}
-        <form
-          onSubmit={handlePrepareEmailSignInLink}
-          className="mt-4 p-4 rounded-xl bg-white border border-[#DCE5DF] space-y-2.5"
-        >
-          <p className="text-sm font-semibold text-[#142F38]">Send Sign-In Link via Gmail</p>
-          <p className="text-xs text-[#4A6067]">
-            Generate a single-use 15-minute sign-in link and review it before sending through Gmail.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-2">
-            <input
-              type="email"
-              required
-              aria-label="Client email for Gmail sign-in link"
-              placeholder="client@example.com.au"
-              value={signInEmailInput}
-              onChange={(e) => setSignInEmailInput(e.target.value)}
-              className="flex-1 rounded-lg border border-[#DCE5DF] px-3 py-2 text-sm bg-white text-[#142F38]"
-            />
-            <button
-              type="submit"
-              disabled={sendingLink || !signInEmailInput.trim()}
-              className="inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[44px] text-xs font-semibold text-white bg-[#086E71] hover:bg-[#102E35] rounded-lg whitespace-nowrap shrink-0 cursor-pointer disabled:opacity-50"
-            >
-              <Mail className="w-3.5 h-3.5" />
-              {sendingLink ? 'Preparing...' : 'Send Sign-In via Gmail'}
-            </button>
-          </div>
-        </form>
 
         {/* ProInspect Role Personas */}
         {personas.length > 0 && (

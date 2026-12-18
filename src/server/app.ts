@@ -55,9 +55,7 @@ import {
   decryptAccessInstructions,
   sha256Hex,
   signEmailSignInToken,
-  signSessionToken,
   verifyEmailSignInToken,
-  verifySessionToken,
 } from './crypto.js';
 import { getDb, initDatabase } from './db.js';
 import { CalendarAuthError, fetchGoogleCalendarEvents } from './googleCalendar.js';
@@ -80,6 +78,32 @@ interface AuthedRequest extends Request {
 export function createApp(options?: { db?: DatabaseSync }) {
   const db = options?.db || initDatabase();
   const app = express();
+  db.exec('CREATE TABLE IF NOT EXISTS portal_sessions (token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL, expires_at INTEGER NOT NULL)');
+  const cookieName = 'pi_session';
+  const secureCookie = process.env.NODE_ENV === 'production' || process.env.APP_URL?.startsWith('https://') === true;
+  const cookieOptions = { httpOnly: true, secure: secureCookie, sameSite: 'strict' as const, path: '/api' };
+  function cookieToken(req: Request): string {
+    return (req.headers.cookie || '').split(';').map(v => v.trim()).find(v => v.startsWith(cookieName + '='))?.slice(cookieName.length + 1) || '';
+  }
+  function sessionUser(token: string): AuthenticatedUser | null {
+    if (!token) return null;
+    return (db.prepare('SELECT u.id, u.email, u.full_name as fullName, u.phone, u.role, u.proinspect_subject_id as proinspectSubjectId FROM portal_sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ? AND u.is_active = 1').get(sha256Hex(token), Date.now()) as AuthenticatedUser | undefined) || null;
+  }
+  function issueSession(req: Request, res: Response, user: AuthenticatedUser): string {
+    db.prepare('DELETE FROM portal_sessions WHERE token_hash = ? OR expires_at <= ?').run(sha256Hex(cookieToken(req)), Date.now());
+    const token = crypto.randomBytes(32).toString('base64url');
+    db.prepare('INSERT INTO portal_sessions VALUES (?, ?, ?)').run(sha256Hex(token), user.id, Date.now() + 28800000);
+    res.cookie(cookieName, token, { ...cookieOptions, maxAge: 28800000 });
+    res.setHeader('Cache-Control', 'no-store');
+    return token;
+  }
+  app.use('/api', (req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store');
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(req.method) && (req.headers['sec-fetch-site'] === 'cross-site' || (req.headers.origin && req.headers.origin !== getAppOrigin(req)))) {
+      return res.status(403).json({ error: 'Cross-origin request denied.' });
+    }
+    next();
+  });
   app.set('trust proxy', true);
 
   // Security headers (HTTPS, XSS, MIME-sniffing, clickjacking awareness)
@@ -123,18 +147,7 @@ export function createApp(options?: { db?: DatabaseSync }) {
   }
 
   function extractAuthUser(req: Request): AuthenticatedUser | null {
-    const auth = req.header('authorization');
-    if (!auth || !auth.startsWith('Bearer ')) return null;
-    const token = auth.slice(7).trim();
-    const claims = verifySessionToken(token);
-    if (!claims) return null;
-    const userRow = db
-      .prepare(
-        `SELECT id, email, full_name as fullName, phone, role, proinspect_subject_id as proinspectSubjectId
-         FROM users WHERE id = ? AND is_active = 1`
-      )
-      .get(claims.sub) as AuthenticatedUser | undefined;
-    return userRow || null;
+    return sessionUser(cookieToken(req));
   }
 
   function requireAuth(roles?: UserRole[]) {
@@ -211,7 +224,7 @@ export function createApp(options?: { db?: DatabaseSync }) {
 
   // ProInspect Identity Handoff (Dev/Staging Personas + Real Token Verification Hook)
   app.get('/api/auth/handoff-personas', (_req, res) => {
-    const isLiveSso = Boolean(process.env.PROINSPECT_AUTH_JWKS_URL?.trim());
+    const isLiveSso = process.env.NODE_ENV !== 'test' || process.env.PROINSPECT_ALLOW_TEST_AUTH !== 'true';
     if (isLiveSso) {
       return res.json({ personas: [], liveSsoConfigured: true });
     }
@@ -229,6 +242,7 @@ export function createApp(options?: { db?: DatabaseSync }) {
 
   app.post('/api/auth/handoff', strictLimiter, (req, res, next) => {
     try {
+      if (process.env.NODE_ENV !== 'test' || process.env.PROINSPECT_ALLOW_TEST_AUTH !== 'true') throw new DomainError(403, 'HANDOFF_DISABLED', 'Use verified Google sign-in.');
       const { userId, email } = req.body as { userId?: string; email?: string };
       const row = userId
         ? (db
@@ -250,21 +264,22 @@ export function createApp(options?: { db?: DatabaseSync }) {
         throw new DomainError(401, 'UNKNOWN_IDENTITY', 'ProInspect user account not found.');
       }
 
-      const token = signSessionToken({
-        sub: row.id,
-        email: row.email,
-        fullName: row.fullName,
-        role: row.role,
-      });
+      issueSession(req, res, row);
 
       res.json({
-        accessToken: token,
+        accessToken: '',
         user: row,
         clients: getAuthorisedClientsForUser(row.id, db),
       });
     } catch (err) {
       next(err);
     }
+  });
+
+  app.post('/api/auth/logout', (req, res) => {
+    db.prepare('DELETE FROM portal_sessions WHERE token_hash = ?').run(sha256Hex(cookieToken(req)));
+    res.clearCookie(cookieName, cookieOptions);
+    res.json({ ok: true });
   });
 
   app.get('/api/auth/me', requireAuth(), (req: AuthedRequest, res) => {
@@ -370,6 +385,12 @@ export function createApp(options?: { db?: DatabaseSync }) {
         throw new DomainError(401, 'GOOGLE_AUTH_REQUIRED', 'Google OAuth access token is required.');
       }
 
+      const expectedClient = process.env.GOOGLE_OAUTH_CLIENT_ID?.trim();
+      if (!expectedClient) throw new DomainError(503, 'GOOGLE_AUTH_CONFIG', 'Google sign-in is not configured.');
+      const tokenInfoResponse = await fetch('https://oauth2.googleapis.com/tokeninfo?access_token=' + encodeURIComponent(googleAccessToken));
+      if (!tokenInfoResponse.ok) throw new DomainError(401, 'GOOGLE_TOKEN_INVALID', 'Invalid Google token.');
+      const tokenInfo = await tokenInfoResponse.json() as { aud?: string; azp?: string };
+      if (tokenInfo.aud !== expectedClient || (tokenInfo.azp && tokenInfo.azp !== expectedClient)) throw new DomainError(401, 'GOOGLE_AUDIENCE_INVALID', 'Google token was not issued for ProInspect.');
       const infoResp = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
         headers: { Authorization: `Bearer ${googleAccessToken}` },
       });
@@ -385,7 +406,7 @@ export function createApp(options?: { db?: DatabaseSync }) {
         email_verified?: boolean;
         name?: string;
       };
-      if (!userInfo.email || userInfo.email_verified === false) {
+      if (!userInfo.email || userInfo.email_verified !== true) {
         throw new DomainError(
           401,
           'GOOGLE_EMAIL_UNVERIFIED',
@@ -394,15 +415,10 @@ export function createApp(options?: { db?: DatabaseSync }) {
       }
 
       const user = findOrCreateGoogleCustomerUser(userInfo.email, userInfo.name || '');
-      const accessToken = signSessionToken({
-        sub: user.id,
-        email: user.email,
-        fullName: user.fullName,
-        role: user.role,
-      });
+      issueSession(req, res, user);
 
       res.json({
-        accessToken,
+        accessToken: '',
         user,
         clients: getAuthorisedClientsForUser(user.id, db),
       });
@@ -414,6 +430,7 @@ export function createApp(options?: { db?: DatabaseSync }) {
   // Generate a signed single-purpose ProInspect sign-in link ready for Gmail confirmation & dispatch
   app.post('/api/auth/signin-link', strictLimiter, (req, res, next) => {
     try {
+      if (process.env.NODE_ENV !== 'test' || process.env.PROINSPECT_ALLOW_TEST_AUTH !== 'true') throw new DomainError(403, 'EMAIL_SIGNIN_DISABLED', 'Use verified Google sign-in.');
       const parsed = z
         .object({
           email: z.string().trim().email().max(254),
@@ -471,6 +488,7 @@ export function createApp(options?: { db?: DatabaseSync }) {
   // Exchange a Gmail sign-in link token for a ProInspect session
   app.post('/api/auth/signin-with-link', strictLimiter, (req, res, next) => {
     try {
+      if (process.env.NODE_ENV !== 'test' || process.env.PROINSPECT_ALLOW_TEST_AUTH !== 'true') throw new DomainError(403, 'EMAIL_SIGNIN_DISABLED', 'Use verified Google sign-in.');
       const parsed = z
         .object({
           token: z.string().min(10).max(4096),
@@ -483,15 +501,10 @@ export function createApp(options?: { db?: DatabaseSync }) {
       }
 
       const user = findOrCreateGoogleCustomerUser(claims.email, claims.fullName);
-      const accessToken = signSessionToken({
-        sub: user.id,
-        email: user.email,
-        fullName: user.fullName,
-        role: user.role,
-      });
+      issueSession(req, res, user);
 
       res.json({
-        accessToken,
+        accessToken: '',
         user,
         clients: getAuthorisedClientsForUser(user.id, db),
       });
@@ -873,19 +886,6 @@ export function createApp(options?: { db?: DatabaseSync }) {
     }
   });
 
-  function extractProInspectUserFromHeaderValue(headerVal: string | undefined): AuthenticatedUser | null {
-    if (!headerVal || !headerVal.startsWith('Bearer ')) return null;
-    const token = headerVal.slice(7).trim();
-    const claims = verifySessionToken(token);
-    if (!claims) return null;
-    const row = db
-      .prepare(
-        `SELECT id, email, full_name as fullName, phone, role, proinspect_subject_id as proinspectSubjectId
-         FROM users WHERE id = ? AND is_active = 1`
-      )
-      .get(claims.sub) as AuthenticatedUser | undefined;
-    return row || null;
-  }
 
   function extractGoogleBearerToken(req: Request): string {
     const authHeader = req.header('authorization');
@@ -960,7 +960,7 @@ export function createApp(options?: { db?: DatabaseSync }) {
   app.post('/api/sheets/config', strictLimiter, (req, res, next) => {
     try {
       extractGoogleBearerToken(req);
-      const staffUser = extractProInspectUserFromHeaderValue(req.header('x-proinspect-auth'));
+      const staffUser = extractAuthUser(req);
       if (!staffUser || (staffUser.role !== 'STAFF' && staffUser.role !== 'ADMIN')) {
         throw new DomainError(
           403,
@@ -1059,7 +1059,7 @@ export function createApp(options?: { db?: DatabaseSync }) {
   app.post('/api/sheets/spreadsheets', strictLimiter, async (req, res, next) => {
     try {
       const googleAccessToken = extractGoogleBearerToken(req);
-      const staffUser = extractProInspectUserFromHeaderValue(req.header('x-proinspect-auth'));
+      const staffUser = extractAuthUser(req);
       if (!staffUser || (staffUser.role !== 'STAFF' && staffUser.role !== 'ADMIN')) {
         throw new DomainError(
           403,
@@ -1128,7 +1128,7 @@ export function createApp(options?: { db?: DatabaseSync }) {
         })
         .parse(req.body);
 
-      const sessionUser = extractProInspectUserFromHeaderValue(req.header('x-proinspect-auth'));
+      const sessionUser = extractAuthUser(req);
       const isStaff = Boolean(sessionUser && (sessionUser.role === 'STAFF' || sessionUser.role === 'ADMIN'));
 
       let bookingsToSync = [];
@@ -1154,7 +1154,7 @@ export function createApp(options?: { db?: DatabaseSync }) {
         if (!authorised && sessionUser) {
           const clients = getAuthorisedClientsForUser(sessionUser.id, db);
           if (
-            (booking.clientId && clients.some((c) => c.id === booking.clientId)) ||
+            (booking.clientId && clients.some((c) => c.id === booking.clientId && c.canBook)) ||
             booking.customerEmail.toLowerCase() === sessionUser.email.toLowerCase()
           ) {
             authorised = true;
@@ -1230,6 +1230,7 @@ export function createApp(options?: { db?: DatabaseSync }) {
 
   app.post('/api/clients/:clientId/properties', requireAuth(), (req: AuthedRequest, res, next) => {
     try {
+      if (!getAuthorisedClientsForUser(req.authUser!.id, db).some(c => c.id === req.params.clientId && c.canBook)) throw new DomainError(403, 'CLIENT_ACCESS_DENIED', 'Property management permission required.');
       const parsed = PropertyInputSchema.parse(req.body);
       const accessNotes = typeof req.body.accessNotes === 'string' ? req.body.accessNotes : undefined;
       const property = onboardClientProperty(
@@ -1279,7 +1280,9 @@ export function createApp(options?: { db?: DatabaseSync }) {
   // Authenticated Customer Portal Bookings & Invoices
   app.get('/api/customer/bookings', requireAuth(), (req: AuthedRequest, res) => {
     const clients = getAuthorisedClientsForUser(req.authUser!.id, db);
-    const clientIds = clients.map((c) => c.id);
+    const selected = typeof req.query.clientId === 'string' ? req.query.clientId : null;
+    if (selected && !clients.some(c => c.id === selected)) return res.status(403).json({ error: 'Client access denied.' });
+    const clientIds = clients.filter(c => !selected || c.id === selected).map(c => c.id);
     if (clientIds.length === 0) {
       return res.json({ bookings: [], invoices: [] });
     }
@@ -1387,7 +1390,7 @@ export function createApp(options?: { db?: DatabaseSync }) {
       const booking = getBookingSummaryById(String(req.params.id), db);
       if (req.authUser!.role !== 'STAFF' && req.authUser!.role !== 'ADMIN') {
         const clients = getAuthorisedClientsForUser(req.authUser!.id, db);
-        if (!booking.clientId || !clients.some((c) => c.id === booking.clientId)) {
+        if (!booking.clientId || !clients.some((c) => c.id === booking.clientId && c.canBook)) {
           throw new DomainError(403, 'BOOKING_ACCESS_DENIED', 'Not authorised to reschedule this booking.');
         }
       }
@@ -1410,7 +1413,7 @@ export function createApp(options?: { db?: DatabaseSync }) {
       const booking = getBookingSummaryById(String(req.params.id), db);
       if (req.authUser!.role !== 'STAFF' && req.authUser!.role !== 'ADMIN') {
         const clients = getAuthorisedClientsForUser(req.authUser!.id, db);
-        if (!booking.clientId || !clients.some((c) => c.id === booking.clientId)) {
+        if (!booking.clientId || !clients.some((c) => c.id === booking.clientId && c.canBook)) {
           throw new DomainError(403, 'BOOKING_ACCESS_DENIED', 'Not authorised to cancel this booking.');
         }
       }

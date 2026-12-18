@@ -73,7 +73,8 @@ export default function App() {
   const [readiness, setReadiness] = useState<IntegrationReadiness | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  // Authenticated state (in-memory only)
+  // Session restored from HttpOnly cookie
+  const [sessionLoading, setSessionLoading] = useState(true);
   const [currentUser, setCurrentUser] = useState<AuthenticatedUser | null>(null);
   const [clients, setClients] = useState<ClientAccount[]>([]);
   const [authModalOpen, setAuthModalOpen] = useState(false);
@@ -96,6 +97,14 @@ export default function App() {
       setGoogleAccessToken(token);
     });
     return () => unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    api.getSession().then(result => {
+      if (active) { setCurrentUser(result.user); setClients(result.clients); }
+    }).catch(() => {}).finally(() => { if (active) setSessionLoading(false); });
+    return () => { active = false; };
   }, []);
 
   // Support direct URLs, browser back/forward and legacy Google AI Studio query links.
@@ -211,6 +220,7 @@ export default function App() {
   }
 
   async function handleSignOut() {
+    try { await api.logout(); } catch { setLoadError('Unable to sign out. Please retry.'); return; }
     setAccessToken(null);
     setCurrentUser(null);
     setClients([]);
@@ -307,7 +317,8 @@ export default function App() {
           />
         )}
 
-        {route === 'portal' && (
+        {route === 'portal' && sessionLoading && <p role="status" className="p-6">Restoring your session…</p>}
+        {route === 'portal' && !sessionLoading && (
           <ClientPortalLayout
             currentUser={currentUser}
             activeSection={portalSection}
@@ -342,7 +353,8 @@ export default function App() {
           />
         )}
 
-        {route === 'staff' && (
+        {route === 'staff' && !sessionLoading && currentUser && !['STAFF', 'ADMIN'].includes(currentUser.role) && <p role="alert" className="p-6">Staff access required.</p>}
+        {route === 'staff' && !sessionLoading && (!currentUser || ['STAFF', 'ADMIN'].includes(currentUser.role)) && (
           <StaffAdminView
             currentUser={currentUser}
             readiness={readiness}
