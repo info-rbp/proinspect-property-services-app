@@ -466,11 +466,11 @@ export const api = {
       body: JSON.stringify({ sessionId, outcome }),
     }),
 
-  getCustomerPortalBookings: () =>
+  getCustomerPortalBookings: (clientId?: string) =>
     apiFetch<{
       bookings: BookingSummary[];
       invoices: Array<Record<string, unknown>>;
-    }>('/api/customer/bookings'),
+    }>(clientId ? '/api/customer/bookings?clientId=' + encodeURIComponent(clientId) : '/api/customer/bookings'),
 
   createStripeBillingPortal: (clientId: string) =>
     apiFetch<{ url: string; isSimulated: boolean; warning?: string }>(
