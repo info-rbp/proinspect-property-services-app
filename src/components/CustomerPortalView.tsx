@@ -77,7 +77,7 @@ export function CustomerPortalView({
       const [propsRes, subRes, bkgRes, availRes] = await Promise.all([
         api.getClientProperties(selectedClientId),
         api.getClientSubscription(selectedClientId),
-        api.getCustomerPortalBookings(),
+        api.getCustomerPortalBookings(selectedClientId),
         api.getAvailability(),
       ]);
       if (version !== requestVersion.current) return;
