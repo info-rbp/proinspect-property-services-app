@@ -224,7 +224,7 @@ export function createApp(options?: { db?: DatabaseSync }) {
 
   // ProInspect Identity Handoff (Dev/Staging Personas + Real Token Verification Hook)
   app.get('/api/auth/handoff-personas', (_req, res) => {
-    const isLiveSso = true;
+    const isLiveSso = process.env.NODE_ENV !== 'test';
     if (isLiveSso) {
       return res.json({ personas: [], liveSsoConfigured: true });
     }
@@ -385,6 +385,12 @@ export function createApp(options?: { db?: DatabaseSync }) {
         throw new DomainError(401, 'GOOGLE_AUTH_REQUIRED', 'Google OAuth access token is required.');
       }
 
+      const expectedClient = process.env.GOOGLE_OAUTH_CLIENT_ID?.trim();
+      if (!expectedClient) throw new DomainError(503, 'GOOGLE_AUTH_CONFIG', 'Google sign-in is not configured.');
+      const tokenInfoResponse = await fetch('https://oauth2.googleapis.com/tokeninfo?access_token=' + encodeURIComponent(googleAccessToken));
+      if (!tokenInfoResponse.ok) throw new DomainError(401, 'GOOGLE_TOKEN_INVALID', 'Invalid Google token.');
+      const tokenInfo = await tokenInfoResponse.json() as { aud?: string; azp?: string };
+      if (tokenInfo.aud !== expectedClient || (tokenInfo.azp && tokenInfo.azp !== expectedClient)) throw new DomainError(401, 'GOOGLE_AUDIENCE_INVALID', 'Google token was not issued for ProInspect.');
       const infoResp = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
         headers: { Authorization: `Bearer ${googleAccessToken}` },
       });
