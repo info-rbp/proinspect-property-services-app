@@ -1,3 +1,4 @@
+import { CENTRAL_DATABASE_ID, checkCentralDatabase } from './centralDatabase.js';
 import crypto from 'node:crypto';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { z, ZodError } from 'zod';
@@ -167,6 +168,16 @@ export function createApp(options?: { db?: DatabaseSync }) {
       return next();
     };
   }
+
+  app.get('/api/staff/central-database/status', requireAuth(['STAFF', 'ADMIN']), strictLimiter, async (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    try {
+      const status = await checkCentralDatabase();
+      res.status(status.schemaValid ? 200 : 503).json(status);
+    } catch {
+      res.status(503).json({ connected: false, mode: 'read-only', error: 'Central database connection unavailable. Verify server credentials and workbook access.' });
+    }
+  });
 
   // Health & Integration Readiness (honest productionReady check)
   app.get('/api/health', (_req, res) => {
@@ -1111,6 +1122,7 @@ export function createApp(options?: { db?: DatabaseSync }) {
 
   // Google Sheets DB: Upsert one booking or full booking database into Google Sheets after user confirmation
   app.post('/api/sheets/spreadsheets/:spreadsheetId/sync-bookings', strictLimiter, async (req, res, next) => {
+    if (validateSpreadsheetId(String(req.params.spreadsheetId)) === CENTRAL_DATABASE_ID) return res.status(403).json({ error: 'Central database is read-only; booking export is prohibited.' });
     try {
       const googleAccessToken = extractGoogleBearerToken(req);
       const spreadsheetId = validateSpreadsheetId(String(req.params.spreadsheetId || ''));
