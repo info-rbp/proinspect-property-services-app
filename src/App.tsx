@@ -354,7 +354,7 @@ export default function App() {
         )}
 
         {route === 'staff' && !sessionLoading && currentUser && !['STAFF', 'ADMIN'].includes(currentUser.role) && <p role="alert" className="p-6">Staff access required.</p>}
-        {route === 'staff' && !sessionLoading && (
+        {route === 'staff' && !sessionLoading && (!currentUser || ['STAFF', 'ADMIN'].includes(currentUser.role)) && (
           <StaffAdminView
             currentUser={currentUser}
             readiness={readiness}
