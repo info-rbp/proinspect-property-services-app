@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { BookingLanding } from './components/BookingLanding';
 import { BookingWizard } from './components/BookingWizard';
 import { CalendarSyncConfirmModal } from './components/CalendarSyncConfirmModal';
@@ -15,7 +15,9 @@ import { IdentityHandoffModal } from './components/IdentityHandoffModal';
 import { SheetsSyncConfirmModal } from './components/SheetsSyncConfirmModal';
 import { StaffAdminView } from './components/StaffAdminView';
 import { StripeTestCheckoutView } from './components/StripeTestCheckoutView';
-import { TopBar, type ActiveRoute } from './components/TopBar';
+import { TopBar } from './components/TopBar';
+import { ClientPortalLayout, type ClientSection } from './components/ClientPortalLayout';
+import { readRouteLocation, routeUrl, type ActiveRoute } from './lib/navigation';
 import { api, setAccessToken } from './lib/api';
 import type { GmailEmailDraft } from './lib/gmailDrafts';
 import type { CalendarSyncDraft } from './shared/calendarConfig';
@@ -35,7 +37,29 @@ import type {
 } from './shared/types';
 
 export default function App() {
-  const [route, setRoute] = useState<ActiveRoute>('landing');
+  const [route, setRoute] = useState<ActiveRoute>(() => readRouteLocation(new URL(window.location.href)).route);
+  const [portalSection, setPortalSection] = useState<ClientSection>(() => (
+    readRouteLocation(new URL(window.location.href)).section as ClientSection | null
+  ) || 'overview');
+
+  const navigate = useCallback((
+    next: ActiveRoute,
+    options: {
+      section?: ClientSection;
+      serviceCode?: string | null;
+      guestToken?: string | null;
+      checkoutSessionId?: string | null;
+      bookingRef?: string | null;
+      replace?: boolean;
+    } = {},
+  ) => {
+    const pathname = routeUrl(next, options);
+    if (options.replace) window.history.replaceState({}, '', pathname);
+    else if (window.location.pathname + window.location.search !== pathname) window.history.pushState({}, '', pathname);
+    setRoute(next);
+    if (next === 'portal') setPortalSection(options.section || 'overview');
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }, []);
   const [wizardPathway, setWizardPathway] = useState<BookingPathway>('GUEST');
   const [selectedServiceCode, setSelectedServiceCode] = useState<string | null>(null);
   const [guestTokenParam, setGuestTokenParam] = useState<string | null>(null);
@@ -74,62 +98,47 @@ export default function App() {
     return () => unsubscribe();
   }, []);
 
-  // Parse initial deep-link URL parameters (/book?service=PRO-RES-01-001, ?view=gmail-signin&auth_token=..., etc.)
+  // Support direct URLs, browser back/forward and legacy Google AI Studio query links.
   useEffect(() => {
-    const url = new URL(window.location.href);
-    const serviceParam = url.searchParams.get('service');
-    const viewParam = url.searchParams.get('view');
-    const tokenParam = url.searchParams.get('token');
-    const authTokenParam = url.searchParams.get('auth_token');
-    const sessionParam = url.searchParams.get('session_id');
-    const refParam = url.searchParams.get('ref');
+    let cancelled = false;
 
-    if (serviceParam) {
-      setSelectedServiceCode(serviceParam);
-      if (url.pathname.startsWith('/book')) {
-        setRoute('wizard');
+    function applyLocation() {
+      const location = readRouteLocation(new URL(window.location.href));
+      if (location.emailSignInToken) {
+        const token = location.emailSignInToken;
+        window.history.replaceState({}, '', routeUrl('portal'));
+        api.signInWithEmailLink(token)
+          .then((res) => {
+            if (cancelled) return;
+            setAccessToken(res.accessToken);
+            setCurrentUser(res.user);
+            setClients(res.clients);
+            setAuthNotice(`Signed in as ${res.user.fullName} (${res.user.email}) via Gmail sign-in link.`);
+            navigate(res.user.role === 'STAFF' || res.user.role === 'ADMIN' ? 'staff' : 'portal', { replace: true });
+          })
+          .catch((err) => {
+            if (!cancelled) setLoadError(err instanceof Error ? err.message : 'Unable to verify Gmail sign-in link.');
+          });
+        return;
       }
+
+      if (location.serviceCode) setSelectedServiceCode(location.serviceCode);
+      setGuestTokenParam(location.guestToken);
+      if (location.checkoutSessionId && location.bookingRef) {
+        setTestCheckoutParams({ sessionId: location.checkoutSessionId, bookingRef: location.bookingRef });
+      }
+      if (location.bookingRef) setConfirmationRef(location.bookingRef);
+      setRoute(location.route);
+      setPortalSection((location.section as ClientSection | null) || 'overview');
     }
 
-    if (viewParam === 'gmail-signin' && authTokenParam) {
-      // Strip sensitive sign-in token from the browser URL immediately
-      window.history.replaceState({}, document.title, window.location.pathname);
-      api
-        .signInWithEmailLink(authTokenParam)
-        .then((res) => {
-          setAccessToken(res.accessToken);
-          setCurrentUser(res.user);
-          setClients(res.clients);
-          setAuthNotice(`Signed in as ${res.user.fullName} (${res.user.email}) via Gmail sign-in link.`);
-          if (res.user.role === 'STAFF' || res.user.role === 'ADMIN') {
-            setRoute('staff');
-          } else {
-            setRoute('portal');
-          }
-        })
-        .catch((err) => {
-          setLoadError(err instanceof Error ? err.message : 'Unable to verify Gmail sign-in link.');
-        });
-      return;
-    }
-
-    if (viewParam === 'manage') {
-      setGuestTokenParam(tokenParam);
-      setRoute('manage');
-    } else if (viewParam === 'portal') {
-      setRoute('portal');
-    } else if (viewParam === 'staff') {
-      setRoute('staff');
-    } else if (viewParam === 'stripe-test-checkout' && sessionParam && refParam) {
-      setTestCheckoutParams({ sessionId: sessionParam, bookingRef: refParam });
-      setRoute('test-checkout');
-    } else if (viewParam === 'confirmation' && refParam) {
-      setConfirmationRef(refParam);
-      setRoute('confirmation');
-    } else if (url.pathname.startsWith('/book')) {
-      setRoute('wizard');
-    }
-  }, []);
+    applyLocation();
+    window.addEventListener('popstate', applyLocation);
+    return () => {
+      cancelled = true;
+      window.removeEventListener('popstate', applyLocation);
+    };
+  }, [navigate]);
 
   useEffect(() => {
     Promise.all([api.getServices(), api.getHealth(), api.getSheetsConfig()])
@@ -159,7 +168,7 @@ export default function App() {
     if (pathway !== 'GUEST' && !currentUser) {
       setAuthModalOpen(true);
     }
-    setRoute('wizard');
+    navigate('wizard', { serviceCode: serviceCode || selectedServiceCode });
   }
 
   function handleAuthenticated(result: {
@@ -172,9 +181,11 @@ export default function App() {
     setCurrentUser(result.user);
     setClients(result.clients);
     if (result.user.role === 'STAFF' || result.user.role === 'ADMIN') {
-      setRoute('staff');
+      navigate('staff');
     } else if (result.user.role === 'AGENCY_USER' && route === 'wizard') {
       setWizardPathway('AGENCY');
+    } else if (route !== 'wizard') {
+      navigate('portal');
     }
   }
 
@@ -212,7 +223,7 @@ export default function App() {
     } catch {
       // Ignore if Google session was not active
     }
-    setRoute('landing');
+    navigate('landing');
   }
 
   return (
@@ -228,7 +239,7 @@ export default function App() {
         activeRoute={route}
         currentUser={currentUser}
         onNavigate={(next) => {
-          setRoute(next);
+          navigate(next);
           if (next === 'portal' && !currentUser) setAuthModalOpen(true);
           if (next === 'staff' && (!currentUser || (currentUser.role !== 'STAFF' && currentUser.role !== 'ADMIN'))) {
             setAuthModalOpen(true);
@@ -267,7 +278,7 @@ export default function App() {
             services={services}
             selectedServiceCode={selectedServiceCode}
             onStartPathway={handleStartPathway}
-            onOpenManage={() => setRoute('manage')}
+            onOpenManage={() => navigate('manage')}
           />
         )}
 
@@ -283,12 +294,12 @@ export default function App() {
             onOpenAuthModal={() => setAuthModalOpen(true)}
             onNavigateToManage={(tok) => {
               setGuestTokenParam(tok);
-              setRoute('manage');
+              navigate('manage', { guestToken: tok });
             }}
-            onNavigateToPortal={() => setRoute('portal')}
+            onNavigateToPortal={() => navigate('portal')}
             onRedirectToTestCheckout={(sessionId, bookingRef) => {
               setTestCheckoutParams({ sessionId, bookingRef });
-              setRoute('test-checkout');
+              navigate('test-checkout', { checkoutSessionId: sessionId, bookingRef });
             }}
             onRequestSendGmailDraft={(draft) => setPendingGmailDraft(draft)}
             onRequestCalendarSync={(draft) => setPendingCalendarDraft(draft)}
@@ -297,19 +308,26 @@ export default function App() {
         )}
 
         {route === 'portal' && (
+          <ClientPortalLayout
+            currentUser={currentUser}
+            activeSection={portalSection}
+            onSectionChange={(section) => navigate('portal', { section })}
+          >
           <CustomerPortalView
             currentUser={currentUser}
             clients={clients}
             sheetsConfig={sheetsConfig}
+            activeSection={portalSection}
             onOpenAuthModal={() => setAuthModalOpen(true)}
             onStartNewBooking={() => {
               setWizardPathway(currentUser?.role === 'AGENCY_USER' ? 'AGENCY' : 'SUBSCRIPTION');
-              setRoute('wizard');
+              navigate('wizard');
             }}
             onRequestSendGmailDraft={(draft) => setPendingGmailDraft(draft)}
             onRequestCalendarSync={(draft) => setPendingCalendarDraft(draft)}
             onRequestSheetsSync={(draft) => setPendingSheetsDraft(draft)}
           />
+          </ClientPortalLayout>
         )}
 
         {route === 'manage' && (
@@ -348,9 +366,9 @@ export default function App() {
             bookingRef={testCheckoutParams.bookingRef}
             onCompleted={(bkg) => {
               setConfirmationRef(bkg.bookingReference);
-              setRoute('confirmation');
+              navigate('confirmation', { bookingRef: bkg.bookingReference });
             }}
-            onBackToBooking={() => setRoute('landing')}
+            onBackToBooking={() => navigate('landing')}
           />
         )}
 
@@ -358,8 +376,8 @@ export default function App() {
           <ConfirmationView
             bookingRef={confirmationRef}
             sheetsConfig={sheetsConfig}
-            onStartNewBooking={() => setRoute('landing')}
-            onOpenManage={() => setRoute('manage')}
+            onStartNewBooking={() => navigate('landing')}
+            onOpenManage={() => navigate('manage')}
             onRequestSendGmailDraft={(draft) => setPendingGmailDraft(draft)}
             onRequestCalendarSync={(draft) => setPendingCalendarDraft(draft)}
             onRequestSheetsSync={(draft) => setPendingSheetsDraft(draft)}
@@ -388,14 +406,14 @@ export default function App() {
             <div className="flex flex-wrap items-center gap-6 text-xs font-semibold text-[#F5F6EF]/90">
               <button
                 type="button"
-                onClick={() => setRoute('landing')}
+                onClick={() => navigate('landing')}
                 className="pi-focus-dark hover:text-[#E6BD84] hover:underline cursor-pointer"
               >
                 Book Service
               </button>
               <button
                 type="button"
-                onClick={() => setRoute('manage')}
+                onClick={() => navigate('manage')}
                 className="pi-focus-dark hover:text-[#E6BD84] hover:underline cursor-pointer"
               >
                 Guest Booking Lookup
@@ -403,7 +421,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => {
-                  setRoute('portal');
+                  navigate('portal');
                   if (!currentUser) setAuthModalOpen(true);
                 }}
                 className="pi-focus-dark hover:text-[#E6BD84] hover:underline cursor-pointer"

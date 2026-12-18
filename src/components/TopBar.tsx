@@ -1,8 +1,7 @@
 import { Menu, X } from 'lucide-react';
 import { useState } from 'react';
 import type { AuthenticatedUser } from '../shared/types';
-
-export type ActiveRoute = 'landing' | 'wizard' | 'portal' | 'manage' | 'staff' | 'test-checkout' | 'confirmation';
+import type { ActiveRoute } from '../lib/navigation';
 
 interface TopBarProps {
   activeRoute: ActiveRoute;
@@ -25,7 +24,9 @@ export function TopBar({
     { id: 'portal', label: 'Client Portal' },
     { id: 'landing', label: 'Book a Service' },
     { id: 'manage', label: 'Manage Booking' },
-    { id: 'staff', label: 'Staff Operations' },
+    ...(currentUser?.role === 'STAFF' || currentUser?.role === 'ADMIN'
+      ? [{ id: 'staff' as ActiveRoute, label: 'Staff Operations' }]
+      : []),
   ];
 
   return (
@@ -36,7 +37,7 @@ export function TopBar({
           type="button"
           onClick={() => {
             setMobileMenuOpen(false);
-            onNavigate('landing');
+            onNavigate(currentUser && currentUser.role !== 'STAFF' && currentUser.role !== 'ADMIN' ? 'portal' : 'landing');
           }}
           className="pi-focus-dark flex flex-col items-start text-left whitespace-nowrap shrink-0 cursor-pointer py-1"
         >
@@ -61,7 +62,8 @@ export function TopBar({
               <button
                 key={item.id}
                 type="button"
-                onClick={() => onNavigate(item.id)}
+                aria-current={isActive ? 'page' : undefined}
+              onClick={() => onNavigate(item.id)}
                 className={`pi-focus-dark whitespace-nowrap shrink-0 py-2 border-b-2 transition-colors cursor-pointer ${
                   isActive
                     ? 'border-[#E6BD84] text-[#E6BD84]'
@@ -116,6 +118,7 @@ export function TopBar({
               <button
                 key={item.id}
                 type="button"
+                aria-current={isActive ? 'page' : undefined}
                 onClick={() => {
                   setMobileMenuOpen(false);
                   onNavigate(item.id);
