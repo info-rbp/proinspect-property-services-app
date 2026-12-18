@@ -87,11 +87,11 @@ export function CustomerPortalView({
   if (!currentUser) {
     return (
       <main id="main-content" className="max-w-[780px] mx-auto px-5 sm:px-8 py-16 text-center space-y-5">
-        <p className="pi-eyebrow text-[#147B79]">CUSTOMER &amp; AGENCY WORKSPACE</p>
-        <h1 className="pi-h2 text-[#142F38] mx-auto">ProInspect Customer &amp; Agency Portal</h1>
+        <p className="pi-eyebrow text-[#147B79]">PROINSPECT CLIENT PORTAL</p>
+        <h1 className="pi-h2 text-[#142F38] mx-auto">ProInspect Client Portal</h1>
         <p className="text-[0.95rem] leading-[1.8] text-[#4A6067] max-w-[54ch] mx-auto">
-          Sign in through the shared ProInspect identity adapter to view authorised properties,
-          subscription entitlements, invoices, and operational bookings.
+          Sign in to your ProInspect Client Portal to view authorised properties,
+          subscription entitlements, invoices, and service bookings.
         </p>
         <button
           type="button"
@@ -172,9 +172,9 @@ export function CustomerPortalView({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#DCE5DF]">
         <div>
           <p className="pi-eyebrow text-[#147B79]">
-            SIGNED IN AS {currentUser.fullName.toUpperCase()} · {currentUser.role}
+            CLIENT WORKSPACE · SIGNED IN AS {currentUser.fullName.toUpperCase()} · {currentUser.role}
           </p>
-          <h1 className="pi-h2 text-[#142F38] mt-1">ProInspect Customer Workspace</h1>
+          <h1 className="pi-h2 text-[#142F38] mt-1">ProInspect Client Portal</h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
