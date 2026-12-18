@@ -314,10 +314,12 @@ export default function App() {
             onSectionChange={(section) => navigate('portal', { section })}
           >
           <CustomerPortalView
+            key={currentUser?.id || 'signed-out'}
             currentUser={currentUser}
             clients={clients}
             sheetsConfig={sheetsConfig}
             activeSection={portalSection}
+            onSectionChange={(section) => navigate('portal', { section })}
             onOpenAuthModal={() => setAuthModalOpen(true)}
             onStartNewBooking={() => {
               setWizardPathway(currentUser?.role === 'AGENCY_USER' ? 'AGENCY' : 'SUBSCRIPTION');
