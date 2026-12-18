@@ -1,6 +1,6 @@
 {
-  "name": "ProInspect Bookings",
-  "description": "Property inspection and property services booking platform for ProInspect Property Services in Western Australia.",
+  "name": "ProInspect Client Portal",
+  "description": "Client workspace for ProInspect Property Services in Western Australia, including property portfolios, service bookings, subscriptions and invoices.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
