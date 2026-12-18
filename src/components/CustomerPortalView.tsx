@@ -1,6 +1,7 @@
 import { Building2, Calendar, ExternalLink, FileSpreadsheet, Mail, Plus, RefreshCw, XCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api';
+import type { ClientSection } from './ClientPortalLayout';
 import { buildBookingCalendarDraft } from '../lib/calendarDrafts';
 import { buildBookingConfirmationDraft, type GmailEmailDraft } from '../lib/gmailDrafts';
 import { buildSingleBookingSheetsDraft } from '../lib/sheetsDrafts';
@@ -17,6 +18,7 @@ import type {
 } from '../shared/types';
 
 interface CustomerPortalViewProps {
+  activeSection: ClientSection;
   currentUser: AuthenticatedUser | null;
   clients: ClientAccount[];
   sheetsConfig: SheetsDbConfig | null;
@@ -28,6 +30,7 @@ interface CustomerPortalViewProps {
 }
 
 export function CustomerPortalView({
+  activeSection,
   currentUser,
   clients,
   sheetsConfig,
@@ -174,7 +177,7 @@ export function CustomerPortalView({
           <p className="pi-eyebrow text-[#147B79]">
             CLIENT WORKSPACE · SIGNED IN AS {currentUser.fullName.toUpperCase()} · {currentUser.role}
           </p>
-          <h1 className="pi-h2 text-[#142F38] mt-1">ProInspect Client Portal</h1>
+          <h1 className="pi-h2 text-[#142F38] mt-1">{({ overview: 'Client Overview', properties: 'My Properties', bookings: 'Services & Bookings', subscription: 'My Subscription', billing: 'Invoices & Payments' } as const)[activeSection]}</h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -222,7 +225,7 @@ export function CustomerPortalView({
       )}
 
       {/* Subscription Entitlements */}
-      {subscription && (
+      {(activeSection === 'overview' || activeSection === 'subscription') && subscription && (
         <section className="bg-white border border-[#DCE5DF] rounded-[3px] p-6 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
@@ -252,7 +255,7 @@ export function CustomerPortalView({
       )}
 
       {/* Authorised Portfolio Properties */}
-      <section className="bg-white border border-[#DCE5DF] rounded-[3px] p-6 space-y-5">
+      {(activeSection === 'overview' || activeSection === 'properties') && <section className="bg-white border border-[#DCE5DF] rounded-[3px] p-6 space-y-5">
         <div className="flex items-center justify-between gap-3">
           <h2 className="pi-h3 text-[#142F38] flex items-center gap-2">
             <Building2 className="w-5 h-5 text-[#147B79]" strokeWidth={1.75} />
@@ -316,10 +319,10 @@ export function CustomerPortalView({
             </div>
           ))}
         </div>
-      </section>
+      </section>}
 
       {/* Bookings & Work Orders */}
-      <section className="bg-white border border-[#DCE5DF] rounded-[3px] p-6 space-y-4">
+      {(activeSection === 'overview' || activeSection === 'bookings') && <section className="bg-white border border-[#DCE5DF] rounded-[3px] p-6 space-y-4">
         <h2 className="pi-h3 text-[#142F38]">Bookings &amp; Work Orders</h2>
         {bookings.length === 0 ? (
           <p className="text-sm text-[#4A6067]">No bookings recorded for this account yet.</p>
@@ -443,10 +446,10 @@ export function CustomerPortalView({
             ))}
           </div>
         )}
-      </section>
+      </section>}
 
       {/* Invoices */}
-      <section className="bg-white border border-[#DCE5DF] rounded-[3px] p-6 space-y-4">
+      {(activeSection === 'overview' || activeSection === 'billing') && <section className="bg-white border border-[#DCE5DF] rounded-[3px] p-6 space-y-4">
         <h2 className="pi-h3 text-[#142F38]">Invoices &amp; Account Billing</h2>
         {invoices.length === 0 ? (
           <p className="text-sm text-[#4A6067]">No invoices issued yet.</p>
@@ -480,7 +483,7 @@ export function CustomerPortalView({
             </table>
           </div>
         )}
-      </section>
+      </section>}
     </main>
   );
 }
