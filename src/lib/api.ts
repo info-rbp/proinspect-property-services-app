@@ -67,6 +67,8 @@ async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
+  getSession: () => apiFetch<{ user: AuthenticatedUser; clients: ClientAccount[] }>('/api/auth/me'),
+  logout: () => apiFetch<{ ok: boolean }>('/api/auth/logout', { method: 'POST' }),
   getHealth: () => apiFetch<IntegrationReadiness & { status: string }>('/api/health'),
 
   getServices: () =>
