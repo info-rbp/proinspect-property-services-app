@@ -18,6 +18,7 @@ import {
   Wrench,
 } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
+import { useFirebase } from '../context/FirebaseContext';
 import { ApiError, api } from '../lib/api';
 import { buildBookingCalendarDraft } from '../lib/calendarDrafts';
 import { buildBookingConfirmationDraft, type GmailEmailDraft } from '../lib/gmailDrafts';
@@ -133,6 +134,7 @@ export function BookingWizard({
   onRequestCalendarSync,
   onRequestSheetsSync,
 }: BookingWizardProps) {
+  const { firebaseUser, syncCloudBooking, saveCloudProperty } = useFirebase();
   const [pathway, setPathway] = useState<BookingPathway>(initialPathway);
   const initialMatchedService = initialServiceCode
     ? services.find((s) => s.code === initialServiceCode) || null
@@ -616,6 +618,11 @@ export function BookingWizard({
           recurringFrequency,
         });
         setConfirmedBookings(res.bookings);
+        if (firebaseUser?.emailVerified) {
+          for (const b of res.bookings) {
+            await syncCloudBooking(b);
+          }
+        }
         setStep(6);
         return;
       }
@@ -703,6 +710,22 @@ export function BookingWizard({
         setGuestManagementToken(res.guestManagementToken);
       }
       setConfirmedBookings([res.booking]);
+
+      if (firebaseUser?.emailVerified) {
+        await syncCloudBooking(res.booking);
+        if (useNewPropertyForm) {
+          await saveCloudProperty({
+            addressLine1: propertyPayload.addressLine1,
+            suburb: propertyPayload.suburb,
+            postcode: propertyPayload.postcode,
+            sector: propertyPayload.sector,
+            bedrooms: bedrooms ? Number(bedrooms) : 0,
+            bathrooms: bathrooms ? Number(bathrooms) : 0,
+            parking: parking ? Number(parking) : 0,
+            propertyNotes,
+          });
+        }
+      }
 
       // If Stripe Checkout is required:
       if (res.checkoutUrl && res.stripeSessionId) {

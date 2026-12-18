@@ -1,6 +1,4 @@
-import { getApps, initializeApp, type FirebaseApp } from 'firebase/app';
 import {
-  getAuth,
   GoogleAuthProvider,
   onAuthStateChanged,
   signInWithPopup,
@@ -8,7 +6,7 @@ import {
   type Auth,
   type User,
 } from 'firebase/auth';
-import firebaseConfig from '../../firebase-applet-config.json';
+import { auth as sharedAuth } from './firebase';
 
 export const GMAIL_SCOPES = [
   'https://mail.google.com/',
@@ -61,20 +59,11 @@ export const WORKSPACE_SCOPES = [
   ...DRIVE_AND_SHEETS_SCOPES,
 ] as const;
 
-let appInstance: FirebaseApp | null = null;
-let authInstance: Auth | null = null;
-
 // Strictly in-memory OAuth access token cache (never stored in localStorage/sessionStorage)
 let inMemoryGoogleAccessToken: string | null = null;
 
 function getFirebaseAuth(): Auth {
-  if (!appInstance) {
-    appInstance = getApps().length > 0 ? getApps()[0] : initializeApp(firebaseConfig);
-  }
-  if (!authInstance) {
-    authInstance = getAuth(appInstance);
-  }
-  return authInstance;
+  return sharedAuth;
 }
 
 export function getGoogleAccessToken(): string | null {

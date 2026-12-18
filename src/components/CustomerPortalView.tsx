@@ -1,5 +1,6 @@
 import { Building2, Calendar, ExternalLink, FileSpreadsheet, Mail, Plus, RefreshCw, XCircle } from 'lucide-react';
 import { useEffect, useState, useRef } from 'react';
+import { useFirebase } from '../context/FirebaseContext';
 import { ClientDashboard } from './ClientDashboard';
 import { api } from '../lib/api';
 import type { ClientSection } from './ClientPortalLayout';
@@ -43,6 +44,13 @@ export function CustomerPortalView({
   onRequestCalendarSync,
   onRequestSheetsSync,
 }: CustomerPortalViewProps) {
+  const {
+    firebaseUser,
+    cloudBookings,
+    savedProperties,
+    saveCloudProperty,
+    updateCloudBookingScheduleOrCancel,
+  } = useFirebase();
   const [selectedClientId, setSelectedClientId] = useState(clients[0]?.id || '');
   const [properties, setProperties] = useState<PropertyRecord[]>([]);
   const [subscription, setSubscription] = useState<ClientSubscriptionSummary | null>(null);
@@ -144,6 +152,14 @@ export function CustomerPortalView({
         postcode: newPostcode,
         sector: 'RESIDENTIAL',
       });
+      if (firebaseUser?.emailVerified) {
+        await saveCloudProperty({
+          addressLine1: newAddr,
+          suburb: newSuburb,
+          postcode: newPostcode,
+          sector: 'RESIDENTIAL',
+        });
+      }
       setNewAddr('');
       setNewSuburb('');
       setShowAddProp(false);
@@ -157,7 +173,10 @@ export function CustomerPortalView({
     if (!newSlotId) return;
     setError(null);
     try {
-      await api.rescheduleAuthenticatedBooking(bookingId, newSlotId, 'Customer requested via portal');
+      const res = await api.rescheduleAuthenticatedBooking(bookingId, newSlotId, 'Customer requested via portal');
+      if (firebaseUser?.emailVerified) {
+        await updateCloudBookingScheduleOrCancel(res.booking);
+      }
       setRescheduleTargetId(null);
       setNewSlotId('');
       setPortalMessage('Appointment rescheduled and calendar sync updated.');
@@ -171,6 +190,9 @@ export function CustomerPortalView({
     setError(null);
     try {
       const res = await api.cancelAuthenticatedBooking(bookingId, 'Cancelled by customer in portal');
+      if (firebaseUser?.emailVerified) {
+        await updateCloudBookingScheduleOrCancel(res.booking);
+      }
       setPortalMessage(
         `Booking cancelled under ${res.cancellationPolicyApplied} (${res.refundEligibilityPct}% refund eligibility).`
       );
@@ -332,6 +354,24 @@ export function CustomerPortalView({
             </div>
           ))}
         </div>
+
+        {firebaseUser && savedProperties.length > 0 && (
+          <div className="pt-4 border-t border-[#DCE5DF] space-y-3">
+            <h3 className="text-sm font-semibold text-[#142F38]">
+              Synced Account Properties ({savedProperties.length})
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {savedProperties.map((sp) => (
+                <div key={sp.id} className="p-4 rounded-[3px] border border-[#147B79]/30 bg-[#E9EFEC]/40 text-sm">
+                  <p className="font-semibold text-[#142F38]">{sp.addressLine1}</p>
+                  <p className="text-xs text-[#4A6067] mt-1">
+                    {sp.suburb} WA {sp.postcode} · {sp.sector} · {sp.bedrooms} Bed / {sp.bathrooms} Bath
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </section>}
 
       {/* Bookings & Work Orders */}
@@ -457,6 +497,27 @@ export function CustomerPortalView({
                 )}
               </div>
             ))}
+          </div>
+        )}
+
+        {firebaseUser && cloudBookings.length > 0 && (
+          <div className="pt-4 border-t border-[#DCE5DF] space-y-3">
+            <h3 className="text-sm font-semibold text-[#142F38]">
+              Synced Account Bookings ({cloudBookings.length})
+            </h3>
+            <div className="divide-y divide-[#DCE5DF]">
+              {cloudBookings.map((cb) => (
+                <div key={cb.id} className="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                  <div>
+                    <span className="font-mono font-semibold text-[#142F38]">{cb.bookingReference}</span>
+                    <span className="text-[#4A6067] ml-2">{cb.serviceName} — {cb.propertyAddress}</span>
+                  </div>
+                  <span className="font-mono font-medium text-[#135B60]">
+                    {cb.bookingStatus} · {cb.paymentStatus}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
         )}
       </section>}
