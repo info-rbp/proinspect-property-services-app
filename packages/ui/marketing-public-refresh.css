@@ -765,7 +765,7 @@
   margin: 0 0 1.5rem;
 }
 .site .mkt-engagement-grid .mkt-engagement-card { min-width: 0; }
-.site .pi-plan-card :focus-visible { outline: 3px solid #0e6a65; outline-offset: 4px; }
+.site .pi-plan-card :focus-visible { outline: 3px solid #086e71; outline-offset: 4px; }
 @media (max-width: 1000px) {
   .site .pi-plan-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

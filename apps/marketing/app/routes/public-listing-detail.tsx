@@ -6,6 +6,7 @@ import { leasingResultsUrl,listingFacts,leasingDate,listingInspectionLabel,listi
 import { ListingPhotoMedia,PhotoPlaceholder } from '../components/leasing-gallery';
 import { ServiceSection,ServiceCta } from '../components/service-page';
 import { seo } from '../lib/seo';
+import '../../../../packages/ui/leasing.css';
 export async function loader({request,params,context}:LoaderFunctionArgs){
  const env=context.get(runtimeContext).env as Record<string,string>,url=new URL(request.url);
  if(params.kind!=='residential'||!params.slug||!/^[a-z0-9-]+$/.test(params.slug))throw new Response('Property not found',{status:404});

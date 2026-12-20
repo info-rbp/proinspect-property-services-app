@@ -24,10 +24,6 @@ import '../../../packages/ui/marketing-rebuild-nav.css';
 import '../../../packages/ui/marketing-rebuild-home.css';
 import '../../../packages/ui/marketing-service-pages.css';
 import '../../../packages/ui/marketing-website-plans.css';
-import '../../../packages/ui/leasing.css';
-import '../../../packages/ui/rental-application.css';
-import '../../../packages/ui/rental-print.css';
-import '../../../packages/ui/open-home.css';
 import { V2LandingLinks } from './components/v2-landing-links';
 import { MarketingHeader, MarketingFooter } from './components/site-chrome';
 import { platformOrigin } from './lib/public-listing-gateway.server';
@@ -79,7 +75,7 @@ export function ErrorBoundary() {
   const error = useRouteError();
   return (
     <>
-      <MarketingHeader />
+      <MarketingHeader appOrigin="" />
       <main id="main" className="mkt-section" tabIndex={-1}>
         <div className="site-container" style={{ maxWidth: '46rem' }}>
           <p className="eyebrow">
@@ -97,7 +93,7 @@ export function ErrorBoundary() {
           </div>
         </div>
       </main>
-      <MarketingFooter />
+      <MarketingFooter appOrigin="" />
     </>
   );
 }

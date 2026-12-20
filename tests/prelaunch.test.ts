@@ -46,3 +46,12 @@ test('all new informational routes stay behind the production prelaunch landing'
   assert.equal(shouldIndexPublicPage(path,'https://proinspect.systems','production'),false,path);
  }
 });
+
+test('prelaunch route delegates bot readiness and client keys without a hard CF-Connecting-IP 503 gate',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const src=await readFile('apps/platform/app/routes/prelaunch.tsx','utf8');
+ assert.match(src,/resolveBotProtection/);
+ assert.match(src,/resolveTrustedClientKey/);
+ assert.doesNotMatch(src,/CF-Connecting-IP/);
+});
+

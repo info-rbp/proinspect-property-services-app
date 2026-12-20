@@ -58,7 +58,7 @@ export function EditorialHero({
                 {secondary && (
                   <Link className="pi-inline-link" to={secondary.to}>
                     {secondary.label}
-                    <span aria-hidden="true">↗</span>
+                    <span aria-hidden="true">{secondary.to.startsWith('#') ? '↓' : /^https?:\/\//.test(secondary.to) ? '↗' : '→'}</span>
                   </Link>
                 )}
               </div>

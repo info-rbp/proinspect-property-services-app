@@ -69,7 +69,7 @@
 .site .pi-home-rebuild #customer-commitment .pi-home-stacked-heading > p:not(.eyebrow) {width:100%;max-width:none;}
 .site .pi-home-card-action {position:static;min-height:44px;display:inline-flex;align-items:center;}
 .site .pi-home-card-action::after {content:'';position:absolute;inset:0;z-index:1;}
-.site .pi-home-service-card:focus-within {outline:3px solid #0e6a65;outline-offset:4px;}
+.site .pi-home-service-card:focus-within {outline:3px solid #086e71;outline-offset:4px;}
 .site .pi-home-service-card .pi-brand-image {transition:transform .2s ease;}
 @media(hover:hover) {
   .site .pi-home-service-card:hover .pi-brand-image {transform:scale(1.02);}

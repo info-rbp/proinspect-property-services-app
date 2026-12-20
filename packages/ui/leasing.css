@@ -101,7 +101,7 @@
 .site .pi-leasing-page .pi-listing-body .leasing-price {font-size:1.35rem!important;color:#142f38!important}
 .site .pi-leasing-page .pi-leasing-card-link {position:static;display:inline-flex;align-items:center;min-height:44px;margin-top:auto}
 .site .pi-leasing-page .pi-leasing-card-link::after {content:'';position:absolute;inset:0;z-index:1}
-.site .pi-leasing-page .pi-listing-card:focus-within {outline:3px solid #0e6a65;outline-offset:4px}
+.site .pi-leasing-page .pi-listing-card:focus-within {outline:3px solid #086e71;outline-offset:4px}
 .site .pi-leasing-card-facts {list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:.4rem .8rem;font-size:.92rem;font-weight:650;color:#142f38}
 .site .pi-leasing-card-status {display:grid;gap:.45rem;padding-top:.8rem;border-top:1px solid #d5dfd9;font-size:.88rem;color:#486168}
 .site .pi-leasing-card-status p {line-height:1.5}
@@ -109,7 +109,7 @@
 .site .pi-leasing-demo-section {margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid #cbd5cf}
 .site .pi-leasing-demo-section>p {max-width:72ch;margin:.5rem 0 1.4rem}
 .site .pi-leasing-demo-label {display:inline-block;align-self:flex-start;border:1px solid #a7bdb7;border-radius:3px;padding:.55rem .75rem;color:#244b49;background:#edf3ef;font-size:.85rem;font-weight:700}
-.site .pi-leasing-page .pi-leasing-journey .pi-process-list svg {width:34px;height:34px;color:#0e6a65;margin-bottom:1rem}
+.site .pi-leasing-page .pi-leasing-journey .pi-process-list svg {width:34px;height:34px;color:#086e71;margin-bottom:1rem}
 .site .pi-leasing-page .pi-leasing-journey .pi-process-list li {border-top:2px solid #b9cec7}
 .site .pi-leasing-property .leasing-hero {background:#102e35;color:#fff;padding:2.5rem 0 2.7rem}
 .site .pi-leasing-property .leasing-hero h1 {color:#fff;overflow-wrap:anywhere}
@@ -166,13 +166,13 @@
 .site .pi-leasing-property .leasing-session-list li p {margin:0}
 .site .pi-leasing-property .leasing-detail-grid .check {display:flex;align-items:flex-start;gap:.6rem}
 .site .pi-leasing-property .leasing-detail-grid .check input {width:20px;min-height:20px;flex:0 0 20px;margin-top:.15rem}
-.site .pi-leasing-property .pi-leasing-privacy {text-decoration:underline;text-underline-offset:.18em;color:#0e6a65}
+.site .pi-leasing-property .pi-leasing-privacy {text-decoration:underline;text-underline-offset:.18em;color:#086e71}
 .site .pi-leasing-property .leasing-detail-grid .button {white-space:normal;min-height:44px;max-width:100%}
 .site .pi-leasing-property .leasing-detail-grid .form>label {min-width:0;overflow-wrap:anywhere}
 .site .pi-leasing-property .leasing-detail-grid .form [role=group] {max-width:100%;min-width:0}
 .site .pi-leasing-property .leasing-detail-grid .form :is(input,select,textarea) {min-width:0}
 .site .pi-leasing-property :is(#leasing-gallery,#leasing-next-steps,#leasing-enquiry,#leasing-application,#leasing-inspections) {scroll-margin-top:12px}
-.site :is(.pi-leasing-page,.pi-leasing-property) :focus-visible,.pi-leasing-lightbox :focus-visible,.pi-leasing-gallery-thumb:focus-visible {outline:3px solid #0e6a65;outline-offset:3px}
+.site :is(.pi-leasing-page,.pi-leasing-property) :focus-visible,.pi-leasing-lightbox :focus-visible,.pi-leasing-gallery-thumb:focus-visible {outline:3px solid #086e71;outline-offset:3px}
 .site .pi-leasing-property .leasing-hero :focus-visible,.pi-leasing-lightbox :focus-visible {outline-color:#f0d2a3}
 @media(max-width:800px){
  .site .pi-leasing-page .leasing-filters {grid-template-columns:minmax(0,1fr) minmax(0,1fr)}

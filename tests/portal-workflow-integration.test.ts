@@ -69,6 +69,7 @@ test('verifyBotToken rejects missing/mismatched hostname on legacy Turnstile fal
   const result = await verifyBotToken(
     {
       APP_ENV: 'staging',
+      ALLOW_LEGACY_TURNSTILE: 'true',
       TURNSTILE_SITE_KEY: 'turnstile-site',
       TURNSTILE_SECRET_KEY: 'turnstile-secret',
     },

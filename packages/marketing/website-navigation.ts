@@ -1,12 +1,9 @@
 /** Standalone marketing release only. Retain archived source register and operational policy. */
 import { isLaunchArchivedPath, V2_LAUNCH_SECONDARY } from './public-sitemap-v2.ts';
-export const WEBSITE_PRIMARY = [
- {label:'Residential',href:'/residential'},
- {label:'Co-Living',href:'/co-living'},{label:'RoomShare',href:'/roomshare'},
- {label:'Maintenance',href:'/maintenance'},{label:'Leasing',href:'/leasing'},
- {label:'Subscriptions',href:'/subscriptions'},{label:'Information',href:'/information'},
- {label:'Contact Us',href:'/contact'},
-] as const;
+import { PRIMARY_NAVIGATION, activePrimaryCategory } from './public-navigation.ts';
+export { PRIMARY_NAVIGATION, activePrimaryCategory };
+export const WEBSITE_PRIMARY = PRIMARY_NAVIGATION;
+const PRIMARY_EDITORIAL_PATHS = new Set(['/commercial', '/construction', '/co-spaces', '/managed-solutions']);
 export const WEBSITE_SUBSCRIPTION_ROUTES=['/subscriptions','/subscriptions/residential-outsourced','/subscriptions/co-living','/subscriptions/roomshare','/subscriptions/compare','/subscriptions/calculator'] as const;
 export const ROOMSHARE_TOPICS=[
  ['how-it-works','How RoomShare Works'],['eligibility','Eligibility and Household Suitability'],['boarding-and-lodging','Boarding and Lodging'],['preparing-your-home','Preparing Your Home'],['resident-placement','Finding the Right Resident'],['homeowner-responsibilities','Homeowner Responsibilities'],['inclusions','Service Inclusions'],['pricing','Pricing and Potential Income'],['faqs','Frequently Asked Questions'],['get-started','Get Started'],
@@ -16,6 +13,7 @@ export const WEBSITE_NEW_ROUTES=[...WEBSITE_SUBSCRIPTION_ROUTES,...WEBSITE_ROOMS
 export function isWebsiteArchivedPath(pathname:string):boolean {
  let path:string;
  try{path=decodeURIComponent(pathname).replace(/\.data$/,'').replace(/\/+$/,'')||'/';}catch{return true;}
+ if(PRIMARY_EDITORIAL_PATHS.has(path))return false;
  if(WEBSITE_NEW_ROUTES.some(p=>p===path))return false;
  if(path==='/roomshare'||path.startsWith('/roomshare/'))return true;
  return isLaunchArchivedPath(pathname);
@@ -30,9 +28,5 @@ export const WEBSITE_SECONDARY:Record<string,readonly {label:string;href:string}
 export function activeWebsiteCategory(pathname:string):string|undefined {
  const p=pathname.replace(/\/+$/,'')||'/';
  if(p==='/')return '/';
- if(p==='/subscription-terms'||p.startsWith('/residential/subscriptions')||p.startsWith('/residential/subscription-offers'))return '/subscriptions';
- if(/^\/(?:tenants|properties-for-lease|rental-application|rental-package|open-home)(?:\/|$)/.test(p))return '/leasing';
- if(/^\/(?:about|help-centre|resources|privacy|website-terms|platform-terms|booking-policy|service-scopes|terms|example-reports)(?:\/|$)/.test(p))return '/information';
- if(/^\/(?:services|residential-property-support|service-finder|who-we-help)(?:\/|$)/.test(p))return '/residential';
- return WEBSITE_PRIMARY.find(n=>p===n.href||p.startsWith(n.href+'/'))?.href;
+ return activePrimaryCategory(p);
 }

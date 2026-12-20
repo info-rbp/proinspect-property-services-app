@@ -45,7 +45,7 @@
 .pi-inspector-chips { display:flex; flex-wrap:wrap; gap:.5rem; }
 .pi-inspector-chip { min-height:44px; padding:.55rem .85rem; background:#f4f6f7; border:1px solid #83929a; border-radius:8px; color:#182b35; font:inherit; }
 .pi-inspector-chip[aria-pressed="true"] { background:#0e5661; color:#fff; border-color:#0e5661; }
-.pi-inspector-chip:focus-visible { outline:3px solid #bd6500; outline-offset:2px; }
+.pi-inspector-chip:focus-visible { outline:3px solid #086e71; outline-offset:2px; }
 .pi-inspector-field label,.pi-inspector-field select,.pi-inspector-field textarea { min-width:0; max-width:100%; }
 .pi-inspector-field select { min-height:44px; }
 .pi-inspector-check { display:flex; align-items:center; gap:.6rem; }
@@ -128,7 +128,7 @@
 .app-shell .empty-icon { display: none; }
 .app-shell .field { font-size: .84rem; }
 .app-shell input:focus-visible, .app-shell select:focus-visible, .app-shell textarea:focus-visible,
-.app-shell button:focus-visible, .app-shell a.button:focus-visible { outline: 2px solid #26758b; outline-offset: 2px; }
+.app-shell button:focus-visible, .app-shell a.button:focus-visible { outline: 2px solid #086e71; outline-offset: 2px; }
 .app-shell .table-wrap { max-width: 100%; overflow-x: auto; }
 .app-shell table { font-size: .84rem; }
 .app-shell th { background: #f5f7f9; color: #374f5e; }
@@ -193,7 +193,7 @@
     cursor: pointer;
   }
   .app-shell .pi-mobile-menu-close:focus-visible {
-    outline: 3px solid #d4e8e8;
+    outline: 3px solid #f0d2a3;
     outline-offset: 3px;
   }
 }

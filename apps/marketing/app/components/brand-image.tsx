@@ -1,5 +1,9 @@
 import residentialSmall from './images/residential-small.webp';
 import residential from './images/residential.webp';
+import residentialInteriorSmall from './images/residential-interior-small.webp';
+import residentialInterior from './images/residential-interior.webp';
+import roomshareBedroomSmall from './images/roomshare-bedroom-small.webp';
+import roomshareBedroom from './images/roomshare-bedroom.webp';
 import commercialSmall from './images/commercial-small.webp';
 import commercial from './images/commercial.webp';
 import strataSmall from './images/strata-small.webp';
@@ -28,6 +32,16 @@ const imagery = {
     src: residential,
     small: residentialSmall,
     alt: 'Limestone home with a shaded entrance and native garden',
+  },
+  'residential-interior': {
+    src: residentialInterior,
+    small: residentialInteriorSmall,
+    alt: 'Bright open-plan Western Australian rental living and dining room with timber flooring and natural light',
+  },
+  'roomshare-bedroom': {
+    src: roomshareBedroom,
+    small: roomshareBedroomSmall,
+    alt: 'Sunlit private spare bedroom prepared for shared household living in a suburban home',
   },
   commercial: {
     src: commercial,

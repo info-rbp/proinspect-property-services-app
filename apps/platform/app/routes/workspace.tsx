@@ -1,4 +1,3 @@
-import { RETIRED_WORKSPACES } from '../../../../packages/domain/residential-policy';
 import { useEffect, useRef, useState } from 'react';
 import { ClientServiceTabs } from '../components/ClientServiceTabs';
 import {
@@ -14,7 +13,8 @@ import {
 import { loadApi } from '../lib/api.server';
 import type { WorkspaceData } from '../lib/workspace';
 import { portalFamily, PORTAL_FAMILIES, effectiveExperienceLabels } from '../../../../packages/domain/portal-experience';
-import { getNavigationProfile, MORE_TOOL_GROUPS } from '../../../../packages/domain/portal-navigation';
+import { MORE_TOOL_GROUPS } from '../../../../packages/domain/portal-navigation';
+import { buildWorkspaceSidebarItems } from '../lib/workspace-sidebar';
 export async function loader({ request, context, params }: LoaderFunctionArgs) {
   return (await loadApi(
     request,
@@ -30,127 +30,7 @@ export default function WorkspaceLayout() {
     pending = useNavigation().state !== 'idle';
   const toggleRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-  const items: string[][] = [['', 'Overview', '']];
-  items.push(['records', 'Browse all records', '']);
-  const customer = ['landlord', 'property-manager', 'commercial', 'strata-manager'].includes(
-      w.kind,
-    ),
-    management = ['landlord', 'property-manager', 'commercial'].includes(w.kind),
-    staff = w.kind === 'staff';
-  if (management || staff)
-    items.push(['properties', management ? 'My properties' : 'Properties', '']);
-  if (w.kind === 'landlord' || (staff && ['administrator','operations_manager'].includes(user.staffRole ?? '')))
-    items.push(['co-living-onboardings', staff ? 'Co-Living Establishments' : 'Co-Living Onboarding', '']);
-  if (['landlord','property-manager'].includes(w.kind) && (w.experienceTags ?? []).some(tag => tag === 'co_living' || tag === 'student_living'))
-    items.push(['co-living', (w.experienceTags ?? []).includes('student_living') ? 'Student & co-living' : 'Co-living', '']);
-  if (w.kind === 'property-manager' && ['owner','admin'].includes(w.role))
-    items.push(['outsourcing','Outsourced ProInspect services','']);
-  if ((['landlord','property-manager'].includes(w.kind) && w.role !== 'viewer') ||
-      (['commercial','strata-manager'].includes(w.kind) && ['owner','admin'].includes(w.role)))
-    items.push(['resident-invitations', 'Invite residents & members', '']);
-  if(w.kind==='commercial'&&['owner','admin'].includes(w.role))
-    items.push(['commercial-occupancies','Occupants & invitations','']);
-  if((w.kind==='strata-manager'&&['owner','admin'].includes(w.role))||
-     (staff&&['administrator','operations_manager'].includes(user.staffRole??'')))
-    items.push(['council-appointments','Council appointments','']);
-  if (management)
-    items.push([
-      'portfolio',
-      w.kind === 'landlord' ? 'Inspection plans' : 'Portfolio operations',
-      '',
-    ]);
-  if (
-    ['strata-manager', 'building', 'council'].includes(w.kind) ||
-    (staff && user.staffRole !== 'inspector')
-  )
-    items.push(['schemes', w.kind === 'building' ? 'My building' : 'Schemes & buildings', '']);
-  if (customer || staff)
-    items.push(
-      ['bookings', 'Bookings', ''],
-      ['booking-changes', 'Booking changes', ''],
-      ['work-orders', 'Work orders', ''],
-    );
-  if (management || w.kind === 'tenant' || (staff && user.staffRole !== 'inspector'))
-    items.push(['tenancies', w.kind === 'tenant' ? 'My tenancy & forms' : 'Tenancies & forms', '']);
-  if (w.kind !== 'council')
-    items.push([
-      'requests',
-      w.kind === 'tenant' || w.kind === 'building' ? 'My requests' : 'Requests',
-      '',
-    ]);
-  if (staff && ['administrator', 'operations_manager'].includes(user.staffRole ?? ''))
-    items.push(['wa-form-queue', 'WA residential forms', ''], ['bond-review-queue', 'WA bond operations', '']);
-  if (w.kind === 'tenant') items.push(['inspections', 'Inspections', ''], ['my-room', 'My residence', '']);
-  items.push(['reports', w.kind === 'staff' ? 'Report creation & review' : 'Issued inspection reports', '']);
-  items.push(['documents', 'Documents & reports', '']);
-  if ((customer && w.role !== 'viewer') || (staff && ['administrator', 'operations_manager'].includes(user.staffRole ?? '')))
-    items.push(['document-operations', 'Document preparation', '']);
-  if (customer) items.push(['service-agreements', 'Service agreements', '']);
-  if (staff && ['administrator','operations_manager'].includes(user.staffRole??'')) {
-    items.push(['account-tags','Account experience tags','']);
-    items.push(['release-readiness','Release acceptance','']);
-    items.push(['pricing-administration','Service price approvals','']);
-    items.push(['legal-administration','Legal versions & acceptance','']);
-    items.push(['agency-administration','Agency contracts & statements','']);
-    items.push(['v2-business','Business services & agreements','']);
-    items.push(['maintenance-delivery','Maintenance delivery','']);
-    items.push(['asset-compliance','Assets & compliance','']);
-    items.push(['market-packs','Specialist market packs','']);
-    items.push(['enterprise-intelligence','Capital & portfolio intelligence','']);
-  }
-  if (customer || w.kind === 'council' || (staff && user.staffRole !== 'inspector'))
-    items.push([
-      'finance',
-      w.kind === 'council' ? 'Council decisions' : 'Approvals & payments',
-      '',
-    ]);
-  if((customer&&['owner','admin'].includes(w.role))||(staff&&['administrator','operations_manager'].includes(user.staffRole??'')))items.push(['billing','Billing & reconciliation','']);
-  if ((management && ['owner','admin'].includes(w.role)) ||
-    (staff && ['administrator','operations_manager'].includes(user.staffRole ?? '')))
-    items.push(['contractor-payments','Contractor payments','']);
-  if (customer || w.kind === 'council' || (staff && user.staffRole !== 'inspector'))
-    items.push(['reporting', 'Operational reporting', '']);
-  if (customer && ['owner', 'admin'].includes(w.role)) items.push(['team', 'Team & access', '']);
-  if (staff && user.staffRole !== 'inspector')
-    items.push(
-      ['administration', 'Operations administration', ''],
-      ['services', 'Service catalogue', ''],
-    );
-  if (staff && ['administrator', 'operations_manager'].includes(user.staffRole ?? ''))
-    items.push(['enquiries', 'Marketing enquiries', ''], ['leasing', 'Property leasing', ''], ['open-home-checkins', 'Open home attendance', ''], ['rental-applications', 'Rental applications', ''], ['guest-orders', 'One-off booking requests', ''], ['v4-service-requests','V4 service requests',''], ['integrations', 'Integrations', '']);
-  if (data.restrictedEnabled && (w.kind === 'tenant' || staff))
-    items.push(['confidential', 'Confidential assistance', '']);
-  if((w.kind==='property-manager'&&['owner','admin'].includes(w.role))||(staff&&['administrator','operations_manager'].includes(user.staffRole??'')))items.push(['owner-invitations','Owner visibility invitations','']);
-  if((['commercial','property-manager'].includes(w.kind) && data.properties.some(p=>p.sector==='commercial')) ||
-     (staff&&['administrator','operations_manager'].includes(user.staffRole??'')))
-    items.push(['commercial-leases','Lease obligations & dates','']);
-  if(['strata-manager','building','council'].includes(w.kind)||(staff&&['administrator','operations_manager'].includes(user.staffRole??'')))items.push(['facilities','Building operations','']);
-  if(w.kind==='strata-manager'||(staff&&['administrator','operations_manager'].includes(user.staffRole??'')))items.push(['building-communications','Notice draft reviews','']);
-  if(w.kind==='building-manager')items.splice(0,items.length,['','Overview',''],['facilities','Building operations',''],['building-communications','Notice drafts',''],['documents','Authorised building reports','']);
-  if(w.kind==='commercial-occupant')items.splice(0,items.length,
-    ['','Overview',''],['occupant-premises','My premises',''],['occupant-requests','My requests','']);
-  if(['building','council','strata-manager','building-manager'].includes(w.kind))
-    items.push(['community','Community & building updates','']);
-  if(data.amenitiesEnabled && ['strata-manager','building'].includes(w.kind))
-    items.push(['amenities','Shared amenity requests','']);
-  // Historical deep links remain authorised reads; new retired-sector actions are blocked server-side.
-  const retiredTools = new Set(['council-appointments','schemes','commercial-leases','facilities','building-communications','market-packs']);
-  for (let i = items.length - 1; i >= 0; i--) {
-    if (retiredTools.has(items[i][0]) || (RETIRED_WORKSPACES.has(w.kind) &&
-      !['','records','reports','documents','billing','finance','bookings','work-orders'].includes(items[i][0]))) items.splice(i, 1);
-  }
-
-  const navigationProfile = getNavigationProfile(w.kind);
-  const primaryPaths = [...navigationProfile.primary,
-    ...(w.kind === 'landlord' && (w.experienceTags ?? []).some(tag => ['co_living','student_living'].includes(tag)) ? ['co-living'] : []),
-  ];
-  const primary = items.filter(([path]) => primaryPaths.includes(path)).map(([path, label, icon]) => [
-    path, w.kind === 'staff' ? ({
-      '': 'Today', bookings: 'Schedule', 'work-orders': 'Work Orders',
-      reports: 'Reports', properties: 'Clients & properties', finance: 'Finance',
-    } as Record<string, string>)[path] ?? label : label, icon,
-  ]);
-  const secondary = items.filter(([path]) => !primaryPaths.includes(path));
+  const { primary, secondary } = buildWorkspaceSidebarItems(data);
   const pathname = useLocation().pathname;
   const currentSection = [...primary, ...secondary]
     .filter(([path]) => pathname === w.href + (path ? '/' + path : '') ||
@@ -184,6 +64,10 @@ export default function WorkspaceLayout() {
   const moreActive = secondary.some(([path]) =>
     pathname === `${w.href}/${path}` || pathname.startsWith(`${w.href}/${path}/`),
   );
+  const [moreOpen, setMoreOpen] = useState(moreActive);
+  useEffect(() => {
+    if (moreActive) setMoreOpen(true);
+  }, [pathname, moreActive]);
   return (
     <div className="app-shell" data-density={w.displayDensity ?? 'comfortable'}>
       {pending && <div className="loading-line" role="progressbar" aria-label="Loading page" />}
@@ -204,7 +88,11 @@ export default function WorkspaceLayout() {
             </NavLink>
           ))}
           {secondary.length > 0 && (
-            <details className="side-nav-more" open={moreActive || undefined}>
+            <details
+              className="side-nav-more"
+              open={moreOpen}
+              onToggle={(event) => setMoreOpen(event.currentTarget.open)}
+            >
               <summary aria-label="More tools">
                 <span>More tools</span>
                 <span className="side-nav-count">{secondary.length}</span>

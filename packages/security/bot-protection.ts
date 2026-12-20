@@ -6,6 +6,8 @@ export interface BotProtectionEnv {
   RECAPTCHA_ENTERPRISE_SITE_KEY?: string;
   RECAPTCHA_ENTERPRISE_API_KEY?: string;
   RECAPTCHA_MIN_SCORE?: string;
+  ALLOW_LEGACY_TURNSTILE?: string;
+  TRUSTED_PROXY_HEADER?: string;
   TURNSTILE_SITE_KEY?: string;
   TURNSTILE_SECRET_KEY?: string;
   MARKETING_TURNSTILE_SITE_KEY?: string;
@@ -26,7 +28,7 @@ export function resolveBotProtection(env: BotProtectionEnv): {
   if (env.RECAPTCHA_ENTERPRISE_SITE_KEY && env.GCP_PROJECT_ID && env.RECAPTCHA_ENTERPRISE_API_KEY) {
     return { provider: 'recaptcha_enterprise', siteKey: env.RECAPTCHA_ENTERPRISE_SITE_KEY };
   }
-  if (env.TURNSTILE_SITE_KEY && env.TURNSTILE_SECRET_KEY) {
+  if (env.ALLOW_LEGACY_TURNSTILE === 'true' && env.TURNSTILE_SITE_KEY && env.TURNSTILE_SECRET_KEY) {
     return { provider: 'turnstile_legacy', siteKey: env.TURNSTILE_SITE_KEY };
   }
   if (env.APP_ENV === 'local') {
@@ -90,8 +92,8 @@ export async function verifyBotToken(
     }
     if (
       allowedHosts?.length &&
-      body.tokenProperties.hostname &&
-      !allowedHosts.includes(body.tokenProperties.hostname.toLowerCase())
+      (!body.tokenProperties.hostname ||
+        !allowedHosts.includes(body.tokenProperties.hostname.toLowerCase()))
     ) {
       return { ok: false, provider: 'recaptcha_enterprise', reason: 'HOSTNAME_MISMATCH' };
     }
@@ -125,4 +127,28 @@ export async function verifyBotToken(
     return { ok: false, provider: 'turnstile_legacy', reason: 'HOSTNAME_MISMATCH' };
   }
   return { ok: true, provider: 'turnstile_legacy' };
+}
+
+/**
+ * Derive a rate-limit client key without blindly trusting client-spoofable
+ * forwarded IP headers unless the platform explicitly declares TRUSTED_PROXY_HEADER.
+ */
+export function resolveTrustedClientKey(
+  request: Request,
+  env: BotProtectionEnv,
+  fallbackSignal = 'unknown',
+): string {
+  const headerName = env.TRUSTED_PROXY_HEADER?.trim();
+  if (headerName) {
+    const raw = request.headers.get(headerName)?.trim();
+    if (raw) {
+      // Take the last hop only when reading X-Forwarded-For to resist spoofed prefixes.
+      const value = headerName.toLowerCase() === 'x-forwarded-for'
+        ? raw.split(',').map((part) => part.trim()).filter(Boolean).at(-1)
+        : raw;
+      if (value) return `ip:${value}`;
+    }
+  }
+  if (env.APP_ENV === 'local') return 'ip:local';
+  return `signal:${fallbackSignal}`;
 }

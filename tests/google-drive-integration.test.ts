@@ -11,25 +11,26 @@ import {
 } from '../apps/platform/app/lib/google-drive-api.ts';
 
 const EXPECTED_DRIVE_SCOPES = [
-  'https://www.googleapis.com/auth/drive',
-  'https://www.googleapis.com/auth/drive.activity',
-  'https://www.googleapis.com/auth/drive.activity.readonly',
-  'https://www.googleapis.com/auth/drive.appdata',
-  'https://www.googleapis.com/auth/drive.apps.readonly',
   'https://www.googleapis.com/auth/drive.file',
-  'https://www.googleapis.com/auth/drive.install',
-  'https://www.googleapis.com/auth/drive.meet.readonly',
-  'https://www.googleapis.com/auth/drive.metadata',
-  'https://www.googleapis.com/auth/drive.metadata.readonly',
-  'https://www.googleapis.com/auth/drive.photos.readonly',
   'https://www.googleapis.com/auth/drive.readonly',
-  'https://www.googleapis.com/auth/drive.scripts',
 ];
 
-test('Google Drive auth requests all confirmed scopes and stores tokens in memory only', () => {
+const FORBIDDEN_BROAD_SCOPES = [
+  'https://www.googleapis.com/auth/drive',
+  'https://www.googleapis.com/auth/drive.scripts',
+  'https://www.googleapis.com/auth/drive.install',
+  'https://www.googleapis.com/auth/drive.activity',
+  'https://www.googleapis.com/auth/drive.meet.readonly',
+  'https://www.googleapis.com/auth/drive.photos.readonly',
+];
+
+test('Google Drive auth requests least-privilege scopes only and stores tokens in memory only', () => {
   const src = fs.readFileSync('apps/platform/app/lib/google-drive-auth.ts', 'utf8');
   for (const scope of EXPECTED_DRIVE_SCOPES) {
     assert.ok(src.includes(`'${scope}'`), `missing scope: ${scope}`);
+  }
+  for (const scope of FORBIDDEN_BROAD_SCOPES) {
+    assert.ok(!src.includes(`'${scope}'`), `forbidden broad scope present: ${scope}`);
   }
   assert.doesNotMatch(src, /localStorage|sessionStorage/, 'OAuth access tokens must not use Web Storage');
   assert.match(src, /getApps\(\)\.length > 0 \? getApp\(\) : initializeApp/, 'must avoid duplicate Firebase initialization');

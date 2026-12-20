@@ -6,6 +6,7 @@ import {
   ENTRY_CHOICES,
   entryFlow,
   entryPath,
+  onboardingIntent,
   resolvePortalEntry,
 } from '../../../../packages/onboarding/entry';
 
@@ -18,12 +19,13 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
   const query = new URL(request.url).searchParams;
   const flow = entryFlow(query.get('flow'));
   const service = bookingIntent(query.get('service'));
-  const target = resolvePortalEntry(session.workspaces as Workspace[], flow, service);
+  const intent = onboardingIntent(query.get('intent'));
+  const target = resolvePortalEntry(session.workspaces as Workspace[], flow, service, intent);
   if (target) throw redirect(target);
-  return { flow, service, email: session.user.email };
+  return { flow, service, intent, email: session.user.email };
 }
 export default function Start() {
-  const { flow, service, email } = useLoaderData<typeof loader>();
+  const { flow, service, intent, email } = useLoaderData<typeof loader>();
   const invited = flow === 'ONB-INV-CORE' || flow === 'ONB-STR-BUILDING';
   return (
     <main id="main" className="auth-page form-width">
@@ -39,6 +41,13 @@ export default function Start() {
             ? 'Use the invitation sent to this email address by your authorised property owner or manager.'
             : 'Choose your role so we can guide you to the right setup. One email can access several authorised accounts.'}
         </p>
+        {!invited && intent === 'one_off_inspection' && (
+          <div className="notice">
+            <p>
+              <strong>One-off inspection selected.</strong> Choose Residential owner to register your property and arrange an inspection without starting a subscription.
+            </p>
+          </div>
+        )}
         {invited ? (
           <>
             <p>
@@ -85,7 +94,7 @@ export default function Start() {
                       <Link
                         className="button secondary"
                         key={choice.id}
-                        to={entryPath(choice.id, service)}
+                        to={entryPath(choice.id, service, intent)}
                       >
                         {choice.label}
                       </Link>

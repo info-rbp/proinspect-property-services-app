@@ -53,17 +53,21 @@ test('Co-Living is the canonical launch section and old public URLs are compatib
 
 import { WEBSITE_PRIMARY, WEBSITE_NEW_ROUTES, WEBSITE_SECONDARY, activeWebsiteCategory, isWebsiteArchivedPath } from '../packages/marketing/website-navigation.ts';
 import { WEBSITE_PLANS, WEBSITE_INCLUSIONS, websitePrice, websiteIncome } from '../packages/marketing/website-plans.ts';
-test('standalone marketing navigation and routes match the new scope without reopening archives',()=>{
- assert.deepEqual(WEBSITE_PRIMARY.map(p=>p.label),['Residential','Co-Living','RoomShare','Maintenance','Leasing','Subscriptions','Information','Contact Us']);
+test('standalone marketing navigation and routes match the unified 7-item header without reopening retired archives',()=>{
+ assert.deepEqual(WEBSITE_PRIMARY.map(p=>p.label),['Residential','Commercial','Co-Spaces','Maintenance','Construction','Leasing','Managed Solutions']);
  assert.equal(new Set(WEBSITE_NEW_ROUTES).size,17);
  for(const path of WEBSITE_NEW_ROUTES){
   assert.equal(isWebsiteArchivedPath(path),false,path);
   assert.equal(isWebsiteArchivedPath(path+'.data'),false,path);
  }
- for(const p of V2_PAGES.filter(p=>!isLaunchPage(p)))if(!WEBSITE_NEW_ROUTES.includes(p.path))assert.equal(isWebsiteArchivedPath(p.path),true,p.path);
- for(const path of ['/commercial','/construction','/modular','/co-living/co-working','/subscriptions/unknown','/roomshare/unknown','/roomshare/overview']) assert.ok(isWebsiteArchivedPath(path),path);
- assert.equal(activeWebsiteCategory('/roomshare/pricing'),'/roomshare');
+ for(const path of ['/commercial','/construction','/co-spaces','/managed-solutions'])
+  assert.equal(isWebsiteArchivedPath(path),false,path);
+ const primaryAllowlist=new Set(['/commercial','/construction','/co-spaces','/managed-solutions']);
+ for(const p of V2_PAGES.filter(p=>!isLaunchPage(p)))if(!WEBSITE_NEW_ROUTES.includes(p.path)&&!primaryAllowlist.has(p.path))assert.equal(isWebsiteArchivedPath(p.path),true,p.path);
+ for(const path of ['/modular','/co-living/co-working','/subscriptions/unknown','/roomshare/unknown','/roomshare/overview']) assert.ok(isWebsiteArchivedPath(path),path);
+ assert.equal(activeWebsiteCategory('/roomshare/pricing'),'/co-spaces');
  assert.equal(activeWebsiteCategory('/subscriptions/compare'),'/subscriptions');
+ assert.equal(activeWebsiteCategory('/managed-solutions'),'/subscriptions');
  assert.equal(activeWebsiteCategory('/tenants'),'/leasing');
  assert.equal(activeWebsiteCategory('/'),'/');
  assert.ok(WEBSITE_PRIMARY.every(p=>p.href.split('/').filter(Boolean).length===1),'primary items link only to top-level landing pages');

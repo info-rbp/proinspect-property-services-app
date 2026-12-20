@@ -123,7 +123,7 @@ function ProjectLanding({ page }: { page: Landing & {key:string} }) {
     <ServiceFeature image={page.image} tone="deep" eyebrow={modular?'Building possibilities':'Project considerations'} title={modular?'Start with the property and the possibilities.':'Keep scope and responsibilities in view.'}>
       <p>{modular?'Property layout, site constraints, intended use and required approvals need assessment. Discuss these considerations before any design or establishment commitment.':'A project-specific discussion helps identify the intended outcomes, responsible parties and work that would require separately authorised specialists.'}</p>
       <p>{page.note}</p>
-      <Link className="pi-inline-link" to="/contact">Discuss your requirements <span aria-hidden="true">↗</span></Link>
+      <Link className="pi-inline-link" to="/contact">Discuss your requirements <span aria-hidden="true">→</span></Link>
     </ServiceFeature>
     <ServiceSection eyebrow="From concept to a reviewed scope" title="Understand the next steps before committing.">
       <ServiceProcess steps={[
@@ -159,7 +159,7 @@ function SubscriptionLanding({page}:{page:Landing}) {
     <ServiceFeature image="residential" tone="deep" eyebrow="Existing Residential subscription" title="Support throughout the life of your rental.">
       <p>{RESIDENTIAL_BILLING_UNIT}</p><p>{PLAN_TERM} {PLAN_SCOPE}</p>
       <p>Proposed contract terms and live payment activation remain subject to the necessary approvals.</p>
-      <Link className="pi-inline-link" to="/residential/subscriptions">View residential subscriptions <span aria-hidden="true">↗</span></Link>
+      <Link className="pi-inline-link" to="/residential/subscriptions">View residential subscriptions <span aria-hidden="true">→</span></Link>
     </ServiceFeature>
     <ServiceSection eyebrow="How subscriptions work" title="Understand the arrangement before joining.">
       <ServiceProcess steps={[
@@ -201,8 +201,8 @@ function InformationLanding({page}:{page:Landing}) {
     </ServiceSection>
     <ServiceFeature image="innovation" tone="deep" eyebrow="The ProInspect approach" title="Practical work. Connected information.">
       <p>Learn how authorised property instructions, observations and issued records can support the people responsible for the property.</p>
-      <Link className="pi-inline-link" to="/how-it-works">How ProInspect works <span aria-hidden="true">↗</span></Link>
-      <p><Link className="pi-inline-link" to="/client-experience">The client experience <span aria-hidden="true">↗</span></Link></p>
+      <Link className="pi-inline-link" to="/how-it-works">How ProInspect works <span aria-hidden="true">→</span></Link>
+      <p><Link className="pi-inline-link" to="/client-experience">The client experience <span aria-hidden="true">→</span></Link></p>
     </ServiceFeature>
     <ServiceSection eyebrow="Customer assistance" title="Find the right help." neutral>
       <ServiceTiles items={[tile('/help-centre'),tile('/contact')]}/>

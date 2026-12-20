@@ -12,7 +12,7 @@ import {
 } from 'react-router';
 import { bookingIntent, propertySetupPath } from '../../../../packages/domain/booking-intent';
 import { getOnboardingFlow } from '../../../../packages/onboarding/registry';
-import { entryPath, withService } from '../../../../packages/onboarding/entry';
+import { entryPath, onboardingIntent, withService } from '../../../../packages/onboarding/entry';
 import { loadApi, callApi } from '../lib/api.server';
 import { Field, Feedback } from '../../../../packages/ui/components';
 
@@ -30,12 +30,13 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
   const url = new URL(request.url);
   const flowId = ownerTag(url.searchParams.get('flow'));
   if (url.searchParams.has('flow') && url.searchParams.get('flow') !== flowId)
-    throw redirect(entryPath(url.searchParams.get('flow'), url.searchParams.get('service')));
+    throw redirect(entryPath(url.searchParams.get('flow'), url.searchParams.get('service'), url.searchParams.get('intent')));
   return {
     user: session.user,
     flowId,
     flow: getOnboardingFlow(flowId)!,
     serviceId: bookingIntent(url.searchParams.get('service')),
+    intent: onboardingIntent(url.searchParams.get('intent')),
   };
 }
 export async function action({ request, context }: ActionFunctionArgs) {
@@ -72,7 +73,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
   );
 }
 export default function Onboarding() {
-  const { user, flowId, flow, serviceId } = useLoaderData<typeof loader>();
+  const { user, flowId, flow, serviceId, intent } = useLoaderData<typeof loader>();
   const result = useActionData<any>();
   const busy = useNavigation().state !== 'idle';
   const commercial = flowId === 'ONB-COM-OWNER';
@@ -89,6 +90,13 @@ export default function Onboarding() {
           you will add. Your free account is created first; you can add a property and book
           inspections next. No subscription, payment method or invoice is created by registration.
         </p>
+        {intent === 'one_off_inspection' && (
+          <div className="notice">
+            <p>
+              <strong>One-off inspection setup.</strong> After adding your property, you can request a single inspection with no ongoing subscription required.
+            </p>
+          </div>
+        )}
         <ol className="signup-progress" aria-label="Registration progress">
           <li>1. Email verified</li>
           <li aria-current="step">2. Your details</li>

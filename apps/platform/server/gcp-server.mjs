@@ -68,9 +68,10 @@ function securityHeaders(nonce) {
     'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
   };
   if (process.env.APP_ENV && process.env.APP_ENV !== 'local') {
+    const turnstileOrigin = process.env.ALLOW_LEGACY_TURNSTILE === 'true' ? ' https://challenges.cloudflare.com' : '';
     headers['Strict-Transport-Security'] = 'max-age=31536000';
     headers['Content-Security-Policy'] =
-      `default-src 'self'; script-src 'self' 'nonce-${nonce}' https://challenges.cloudflare.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://challenges.cloudflare.com https://www.google.com/recaptcha/ https://recaptchaenterprise.googleapis.com; frame-src https://challenges.cloudflare.com https://www.google.com/recaptcha/ https://recaptcha.google.com/; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`;
+      `default-src 'self'; script-src 'self' 'nonce-${nonce}'${turnstileOrigin} https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'${turnstileOrigin} https://www.google.com/recaptcha/ https://recaptchaenterprise.googleapis.com; frame-src${turnstileOrigin} https://www.google.com/recaptcha/ https://recaptcha.google.com/; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'`;
   }
   return headers;
 }

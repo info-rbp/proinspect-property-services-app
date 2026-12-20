@@ -22,16 +22,26 @@ export type EntryFlow = (typeof ALL_ENTRY_CHOICES)[number]['id'];
 export function entryFlow(value: unknown): EntryFlow | null {
   return ENTRY_CHOICES.find((choice) => choice.id === value)?.id ?? null;
 }
-export function withService(path: string, value: unknown): string {
-  const service = bookingIntent(value);
+export function onboardingIntent(value: unknown): 'one_off_inspection' | null {
+  return value === 'one_off_inspection' ? 'one_off_inspection' : null;
+}
+export function withIntent(path: string, value: unknown): string {
+  const intent = onboardingIntent(value);
   return (
     path +
-    (service ? (path.includes('?') ? '&' : '?') + 'service=' + encodeURIComponent(service) : '')
+    (intent ? (path.includes('?') ? '&' : '?') + 'intent=' + encodeURIComponent(intent) : '')
   );
 }
-export function entryPath(flow: unknown, service?: unknown): string {
+export function withService(path: string, value: unknown, intent?: unknown): string {
+  const service = bookingIntent(value);
+  const withSvc =
+    path +
+    (service ? (path.includes('?') ? '&' : '?') + 'service=' + encodeURIComponent(service) : '');
+  return withIntent(withSvc, intent);
+}
+export function entryPath(flow: unknown, service?: unknown, intent?: unknown): string {
   const id = entryFlow(flow);
-  return withService('/start' + (id ? '?flow=' + id : ''), service);
+  return withService('/start' + (id ? '?flow=' + id : ''), service, intent);
 }
 export function authDestination(value: unknown): string {
   if (value == null || value === '') return '/start';
@@ -81,6 +91,7 @@ export function resolvePortalEntry(
   workspaces: Workspace[],
   flowValue?: unknown,
   service?: unknown,
+  intent?: unknown,
 ): string | null {
   const flow = entryFlow(flowValue);
   const matches = flow
@@ -90,7 +101,7 @@ export function resolvePortalEntry(
   if (matches.length > 1) return withService('/workspaces', service);
   if (flow) {
     const definition = getOnboardingFlow(flow);
-    if (definition && 'href' in definition) return withService(definition.href, service);
+    if (definition && 'href' in definition) return withService(definition.href, service, intent);
   }
   return null;
 }

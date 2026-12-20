@@ -25,7 +25,7 @@
 .rental-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.15rem 1.4rem}
 .rental-field.wide{grid-column:1/-1}
 .rental-check{display:flex;gap:.85rem;font-size:.9rem;align-items:flex-start;line-height:1.5}
-.rental-check input{width:20px;height:20px;flex:none;margin-top:.12rem;accent-color:#147b79}
+.rental-check input{width:20px;height:20px;flex:none;margin-top:.12rem;accent-color:#086e71}
 .rental-full-button{width:100%;justify-content:center}
 .rental-progress-header{margin-bottom:2.1rem;display:flex;align-items:center;justify-content:space-between;gap:1.5rem}
 .rental-progress-label{color:#42696b;font-weight:730;font-size:.8rem;letter-spacing:.09em;text-transform:uppercase}
@@ -43,7 +43,7 @@
 .rental-card-heading h2{margin:0 0 .55rem}.rental-card-heading p{color:#587176;font-size:.94rem;margin:0}
 .rental-actions{display:flex;gap:.9rem;flex-wrap:wrap;align-items:center;justify-content:space-between;padding-top:1.6rem;margin-top:1.5rem;border-top:1px solid #e2e9e7}
 .rental-actions .button{min-height:48px}.rental-actions a{font-size:.9rem}
-.rental-section-note{padding:1.1rem 1.3rem;background:#eff6f4;border-left:3px solid #147b79;border-radius:0 10px 10px 0;color:#355b5e;font-size:.88rem;margin:1.1rem 0 1.6rem}
+.rental-section-note{padding:1.1rem 1.3rem;background:#eff6f4;border-left:3px solid #086e71;border-radius:0 10px 10px 0;color:#355b5e;font-size:.88rem;margin:1.1rem 0 1.6rem}
 .rental-success{background:#eef7f3;border:1px solid #b5d8c8;border-radius:14px;padding:1.6rem}
 .rental-success h2{margin-top:0}
 .rental-household{display:grid;gap:.65rem;margin:1rem 0}.rental-household-card{border:1px solid #dce8e4;border-radius:12px;background:#f8fbfa;padding:1rem;display:flex;justify-content:space-between;gap:.9rem;align-items:flex-start}

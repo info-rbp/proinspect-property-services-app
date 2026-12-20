@@ -19,7 +19,7 @@
 .site .pi-website-banner .pi-residential-feature-image img{height:auto;aspect-ratio:1.45;min-height:0}
 .pi-website-plan-grid .pi-plan-card{min-width:0;overflow-wrap:anywhere}
 .pi-website-plan-grid .pi-plan-price{font-size:clamp(1.1rem,1.8vw,1.65rem);white-space:normal}
-.pi-website-table-wrap:focus-visible{outline:2px solid #147b79}
+.pi-website-table-wrap:focus-visible{outline:2px solid #086e71}
 
 /* Preserve the compact two-row header and existing gold account CTA. */
 .site .mkt-site-header.pi-website-header .mkt-header-identity .pi-website-account{display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;min-height:44px;padding:.65rem 1.1rem;font-size:.83rem;text-decoration:none}

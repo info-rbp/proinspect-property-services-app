@@ -17,6 +17,7 @@ import {
   authDestination,
   entryFlow,
   entryPath,
+  onboardingIntent,
   withService,
 } from '../../../../packages/onboarding/entry';
 import { apiError } from '../../worker/api';
@@ -41,6 +42,9 @@ export function loader({ request, context }: LoaderFunctionArgs) {
     chooseRole: destination.pathname === '/start',
     flow:
       entryFlow(destination.searchParams.get('flow')) ?? entryFlow(url.searchParams.get('flow')),
+    intent:
+      onboardingIntent(destination.searchParams.get('intent')) ??
+      onboardingIntent(url.searchParams.get('intent')),
     siteKey: env.TURNSTILE_SITE_KEY,
     local: isLocal(request, env),
   };
@@ -125,7 +129,7 @@ export default function SignIn() {
                 <div className="signup-choice-grid" aria-describedby="signup-choice-help">
                   <label className="signup-choice">
                     <input type="radio" name="flow" value="ONB-RES-OWNER"
-                      defaultChecked={settings.flow === 'ONB-RES-OWNER'} required />
+                      defaultChecked={settings.flow === 'ONB-RES-OWNER' && settings.intent !== 'one_off_inspection'} required />
                     <span className="signup-choice-copy">
                       <strong>I own a residential property</strong>
                       <span>Inspections, reports and support for property I own and self-manage.</span>
@@ -140,7 +144,8 @@ export default function SignIn() {
                     </span>
                   </label>
                   <label className="signup-choice">
-                    <input type="radio" name="flow" value="ONB-RES-OWNER:one_off_inspection" />
+                    <input type="radio" name="flow" value="ONB-RES-OWNER:one_off_inspection"
+                      defaultChecked={settings.intent === 'one_off_inspection'} />
                     <span className="signup-choice-copy">
                       <strong>I need a one-off inspection</strong>
                       <span>For property I own and self-manage. No subscription required to register.</span>

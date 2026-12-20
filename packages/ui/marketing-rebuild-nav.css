@@ -1,5 +1,5 @@
-/* Two-level public header. Keep the existing brand and account CTA at
-   the outer edges of the first row; centre navigation on a separate row. */
+/* Two-level public header. Brand and account CTA at outer edges of row 1;
+   unified 7-item primary navigation centered on row 2. */
 .site .mkt-header-wrap .mkt-site-header {
   display: flex;
   flex-direction: column;
@@ -50,6 +50,8 @@
 }
 .site .mkt-site-header .mkt-header-identity .mkt-header-book {
   width: auto;
+  min-height: 44px;
+  white-space: nowrap;
 }
 @media (max-width: 640px) {
   .site .mkt-site-header .mkt-header-identity .pi-header-secondary {
@@ -61,36 +63,51 @@
   justify-content: center;
   align-items: center;
   min-height: 46px;
-  border-top: 1px solid rgba(255,255,255,.14);
+  border-top: 1px solid rgba(255, 255, 255, .14);
 }
 @media (min-width: 1024px) {
   .site .mkt-site-header .mkt-site-links {
-    display: flex !important;
+    display: flex;
     flex-wrap: nowrap;
     width: auto;
     margin: 0;
     padding: 0;
     overflow: visible;
     justify-content: center;
-    gap: clamp(.6rem, 1.15vw, 1.35rem);
+    align-items: center;
+    gap: clamp(1rem, 2.2vw, 2rem);
   }
   .site .mkt-site-header .mkt-site-links > a {
-    font-size: clamp(.78rem, 1.04vw, .89rem);
+    font-size: clamp(.82rem, 1vw, .9rem);
     display: inline-flex;
     align-items: center;
     min-height: 44px;
     border-bottom: 2px solid transparent;
     padding-bottom: 0;
+    white-space: nowrap;
+    flex-shrink: 0;
+    color: #eef8f5;
+    text-decoration: none;
+  }
+  .site .mkt-site-header .mkt-site-links > a:hover {
+    color: #f0d2a3;
   }
   .site .mkt-site-header .mkt-site-links > a[aria-current] {
+    color: #f0d2a3;
     border-bottom-color: #f0d2a3;
   }
-  .site .mkt-site-header .marketing-menu { display: none; }
+  .site .mkt-site-header .marketing-menu {
+    display: none;
+  }
 }
 @media (max-width: 1023px) {
-  .site .mkt-site-header .mkt-site-links { display: none !important; }
-  .site .mkt-site-header .mkt-header-identity { min-height: 60px; }
-  .site .mkt-site-header .mkt-header-navigation { min-height: 44px; }
+  .site .mkt-site-header .mkt-header-navigation,
+  .site .mkt-site-header .mkt-site-links {
+    display: none;
+  }
+  .site .mkt-site-header .mkt-header-identity {
+    min-height: 60px;
+  }
   .site .mkt-site-header .marketing-menu {
     display: block;
     margin: 0;
@@ -98,54 +115,118 @@
   }
   .site .mkt-site-header .marketing-menu summary {
     min-height: 44px;
-    justify-content: center;
+    padding: .5rem .65rem;
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    color: #fff;
+    font-size: .82rem;
+    font-weight: 600;
+    border: 1px solid rgba(255, 255, 255, .28);
+    border-radius: 6px;
+    cursor: pointer;
+    white-space: nowrap;
   }
   .site .mkt-site-header .marketing-menu nav {
-    right: 50%;
-    left: auto;
-    transform: translateX(50%);
-    width: min(320px, calc(100vw - 2.2rem));
+    position: absolute;
+    right: 0;
+    top: calc(100% + .4rem);
+    width: min(320px, calc(100vw - 2rem));
     min-width: 0;
-    max-width: calc(100vw - 2.2rem);
-    max-height: min(70vh, 36rem);
+    max-width: calc(100vw - 2rem);
+    max-height: min(68vh, calc(100dvh - 88px), 36rem);
     overflow-y: auto;
+    background: #fff;
+    color: var(--mkt-ink, #142c41);
+    border: 1px solid #cbd8d4;
+    border-radius: 8px;
+    box-shadow: 0 16px 36px rgba(16, 46, 53, .18);
+    padding: .5rem;
+    z-index: 40;
   }
-  .site .mkt-site-header .marketing-menu nav a { min-height: 44px; }
+  .site .mkt-site-header .marketing-menu nav a {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: .65rem .85rem;
+    color: var(--mkt-ink, #142c41);
+    font-size: .92rem;
+    font-weight: 500;
+    border-radius: 4px;
+    text-decoration: none;
+  }
+  .site .mkt-site-header .marketing-menu nav a:hover {
+    background: #edf3f0;
+  }
   .site .mkt-site-header .marketing-menu .pi-mobile-quick-actions {
     border-bottom: 1px solid #d5ddd9;
     margin-bottom: .35rem;
     padding-bottom: .35rem;
   }
   .site .mkt-site-header .marketing-menu .pi-mobile-quick-actions a {
-    color: #0e6a65;
+    color: #086e71;
     font-weight: 700;
   }
+  html:has(body.site .mkt-header-wrap) {
+    scroll-padding-top: 76px;
+  }
 }
-@media (max-width: 380px) {
-  .site .mkt-site-header .mkt-header-identity { gap: .35rem; }
+@media (max-width: 420px) {
+  .site .mkt-site-header .mkt-header-identity {
+    gap: .4rem;
+  }
+  .site .mkt-site-header .mkt-header-identity .mkt-header-actions {
+    gap: .4rem;
+  }
+  .site .mkt-site-header .mkt-header-identity .mkt-brand {
+    font-size: 1.25rem;
+  }
+  .site .mkt-site-header .mkt-header-identity .mkt-brand span {
+    font-size: .39rem;
+  }
   .site .mkt-site-header .mkt-header-identity .mkt-header-book {
-    padding-inline: .55rem;
-    font-size: .69rem;
+    padding-inline: .6rem;
+    font-size: .74rem;
+  }
+  .site .mkt-site-header .marketing-menu summary {
+    padding: .45rem .5rem;
+    font-size: .75rem;
   }
 }
 
-/* Persistent, compact two-row navigation. Do not animate header height:
-   stable geometry keeps the page from jumping as the user scrolls. */
-.site .mkt-header-wrap { position:sticky; top:0; z-index:30; }
-html:has(body.site .mkt-header-wrap) { scroll-padding-top:126px; }
-.site .mkt-site-header .mkt-header-identity .mkt-header-book { min-height:44px; }
-.site .mkt-site-header .mkt-site-links > a[aria-current] { color:#f0d2a3; }
+/* Persistent, compact header geometry. Do not animate height. */
+.site .mkt-header-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: #102e35;
+}
+html:has(body.site .mkt-header-wrap) {
+  scroll-padding-top: 126px;
+}
 .site .mkt-site-header .marketing-menu nav a[aria-current] {
-  color:#102e35; background:#e7efeb; border-inline-start:3px solid #147b79; font-weight:700;
+  color: #102e35;
+  background: #e7efeb;
+  border-inline-start: 3px solid #086e71;
+  font-weight: 700;
 }
-.site .mkt-header-wrap :focus-visible,.site .mkt-site-footer :focus-visible {outline:3px solid #f0d2a3;outline-offset:3px;}
-.site .mkt-site-header .marketing-menu nav a:focus-visible {outline:3px solid #0e6a65;outline-offset:-3px;}
-.site .pi-footer-actions a { min-height:44px; }
-@media(max-width:1023px) {
-  html:has(body.site .mkt-header-wrap) { scroll-padding-top:120px; }
-  .site .mkt-site-header .marketing-menu nav {max-height:min(68vh,calc(100dvh - 125px),36rem);}
+.site .mkt-header-wrap :focus-visible,
+.site .mkt-site-footer :focus-visible {
+  outline: 3px solid #f0d2a3;
+  outline-offset: 3px;
 }
-@media(max-height:360px) {
-  .site .mkt-header-wrap {position:relative;}
-  html:has(body.site .mkt-header-wrap) {scroll-padding-top:0;}
+.site .mkt-site-header .marketing-menu nav a:focus-visible {
+  outline: 3px solid #086e71;
+  outline-offset: -3px;
+}
+.site .pi-footer-actions a {
+  min-height: 44px;
+}
+@media (max-height: 360px) {
+  .site .mkt-header-wrap {
+    position: relative;
+  }
+  html:has(body.site .mkt-header-wrap) {
+    scroll-padding-top: 0;
+  }
 }

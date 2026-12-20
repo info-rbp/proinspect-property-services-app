@@ -20,6 +20,7 @@ export default [
     route('modular', '../../marketing/app/routes/rebuild-landing.tsx', { id: 'marketing-landing-modular' }),
     ...MODULAR_PUBLIC_PAGES.map(p=>route(p.path.slice(1),'../../marketing/app/routes/v2-page.tsx',{id:'modular-v2-'+p.ref})),
     route(MODULAR_ENQUIRY_ALIAS.slice(1),'../../marketing/app/routes/v2-alias.tsx',{id:'modular-enquiry-alias'}),
+    route('managed-solutions', '../../marketing/app/routes/managed-solutions-redirect.tsx', { id: 'platform-managed-solutions-redirect' }),
     // Shared informational pages for local/staging review only; production prelaunch redirects these paths.
     route('subscriptions', '../../marketing/app/routes/website-subscriptions.tsx', { id: 'marketing-landing-subscriptions' }),
     route('subscriptions/:topic','../../marketing/app/routes/website-subscriptions.tsx',{id:'platform-website-subscription-detail'}),

@@ -20,7 +20,7 @@
 .site .mkt-nav-caption { font-size:.75rem; text-transform:uppercase; letter-spacing:.14em; font-weight:750; color:#49665f; margin:.3rem .7rem; }
 .site .mkt-nav-sector { display:grid; gap:.15rem; padding:.75rem; border-radius:6px; color:var(--mkt-ink)!important; }
 .site .mkt-nav-sector:hover { background:var(--mkt-sage); text-decoration:none; }
-.site .mkt-nav-sector small { color:#60736e; font-size:.76rem; }
+.site .mkt-nav-sector small { color:#476a65; font-size:.76rem; }
 .site .mkt-site-footer { background:var(--mkt-deep); padding:4.25rem 0 1.4rem; }
 .site .mkt-footer-top { display:grid; grid-template-columns:2fr repeat(3,1fr); gap:3.2rem; }
 .site .mkt-footer-intro p { max-width:335px; margin:1.1rem 0 1.2rem; line-height:1.7; }
@@ -35,7 +35,7 @@
 .site .mkt-hero-copy h1 { font-size:clamp(2.7rem,4.7vw,4.95rem); line-height:1.085; letter-spacing:-.055em; max-width:730px; }
 .site .mkt-hero-copy h1 span { color:var(--mkt-teal); }
 .site .mkt-hero-lead { color:#465d60; font-size:1.06rem; line-height:1.75; max-width:610px; margin:1.5rem 0 1.8rem; }
-.site .mkt-hero-context, .site .mkt-booking-note { margin-top:1.35rem; color:#5e7370; font-size:.8rem; line-height:1.65; }
+.site .mkt-hero-context, .site .mkt-booking-note { margin-top:1.35rem; color:#476a65; font-size:.8rem; line-height:1.65; }
 .site .mkt-hero-visual { min-height:480px; position:relative; align-self:stretch; display:flex; align-items:center; }
 .site .mkt-hero-property { width:100%; height:100%; min-height:485px; }
 .site .mkt-property-art { overflow:hidden; border-radius:12px; background:#e9efeb; position:relative; }
@@ -111,7 +111,7 @@
 .site .mkt-photo-floor { position:absolute; bottom:0; height:21%; width:100%; background:#c9b9a3; transform:skewY(-4deg); }
 .site .mkt-report-note { background:#eaf4ee; border-radius:4px; padding:.7rem; font-size:.68rem; display:flex; align-items:center; gap:.5rem; }
 .site .mkt-report-dot { width:8px; height:8px; border-radius:50%; background:#168b72; flex:none; }
-.site .mkt-image-disclosure { font-size:.71rem!important; line-height:1.55; margin:1rem 0 0!important; color:#526e68; }
+.site .mkt-image-disclosure { font-size:.8rem; line-height:1.55; margin:1rem 0 0; color:#49665f; }
 .site .mkt-engagement-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1rem; }
 .site .mkt-engagement-card { padding:1.5rem; border-radius:10px; border:1px solid var(--mkt-line); background:#fff; display:flex; flex-direction:column; gap:.85rem; }
 .site .mkt-engagement-card h3 { font-size:1.08rem; }
@@ -167,13 +167,7 @@
 .site .mkt-related-card { display:flex; flex-direction:column; gap:.7rem; padding:1.5rem; background:#fff; border:1px solid var(--mkt-line); border-radius:9px; }
 .site .mkt-related-card p:not(.mkt-kicker) { line-height:1.7; font-size:.85rem; flex:1; }
 @media(max-width:1170px) { .site .mkt-site-links { gap:.9rem; } .site .mkt-site-header { gap:1rem; } .site .mkt-hero-copy h1 { font-size:clamp(2.5rem,4.4vw,4.2rem); } }
-@media(max-width:1100px) {
-  .site .mkt-site-links { display:none!important; }
-  .site .marketing-menu { display:block; order:4; }
-  .site .marketing-menu summary { color:#fff; display:flex; gap:.4rem; align-items:center; font-size:.8rem; }
-  .site .marketing-menu nav { background:#fff; color:var(--mkt-ink); right:0; width:min(320px,92vw); border-radius:10px; max-height:75vh; overflow-y:auto; }
-  .site .marketing-menu nav a { padding:.75rem; color:var(--mkt-ink); }
-  .site .mkt-header-actions { margin-left:auto; }
+@media(max-width:1023px) {
   .site .mkt-footer-top { grid-template-columns:1.5fr 1fr 1fr; }
   .site .mkt-footer-group:last-child { grid-column:2/-1; }
   .site .mkt-proof-grid, .site .mkt-service-intro-grid, .site .mkt-difference-grid, .site .mkt-faq-grid { gap:2.5rem; }
@@ -281,7 +275,7 @@
 .site .mkt-callout-panel .mkt-check-list { margin:1.3rem 0; }
 .site .mkt-linked-card { color:var(--mkt-ink); transition:transform .2s,border-color .2s; }
 .site .mkt-linked-card:hover { text-decoration:none; border-color:#8db7ac; transform:translateY(-2px); }
-.site .mkt-current-label { color:#147b79; font-size:.81rem; font-weight:750; }
+.site .mkt-current-label { color:#086e71; font-size:.81rem; font-weight:750; }
 .site .mkt-active-engagement { background:#e5f1ec; border-color:#82b9aa; }
 .site .mkt-legal-notice { background:#fdf3df; border-bottom:1px solid #e7d5b5; }
 .site .mkt-legal-notice .site-container { display:flex; align-items:start; gap:1rem; padding-block:1.2rem; font-size:.84rem; color:#71572f; line-height:1.65; }
@@ -338,7 +332,7 @@
 .site .mkt-service-record-preview { background:#fff; border:1px solid #ceded5; box-shadow:0 12px 35px #21403f0d; padding:2rem; }
 .site .mkt-service-record-preview h3 { font-size:1.3rem; margin:.9rem 0 1.3rem; }
 .site .mkt-service-record-line { display:grid; grid-template-columns:minmax(90px, .32fr) minmax(0,1fr); gap:1rem; border-top:1px solid #e1e9e4; padding:.85rem 0; font-size:.82rem; line-height:1.6; }
-.site .mkt-service-record-line span { color:#608079; }
+.site .mkt-service-record-line span { color:#49665f; }
 .site .mkt-service-record-line strong { color:#304d4a; font-weight:650; }
 .site .mkt-service-record-preview .mkt-image-disclosure { border-top:1px solid #e1e9e4; padding-top:.85rem; }
 .site .mkt-site-links a[aria-current='page'] { color:#f0d2a3; border-bottom:2px solid #f0d2a3; padding-bottom:.4rem; }
@@ -366,16 +360,13 @@
 .site .mkt-report-subtitle { font-size: .76rem; }
 .site .mkt-report-row { font-size: .76rem; }
 .site .mkt-report-note { font-size: .78rem; color: #304d4a; }
-.site .mkt-image-disclosure { font-size: .8rem !important; color: #49665f; }
 .site .mkt-hero-overlay .mkt-kicker { color: #cbece4; }
 .site .mkt-report-preview .mkt-report-brand { color: #174850; }
 .site .mkt-site-footer .mkt-nav-caption { color: #e8f5f1; }
-.site .mkt-hero-copy .eyebrow, .site .mkt-section .eyebrow { color: #086e71; }
 .site .mkt-process-section .eyebrow,
 .site .mkt-final-cta .eyebrow { color: #b9e1d4; }
 .site .mkt-sector-label,
-.site .mkt-kicker,
-.site .mkt-current-label { color: #086e71; }
+.site .mkt-kicker { color: #086e71; }
 /* Ensure real text-link targets meet minimum touch size and focus stays visible. */
 .site .mkt-text-link,
 .site .mkt-footer-group a,
@@ -440,10 +431,6 @@
 .site .mkt-site-header details, .site .mkt-site-header details[open] > summary { margin: 0; }
 .site .mkt-site-header summary::marker { content: ''; }
 .site .mkt-header-actions { flex-shrink: 0; }
-@media (min-width: 381px) and (max-width: 1100px) {
-  .site .mkt-site-header { gap: .8rem; }
-  .site .mkt-header-actions { margin-left: auto; }
-}
 
 /* Stage 3: compact role discovery and an accessible service finder. */
 .site .mkt-audience-links {
@@ -490,7 +477,7 @@
   margin-bottom: 1.75rem;
 }
 .site .mkt-finder-select:focus-visible {
-  outline: 3px solid #0e6a65;
+  outline: 3px solid #086e71;
   outline-offset: 3px;
 }
 .site .mkt-nav-popover {
@@ -503,8 +490,4 @@
   .site .mkt-finder-select { width: 100%; }
 }
 
-/* PR-01 high-level sector links; preserve complete keyboard/mobile navigation. */
-.site .mkt-site-header {height:auto;min-height:78px;flex-wrap:wrap;gap:.8rem;padding-block:14px;}
-.site .mkt-site-links {flex-wrap:wrap;gap:.4rem .9rem;align-content:center;}
-.site .mkt-header-actions {margin-left:auto;}
-@media(max-width:1100px){.site .mkt-site-links{display:none!important;}.site .marketing-menu{display:block;}}
+/* Header layout and responsive toggle are governed by marketing-rebuild-nav.css. */

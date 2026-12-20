@@ -1,8 +1,8 @@
 # ProInspect public website design guide
 
-**Version:** 1.1 — 29 November 2026  
+**Version:** 1.2 — 20 December 2026  
 **Status:** Owner-authorised application design reference. The refactor is subject to repository review and release acceptance.  
-**Frozen reference:** `main` at `bfcf1969e639aea0a69978781ce83ffa9dc2db9f`.  
+**Frozen reference:** `main` at `2b40b66b` (unified 7-item single-row navigation and Home banner imagery refresh).  
 **Scope:** Governing public website presentation and review standard. The implementation applies this guide to existing public pages while preserving catalogue identities, availability, pricing, legal duties, workflow permissions and operational release controls. This guide does not approve production activation.
 
 ## 1. Governing design approach
@@ -13,7 +13,7 @@ Each page tells a story suited to its subject, not an identical sequence imposed
 
 ### Home reference
 
-The streamlined residential Home page contains: (1) hero (`residential`), (2) introduction and three audience pathways, (3) five ordered service banners — Residential (`subscription-care`), Co-Living (`co-living`), RoomShare (`modular`), Maintenance (`maintenance`), and Leasing (`leasing`) — with unique photography per slot, (4) fixed monthly subscriptions (`WebsitePlanCards`), (5) connected innovation approach (`innovation`), (6) customer commitment principles, and (7) final enquiry call to action. Global header (prioritizing **My ProInspect** on desktop and mobile) and compact footer frame every public route. Wordmark descriptor is standardized to **PROPERTY SERVICES**. See [home.tsx](../apps/marketing/app/routes/home.tsx).
+The streamlined residential Home page contains: (1) hero (`residential`, primary CTA **Find a Service** → `/residential/services`, secondary **Explore Our Services** → `#home-residential`), (2) introduction and three audience pathways, (3) five ordered service banners — Residential (`residential-interior`), Co-Living (`co-living`), RoomShare (`roomshare-bedroom`), Maintenance (`maintenance`), and Leasing (`leasing`) — with unique photography per slot, (4) fixed monthly subscriptions (`WebsitePlanCards`), (5) connected innovation approach (`innovation`), (6) customer commitment principles, and (7) final enquiry call to action. Global unified 7-item single-row header (prioritizing **My ProInspect** on desktop and mobile) and compact footer frame every public route. Wordmark descriptor is standardized to **PROPERTY SERVICES**. See [home.tsx](../apps/marketing/app/routes/home.tsx).
 
 When importing replacements from the **Brand Images** Google Drive folder, select high-resolution `2720×1530` (16:9) originals, exclude low-resolution files, optimize to responsive WebP (`600w` / `1200w`), pass contextual `alt` and `objectPosition` props to `BrandImage`, and never add `"Illustration"` captions.
 
@@ -36,20 +36,17 @@ Reuse `MarketingHeader`, `MarketingFooter`, `EditorialHero`, `BrandImage`, `Serv
 
 Standard 7–9 principal bands: hero; introduction; solutions; customer groups; process; distinctive feature; ongoing support; commitment/FAQ; conversion. Combine or omit irrelevant bands rather than inventing content. Primary header routes and secondary navigation remain the existing source of truth until a specific change is authorised.
 
-| Primary page | Planned narrative following the hero (adapt as needed) | Main action |
-| --- | --- | --- |
-| Residential (/residential) | Property needs; eight residential solution categories; private landlords and agencies; instruct/arrange/deliver/report; connected property records; existing residential subscription; commitment/FAQ; next step. | Explore residential solutions; authorised account/quote. |
-| Commercial (/commercial) | Proposed solutions; office/retail/industrial/mixed use; discuss/assess/agree; tailored property scope; proposed commercial subscription; approach; enquiry. | Discuss requirements, editorial/enquiry only. |
-| Co-Spaces (/co-spaces) | Shared property potential; Co-Living and Co-Working; property setup; assessment-to-operation overview; advertised spaces; ongoing support concepts; privacy/comfort; enquiry. | Explore Co-Living/Co-Working. |
-| Maintenance (/maintenance) | Property care; attendance/preventative care/coordination/completed works; property settings; report/assess/approve/complete; documented outcomes; subscription context; approval/accountability; next step. | Explore support or discuss requirements. |
-| Modular (/modular) | Modular possibilities; potential applications; concept/site considerations; discuss/assess/review; related property services; defined scope; enquiry. | Discuss a project, without creating an unapproved offering. |
-| Construction (/construction) | Proposed project support; possible coordination/attendance/progress/handover; project types; discussion/planning/review; visibility; related services; boundaries; enquiry. | Discuss a project, editorial/enquiry only. |
-| Tenants (/tenants) | Assistance cards; browse/inspect/apply; inspection guidance; existing tenancy guidance; maintenance and urgent routing; authorised workspace; FAQ; next step. | Find assistance; access workspace or recover application. |
-| Leasing (/leasing) | Actual listing search/filter results should take priority; property cards; published sessions; search/inspect/register/apply; application recovery; tenant guidance. No fictitious live listings or disabled-market applications. | Search/browse properties. |
-| Subscriptions (/subscriptions) | Ongoing support overview; five proposed concept tiles; existing Residential details; register/review/agree; defined scope; individual service alternatives; agreement FAQs; next step. | Explore information and approved terms; no automatic subscription. |
-| Information (/information) | About/company information; resources and service finder; approach; assistance; legal/policy links; next step. | Find information or contact ProInspect. |
+| Primary item | Route | Planned narrative following the hero (adapt as needed) | Main action |
+| --- | --- | --- | --- |
+| Residential | `/residential` | Property needs; eight residential solution categories; private landlords and agencies; instruct/arrange/deliver/report; connected property records; existing residential subscription; commitment/FAQ; next step. | Explore residential solutions; authorised account/quote. |
+| Commercial | `/commercial` | Proposed solutions; office/retail/industrial/mixed use; discuss/assess/agree; tailored property scope; proposed commercial subscription; approach; enquiry. | Discuss requirements, editorial/enquiry only (`noindex`). |
+| Co-Spaces | `/co-spaces` | Shared property potential; Co-Living, RoomShare and Co-Working; property setup; assessment-to-operation overview; advertised spaces; ongoing support concepts; privacy/comfort; enquiry. | Explore Co-Living, RoomShare or Co-Working (`noindex` on `/co-spaces`). |
+| Maintenance | `/maintenance` | Property care; attendance/preventative care/coordination/completed works; property settings; report/assess/approve/complete; documented outcomes; subscription context; approval/accountability; next step. | Explore support or discuss requirements. |
+| Construction | `/construction` | Proposed project support; possible coordination/attendance/progress/handover; project types; discussion/planning/review; visibility; related services; boundaries; enquiry. | Discuss a project, editorial/enquiry only (`noindex`). |
+| Leasing | `/leasing` | Actual listing search/filter results take priority; property cards; published sessions; search/inspect/register/apply; application recovery; tenant guidance (`/tenants`). | Search/browse properties. |
+| Managed Solutions | `/subscriptions` (`/managed-solutions` → 302) | Ongoing support overview; proposed concept tiles; existing Residential details; register/review/agree; defined scope; individual service alternatives; agreement FAQs; next step. | Explore information and approved terms; no automatic subscription. |
 
-Commercial and Construction editorial routes must remain subject to existing retired acquisition restrictions. Modular, Co-Working and new subscription concepts must not be represented as activated services. Existing legal, pricing and activation restrictions take precedence over illustrative design content.
+Utility destinations (`Book Now`, `Contact Us`, `My ProInspect`) live in the header top row and mobile drawer quick actions. `Information`, `Tenants`, `About Us`, `Help Centre`, `Resources`, `Example Reports`, and legal/policy links remain discoverable in the footer. Commercial and Construction editorial routes must remain subject to existing retired acquisition restrictions. Modular, Co-Working and new subscription concepts must not be represented as activated services. Existing legal, pricing and activation restrictions take precedence over illustrative design content.
 
 ## 3. Page types below the primary level
 
