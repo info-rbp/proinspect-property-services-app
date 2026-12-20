@@ -33,20 +33,26 @@ const questions: [string, string][] = [
 ];
 export function ResidentialLanding() {
   return (
-    <>
+    <div className="pi-landing-page">
       <EditorialHero
         eyebrow="Residential property services"
-        title="Your Property. Our Support. Your Peace of Mind."
-        intro="Whether you own a single investment property or manage an extensive residential portfolio, find practical property solutions that simplify the everyday responsibilities of looking after your property."
+        title="Help looking after your rental"
+        intro="Arrange an inspection, get help with a handover or discuss ongoing support. We work with private landlords and property management agencies."
         image="residential"
-        primary={{ label: 'Explore our residential solutions', to: '#residential-services' }}
-        secondary={{ label: 'Contact Us', to: '/contact' }}
+        primary={{ label: 'Browse residential services', to: '#residential-services' }}
+        secondary={{ label: 'Ask about your rental', to: '/contact' }}
+        caption="Residential rentals"
+        waypoints={[
+          {label:'Find a service',to:'#residential-services',note:'Inspections, open homes and more'},
+          {label:'Find support for your role',to:'#residential-audiences',note:'For landlords and agencies'},
+          {label:'See monthly support',to:'#subscription-support',note:'Residential Outsourced pricing and scope'},
+        ]}
       />
       <ServiceSection
         id="residential-services"
-        eyebrow="Our residential solutions"
-        title="Supporting your property at every stage."
-        intro="From the first inspection to the final handover, choose the services that suit your property and the way you work."
+        eyebrow="Residential services"
+        title="What do you need help with?"
+        intro="Choose a task to see what it covers and how to request it."
         neutral
       >
         <ServiceTiles
@@ -71,13 +77,13 @@ export function ResidentialLanding() {
           }))}
         />
       </ServiceSection>
-      <ServiceSection eyebrow="Who we support" title="Your property. Your way of working.">
+      <ServiceSection id="residential-audiences" eyebrow="Who we support" title="For landlords and property managers">
         <ServiceTiles
           items={[
             {
               title: 'Private landlords',
               image: 'residential',
-              copy: 'Keep control of your rental and choose practical inspections, attendance and support for the work you need.',
+              copy: 'Manage your own rental and get help with specific tasks, such as inspections or site visits.',
               icon: 'home',
               href: '/who-we-help/private-landlords',
               action: 'Support for private landlords',
@@ -85,7 +91,7 @@ export function ResidentialLanding() {
             {
               title: 'Property management agencies',
               image: 'subscription-care',
-              copy: 'Add on-site capacity and connected reporting to your team, with instructions and authority clearly agreed.',
+              copy: 'Get help with site visits and reports when your team needs it. You set the instructions and agree what we can do.',
               icon: 'people',
               href: '/who-we-help/property-management-agencies',
               action: 'Support for agencies',
@@ -93,15 +99,15 @@ export function ResidentialLanding() {
           ]}
         />
       </ServiceSection>
-      <ServiceSection eyebrow="Your property journey" title="From instruction to a useful record.">
+      <ServiceSection eyebrow="How it works" title="From your request to the final report">
         <ServiceProcess steps={[
-          {title:'Instruct',copy:'Choose the property task and provide the relevant authorised details.'},
-          {title:'Arrange',copy:'Agree scope, lawful access, applicable fees and available timing.'},
-          {title:'Deliver',copy:'We carry out the agreed work within the confirmed instructions.'},
-          {title:'Report',copy:'Review issued observations and records in the authorised property context.'},
+          {title:'Tell us what you need',copy:'Choose a service and share the property details you’re authorised to provide.'},
+          {title:'Confirm the details',copy:'Agree the work, lawful access, fees and an available time.'},
+          {title:'We do the agreed work',copy:'We follow the instructions you’ve confirmed.'},
+          {title:'Review your records',copy:'Find issued reports and observations in your authorised workspace.'},
         ]}/>
       </ServiceSection>
-      <ServiceFeature tone="deep" eyebrow="The ProInspect approach" title="Practical work. Connected reporting." media={<IllustrativeReport compact />}>
+      <ServiceFeature tone="deep" eyebrow="Property records" title="Find reports against the right property" media={<IllustrativeReport compact />}>
         <p>Our own property-services platform brings authorised bookings, work orders, inspection observations and issued reports together, with information connected to the right property.</p>
         <p>Inspection reports are reviewed before issue. The exact content, template and any statutory requirements depend on the service commissioned.</p>
         <Link className="pi-inline-link" to="/example-reports">View Example Inspection Reports <span aria-hidden="true">↗</span></Link>
@@ -130,7 +136,7 @@ export function ResidentialLanding() {
         />
       </ServiceSection>
       <ServiceFaq questions={questions}><Link className="button secondary" to="/help-centre">Visit Our Help Centre <span aria-hidden="true">→</span></Link></ServiceFaq>
-      <ServiceCta eyebrow="Ready for the next step?" title="Let’s Get Started Now." copy="Tell us about your property and the support you need. We will confirm the appropriate next step." label="Contact Us" href="/contact"/>
-    </>
+      <ServiceCta title="Not sure which service to choose?" copy="Tell us what’s happening at the rental and what you need help with." label="Contact ProInspect" href="/contact"/>
+    </div>
   );
 }

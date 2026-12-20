@@ -2,6 +2,8 @@ import { Link } from 'react-router';
 import type { ReactNode } from 'react';
 import { BrandImage, type BrandImageKey } from './brand-image';
 
+type Waypoint = { label: string; to: string; note: string };
+
 export function EditorialHero({
   eyebrow,
   title,
@@ -14,6 +16,8 @@ export function EditorialHero({
   benefit,
   qualification,
   band,
+  waypoints,
+  caption,
 }: {
   eyebrow: string;
   title: string;
@@ -26,9 +30,18 @@ export function EditorialHero({
   benefit?: string;
   qualification?: ReactNode;
   band?: string;
+  waypoints?: readonly Waypoint[];
+  caption?: string;
 }) {
+  const landing = Boolean(waypoints?.length);
+  const focusSection = (to: string) => {
+    if (landing && to.startsWith('#')) {
+      document.getElementById(to.slice(1))?.focus({ preventScroll: true });
+    }
+  };
   return (
-    <header data-public-band={band} className={'pi-editorial-hero' + (home ? ' pi-editorial-hero-home' : '') + (band === 'service-hero' ? ' pi-service-detail-hero' : '')}>
+    <>
+    <header data-public-band={band} className={'pi-editorial-hero' + (home ? ' pi-editorial-hero-home' : '') + (landing ? ' pi-landing-hero' : '') + (band === 'service-hero' ? ' pi-service-detail-hero' : '')}>
       <div className="site-container">
         {!home && (
           <nav className="pi-breadcrumbs" aria-label="Breadcrumb">
@@ -50,13 +63,13 @@ export function EditorialHero({
             {(primary || secondary) && (
               <div className="actions">
                 {primary && (
-                  <Link className="button" to={primary.to}>
+                  <Link className="button" to={primary.to} reloadDocument={landing && primary.to.startsWith('#')} onClick={() => focusSection(primary.to)}>
                     {primary.label}
                     <span aria-hidden="true">→</span>
                   </Link>
                 )}
                 {secondary && (
-                  <Link className="pi-inline-link" to={secondary.to}>
+                  <Link className="pi-inline-link" to={secondary.to} reloadDocument={(home || landing) && secondary.to.startsWith('#')} onClick={() => focusSection(secondary.to)}>
                     {secondary.label}
                     <span aria-hidden="true">{secondary.to.startsWith('#') ? '↓' : /^https?:\/\//.test(secondary.to) ? '↗' : '→'}</span>
                   </Link>
@@ -65,12 +78,34 @@ export function EditorialHero({
             )}
             {qualification && <p className="pi-service-qualification">{qualification}</p>}
           </div>
-          <div className="pi-editorial-hero-image">
-            <BrandImage name={image} priority />
-          </div>
+          {home ? (
+            <figure className="pi-editorial-hero-image pi-home-photo-frame">
+              <div className="pi-home-photo-core">
+                <BrandImage name={image} priority showFallback objectPosition="center 52%" sizes="(max-width: 900px) 92vw, (max-width: 1340px) 50vw, 680px" />
+              </div>
+              <figcaption className="pi-home-photo-caption">
+                <span>Property services</span><span>Western Australia</span>
+              </figcaption>
+            </figure>
+          ) : landing ? (
+            <figure className="pi-editorial-hero-image pi-landing-photo">
+              <div><BrandImage name={image} priority showFallback sizes="(max-width: 800px) 92vw, (max-width: 1340px) 50vw, 680px" /></div>
+              <figcaption><span>{caption ?? eyebrow}</span><span>Western Australia</span></figcaption>
+            </figure>
+          ) : <div className="pi-editorial-hero-image"><BrandImage name={image} priority /></div>}
         </div>
       </div>
     </header>
+    {landing && <nav className="pi-landing-index" aria-label="Quick links">
+      <div className="site-container pi-landing-index-grid">
+        {waypoints?.map(({label,to,note},i) => <Link key={to} to={to} reloadDocument={to.startsWith('#')} onClick={() => focusSection(to)}>
+          <span className="pi-landing-index-number" aria-hidden="true">{String(i+1).padStart(2,'0')}</span>
+          <span><strong>{label}</strong><span>{note}</span></span>
+          <span className="pi-landing-index-arrow" aria-hidden="true">{to.startsWith('#')?'↓':'→'}</span>
+        </Link>)}
+      </div>
+    </nav>}
+    </>
   );
 }
 

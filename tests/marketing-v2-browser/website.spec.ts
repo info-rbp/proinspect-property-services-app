@@ -189,8 +189,8 @@ test('new public routes, fixed prices and homepage banners work at desktop and m
  for(const width of [390,1280]){
   await page.setViewportSize({width,height:900});
   await page.goto('/');
-  const ids=await page.locator('main section[id]').evaluateAll(nodes=>nodes.map(n=>n.id));
-  const expected=['home-introduction','home-residential','home-co-living','home-roomshare','home-maintenance','home-leasing','home-subscriptions'];
+  const ids=await page.locator('main section[id], main article.pi-home-offer[id]').evaluateAll(nodes=>nodes.map(n=>n.id));
+  const expected=['home-introduction','home-services','home-residential','home-co-living','home-commercial','home-maintenance','home-leasing','home-subscriptions'];
   expect(ids.filter(id=>expected.includes(id))).toEqual(expected);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2)).toBe(true);
   for(const path of ['/roomshare','/roomshare/pricing','/subscriptions','/subscriptions/compare','/subscriptions/calculator','/co-living/pricing']){

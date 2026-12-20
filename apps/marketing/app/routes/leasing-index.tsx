@@ -67,9 +67,9 @@ function PropertyCard({property,suffix}:{property:Listing;suffix:string}){
  </article>;
 }
 const steps=[
- {title:'Explore',copy:'Discover available homes and shared accommodation that suit your needs.',path:'M22 22l-6-6M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0z'},
- {title:'Take a look',copy:'Explore advertised inspection times or register your interest where available.',path:'M4 7h20v16H4zM4 12h20M9 4v6M19 4v6M10 17l3 3 5-5'},
- {title:'Take the next step',copy:'Follow the property’s advertised application process when applications are open.',path:'M6 3h12l5 5v19H6zM18 3v6h5M10 17l3 3 6-7'},
+ {title:'Search listings',copy:'Filter by property type or search by suburb, address or postcode.',path:'M22 22l-6-6M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0z'},
+ {title:'Check inspection times',copy:'Open the listing to see advertised times and whether you can register.',path:'M4 7h20v16H4zM4 12h20M9 4v6M19 4v6M10 17l3 3 5-5'},
+ {title:'Apply through the listing',copy:'If applications are open, follow the instructions on the property page.',path:'M6 3h12l5 5v19H6zM18 3v6h5M10 17l3 3 6-7'},
 ];
 export default function LeasingIndex(){
  const {listings,unavailable}=useLoaderData<typeof loader>();
@@ -78,32 +78,37 @@ export default function LeasingIndex(){
  const items=filterLeasingListings(listings,kind,q),live=items.filter(p=>!p.demo),demos=items.filter(p=>p.demo);
  const selectedTypeLabel=leasingPropertyTypeLabel(kind);
  const suffix=leasingSearchSuffix(kind,q);
- return <div className="pi-leasing-page">
-  <EditorialHero eyebrow="Properties Available" title="Find Your Next Place."
-    intro="Whether you’re looking for your next home or shared accommodation, explore advertised residential and Co-Living properties, learn about RoomShare and find upcoming inspections."
-    image="leasing" primary={{label:"See What's Available",to:'#available-properties'}} secondary={{label:'Tenant and Resident Information',to:'/tenants'}}/>
-  <section className="mkt-section pi-editorial-section pi-leasing-results" id="available-properties" aria-labelledby="leasing-results-heading"><div className="site-container">
-   <div className="pi-section-heading pi-leasing-heading"><p className="eyebrow">Current opportunities</p><h2 id="leasing-results-heading">Current Properties Available.</h2><p>Find a property that fits your needs. View published listings, available photographs, advertised inspections and application information in one place.</p></div>
+ return <div className="pi-leasing-page pi-landing-page">
+  <EditorialHero eyebrow="Leasing" title="Find a place to rent"
+    intro="Browse advertised rentals and Co-Living properties. Check the listing for inspection times and how to apply."
+    image="leasing" caption="Rental properties" primary={{label:'Search rental listings',to:'#available-properties'}} secondary={{label:'View tenant information',to:'/tenants'}}
+    waypoints={[
+      {label:'Search rental listings',to:'#available-properties',note:'Filter by location or property type'},
+      {label:'Check in to an open home',to:'/open-home/check-in',note:'For an inspection you’re attending'},
+      {label:'Resume an application',to:'/rental-application/recover',note:'Return to an application you started'},
+    ]}/>
+  <section className="mkt-section pi-editorial-section pi-leasing-results" id="available-properties" tabIndex={-1} aria-labelledby="leasing-results-heading"><div className="site-container">
+   <div className="pi-section-heading pi-leasing-heading"><p className="eyebrow">Rental search</p><h2 id="leasing-results-heading">Properties for lease</h2><p>Search by location or choose a property type. Open a listing for photos, inspections and application details.</p></div>
    <form className="leasing-filters" method="get" key={params.toString()} action="/leasing#available-properties" aria-label="Search properties for lease">
-    <label>Find a suburb or address<input aria-label="Search property location" name="q" placeholder="Suburb, property or postcode" maxLength={240} defaultValue={params.get('q')??''}/></label>
+    <label>Suburb, address or postcode<input name="q" placeholder="e.g. Fremantle or 6160" maxLength={240} defaultValue={params.get('q')??''}/></label>
     <label>Property type<select name="type" defaultValue={kind}><option value="">All residential types</option>{LEASING_PROPERTY_TYPES.filter(type=>type.value==='residential'||type.value==='co-living').map(type=><option key={type.value} value={type.value}>{type.label}</option>)}</select></label>
     <button className="button" type="submit">Search properties</button>
     {(kind||q)&&<Link className="pi-inline-link pi-leasing-clear" to={leasingResultsUrl('','')}>Clear filters</Link>}
    </form>
-   <p className="pi-results-count" role="status">{unavailable?'Listing feed temporarily unavailable. Please contact us for assistance.':<>{live.length} {live.length===1?'property':'properties'} available{q||kind?' matching your search':''}</>}</p>
-   {unavailable?<div className="panel"><Link to="/contact">Contact Us</Link></div>:live.length===0?<div className="panel pi-leasing-empty"><h3>No properties currently match.</h3><p>{selectedTypeLabel&&!q?'There are no published '+selectedTypeLabel+' properties available at present. Try another property type or view all properties.':'Try another suburb or property type, or check back for new listings. Only approved, published opportunities appear here.'}</p><Link className="pi-inline-link" to={leasingResultsUrl('','')}>View all properties <span aria-hidden="true">→</span></Link></div>:<div className="pi-listing-grid">{live.map(property=><PropertyCard key={property.id} property={property} suffix={suffix}/>)}</div>}
+   <p className="pi-results-count" role="status">{unavailable?'We can’t load rental listings right now.':<>{live.length} {live.length===1?'property':'properties'} {q||kind?'matching your search':'advertised'}</>}</p>
+   {unavailable?<div className="panel pi-leasing-empty"><p>Try again later, or contact us for help with a listing.</p><Link className="pi-inline-link" to="/contact">Contact ProInspect</Link></div>:live.length===0?<div className="panel pi-leasing-empty"><h3>{q?`No results for “${q}”`:selectedTypeLabel?`No ${selectedTypeLabel} listings right now`:'No properties are advertised right now'}</h3><p>{q||kind?'Try another location or property type, or clear the filters to see all listings.':'Check back for new listings. Only published rentals appear here.'}</p>{(kind||q)&&<Link className="pi-inline-link" to={leasingResultsUrl('','')}>Clear filters and view all listings <span aria-hidden="true">→</span></Link>}</div>:<div className="pi-listing-grid">{live.map(property=><PropertyCard key={property.id} property={property} suffix={suffix}/>)}</div>}
    {demos.length>0&&<section className="pi-leasing-demo-section" aria-labelledby="leasing-demo-heading"><h3 id="leasing-demo-heading">Demonstration listings</h3><p>For testing the website only. These examples are not available for lease and are excluded from the available-property count.</p><div className="pi-listing-grid">{demos.map(property=><PropertyCard key={property.id} property={property} suffix={suffix}/>)}</div></section>}
   </div></section>
-  <section id="roomshare-accommodation" className="mkt-section pi-editorial-section pi-neutral"><div className="site-container pi-introduction"><div><p className="eyebrow">RoomShare</p><h2>Accommodation within an owner-occupied home.</h2></div><div><p>RoomShare supports homeowners who offer suitable spare bedrooms. The independent listing feed does not currently expose RoomShare records. No room availability is represented here.</p><p><Link to="/roomshare">Explore RoomShare</Link> · <Link to="/contact?topic=roomshare">Enquire about RoomShare</Link></p></div></div></section>
+  <section id="roomshare-accommodation" className="mkt-section pi-editorial-section pi-neutral"><div className="site-container pi-introduction"><div><p className="eyebrow">RoomShare</p><h2>Renting a room in someone’s home</h2></div><div><p>RoomShare supports homeowners who offer suitable spare rooms in the home they live in. RoomShare listings don’t appear in this search.</p><p><Link to="/roomshare">See how RoomShare works</Link> · <Link to="/contact?topic=roomshare">Ask about RoomShare</Link></p></div></div></section>
   <section className="mkt-section pi-editorial-section pi-neutral pi-leasing-journey" aria-labelledby="leasing-journey-heading"><div className="site-container">
-   <div className="pi-section-heading pi-leasing-heading"><p className="eyebrow">Your next steps</p><h2 id="leasing-journey-heading">Helping you find the right space.</h2><p>We make it easier to explore the properties advertised through ProInspect and understand the next steps for each opportunity.</p></div>
+   <div className="pi-section-heading pi-leasing-heading"><p className="eyebrow">Inspections and applications</p><h2 id="leasing-journey-heading">From listing to application</h2></div>
    <ol className="pi-process-list">{steps.map(step=><li key={step.title}><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={step.path}/></svg><h3>{step.title}</h3><p>{step.copy}</p></li>)}</ol>
    <div className="pi-leasing-note"><p>ProInspect facilitates advertised inspections on behalf of the responsible landlord or leasing agent. The responsible party sets leasing terms, application requirements and decisions. An inspection registration or expression of interest is not a rental application.</p><Link className="pi-inline-link" to="/open-home/check-in">Attending an inspection? Open home check-in <span aria-hidden="true">→</span></Link></div>
   </div></section>
-  <ServiceFeature image="subscription-care" reverse eyebrow="Already started?" title="Continue an existing application.">
-    <p>Use the secure recovery pathway for an application you have already started. Registration for an inspection is not an application, and the responsible landlord or agent makes the decision.</p>
+  <ServiceFeature image="subscription-care" reverse eyebrow="Already started?" title="Continue your rental application">
+    <p>Use the recovery page to return to an application you’ve started. The landlord or leasing agent makes the decision.</p>
     <Link className="button secondary" to="/rental-application/recover">Resume an application <span aria-hidden="true">→</span></Link>
   </ServiceFeature>
-  <ServiceCta title="Find help for your rental journey." copy="Understand the inspection, maintenance and tenant support pathways before taking your next step." label="Tenant and resident information" href="/tenants" secondary={{label:'Open home check-in',href:'/open-home/check-in'}}/>
+  <ServiceCta title="Need help as a tenant or resident?" copy="Find out where to ask about an inspection, report a repair or get help with your tenancy." label="View tenant and resident information" href="/tenants" secondary={{label:'Open home check-in',href:'/open-home/check-in'}}/>
  </div>;
 }

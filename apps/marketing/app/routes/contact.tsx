@@ -74,35 +74,63 @@ export default function Contact() {
  const [requestKey]=useState(settings.requestKey);
  const field=(name:string)=>({'aria-invalid':!!result?.fields?.[name],'aria-describedby':result?.fields?.[name]?`${name}-error`:undefined});
  const error=(name:string)=>result?.fields?.[name]?.length?<p className="error-text" id={`${name}-error`}>{result.fields[name].join(' ')}</p>:null;
- return <>
-  <EditorialHero eyebrow="Contact" title="Let’s talk about your property." intro="Tell us about your residential rental, Co-Living property, RoomShare, leasing, maintenance or subscription enquiry. We will confirm the appropriate next step." image="maintenance" />
-  <section className="section mkt-section mkt-contact-section"><div className="site-container contact-grid mkt-contact-grid">
-   <article className="panel mkt-contact-form-panel">
-    {result?.reference?<div role="status" className="stack"><h2>Your enquiry has been received.</h2><p>Reference <strong>{result.reference}</strong></p><p>ProInspect will review your requirements and contact you using the details supplied. This is not a confirmed booking or an account registration.</p><Link className="button" to="/services">Explore services</Link></div>:<>
-    <p className="eyebrow">Start a conversation</p><h2>How can we help?</h2><p>Share a little about the property and the support you need.</p><p className="small">Use general property information only. Do not include keys, access codes, confidential evidence or sensitive tenant information.</p>
-    {!settings.ready&&<p role="status">Online enquiries are not available on this preview. Use synthetic information for testing; do not enter real customer or property information.</p>}
-    <Form method="post" reloadDocument className="form" aria-label="Property enquiry">
+ return <div className="pi-landing-page pi-contact-landing">
+  <EditorialHero eyebrow="Contact Us" title="How can we help with your property?" intro="Ask about an inspection, leasing, maintenance or ongoing support. Give us a few details so we can point you to the right next step." image="maintenance" caption="Property enquiries"
+   primary={{label:settings.ready?'Go to the enquiry form':'See contact options',to:settings.ready?'#property-enquiry':'#contact-details'}}
+   waypoints={[
+     {label:settings.ready?'Send an enquiry':'Check the enquiry form',to:'#property-enquiry',note:settings.ready?'Tell us what you need help with':'Online submission is unavailable in this preview'},
+     {label:'Email ProInspect',to:'#contact-details',note:'Find our email and service area'},
+     {label:'Find tenant information',to:'/tenants',note:'Tenancy questions and repair reporting'},
+   ]}/>
+  <section className="section mkt-section mkt-contact-section" id="property-enquiry" tabIndex={-1} aria-labelledby="contact-form-heading"><div className="site-container contact-grid mkt-contact-grid">
+   <article className="panel mkt-contact-form-panel" style={{padding:'clamp(1.125rem, 3.2vw, 2.5rem)'}}>
+    {result?.reference?<div role="status" className="stack"><h2 id="contact-form-heading">We received your enquiry</h2><p>Reference <strong>{result.reference}</strong></p><p>We’ll review what you’ve shared and reply using your contact details. You haven’t booked a service or registered an account.</p><Link className="button" to="/services">Browse property services</Link></div>:<>
+    <header style={{display:'grid',gap:'.65rem',maxWidth:'58ch'}}>
+      <p className="eyebrow" style={{margin:0}}>Property enquiry</p>
+      <h2 id="contact-form-heading" style={{margin:0}}>Tell us what you need</h2>
+      <p style={{margin:0}}>Include the suburb if you know it, the service you’re asking about and what you’d like help with.</p>
+    </header>
+    {!settings.ready&&<p className="notice warning" role="status" style={{marginBlock:'1.25rem 0'}}>This preview can’t send enquiries. Use sample details only, or <a href="mailto:info@proinspect.systems">email ProInspect</a> for a real enquiry.</p>}
+    <Form method="post" reloadDocument className="form" aria-label="Property enquiry" style={{gap:'1.75rem'}}>
       <input type="hidden" name="requestKey" value={requestKey}/>
       <div hidden aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off"/></label></div>
-      <Field label="Your name" name="name"><input name="name" required minLength={2} maxLength={100} autoComplete="name" {...field('name')}/></Field>{error('name')}
-      <Field label="Email address" name="email"><input name="email" required type="email" maxLength={254} autoComplete="email" {...field('email')}/></Field>{error('email')}
-      <div className="grid-2"><Field label="Phone (optional)" name="phone"><input name="phone" maxLength={40} type="tel" autoComplete="tel"/></Field><Field label="Organisation (optional)" name="organisation"><input name="organisation" maxLength={180} autoComplete="organization"/></Field></div>
-      <Field label="What would you like to discuss?" name="category"><select name="category" aria-label="What would you like to discuss?" defaultValue={settings.serviceId?'service':settings.requestedTopic.startsWith('co-living')?'co-living':settings.requestedTopic==='roomshare'?'roomshare':settings.requestedTopic==='subscription'?'subscription':'portfolio'}><option value="service">An individual property service</option><option value="portfolio">Portfolio or outsourced operations</option><option value="residential">Residential support</option><option value="co-living">Co-Living support</option><option value="roomshare">RoomShare support</option><option value="maintenance">Maintenance or property care</option><option value="subscription">Subscription enquiry</option><option value="other">Another requirement</option></select></Field>
-      <Field label="Service (optional)" name="serviceId"><select name="serviceId" defaultValue={settings.serviceId}><option value="">Help me choose</option>{SERVICES.filter(s=>s.sectors.includes('residential')).map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>{error('serviceId')}
-      <div className="grid-2"><Field label="Suburb or locality (optional)" name="suburb"><input name="suburb" maxLength={100} autoComplete="address-level2"/></Field><Field label="Postcode (optional)" name="postcode"><input name="postcode" inputMode="numeric" pattern="[0-9]{4}" maxLength={4} autoComplete="postal-code" {...field('postcode')}/></Field></div>{error('postcode')}
-      <Field label="How can ProInspect help?" name="message"><textarea name="message" required minLength={15} maxLength={4000} rows={6} defaultValue={settings.initialMessage} {...field('message')}/></Field>{error('message')}
-      <label className="check"><input type="checkbox" name="consent" value="yes" required/>I agree to ProInspect using these details to respond to this enquiry. This does not subscribe me to marketing.</label>{error('consent')}
-      <p className="small"><Link to="/privacy">Privacy information</Link>. This form is not monitored as an emergency service.</p>
-      <Turnstile key={result?.attempt||'initial'} siteKey={settings.siteKey} action="enquiry"/>
-      {result?.error&&<div className="notice warning" role="alert">{result.error}</div>}
-      <button className="button" disabled={pending||!settings.ready}>{pending?'Sending enquiry...':'Send enquiry'}</button>
+      <fieldset style={{border:0,padding:0,margin:0,minInlineSize:0}}>
+        <legend style={{fontSize:'1.125rem',fontWeight:700,padding:0,marginBlockEnd:'.75rem'}}>Your contact details</legend>
+        <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(min(100%, max(14rem, 40%)), 1fr))',gap:'1rem',alignItems:'start'}}>
+          <div style={{minWidth:0}}><Field label="Your name" name="name"><input name="name" required minLength={2} maxLength={100} autoComplete="name" {...field('name')}/></Field>{error('name')}</div>
+          <div style={{minWidth:0}}><Field label="Email address" name="email"><input name="email" required type="email" maxLength={254} autoComplete="email" {...field('email')}/></Field>{error('email')}</div>
+          <Field label="Phone (optional)" name="phone"><input name="phone" maxLength={40} type="tel" autoComplete="tel"/></Field>
+          <Field label="Organisation (optional)" name="organisation"><input name="organisation" maxLength={180} autoComplete="organization"/></Field>
+        </div>
+      </fieldset>
+      <fieldset style={{border:0,padding:0,margin:0,minInlineSize:0}}>
+        <legend style={{fontSize:'1.125rem',fontWeight:700,padding:0,marginBlockEnd:'.75rem'}}>About your enquiry</legend>
+        <div style={{display:'grid',gap:'1rem',minWidth:0}}>
+          <Field label="What would you like to discuss?" name="category"><select name="category" defaultValue={settings.serviceId?'service':settings.requestedTopic.startsWith('co-living')?'co-living':settings.requestedTopic==='roomshare'?'roomshare':settings.requestedTopic==='subscription'?'subscription':settings.requestedTopic==='maintenance'?'maintenance':'portfolio'}><option value="service">A one-off property service</option><option value="portfolio">Support for a property portfolio</option><option value="residential">Residential support</option><option value="co-living">Co-Living support</option><option value="roomshare">RoomShare support</option><option value="maintenance">Maintenance or property care</option><option value="subscription">Subscription enquiry</option><option value="other">Something else</option></select></Field>
+          <div style={{minWidth:0}}><Field label="Service (optional)" name="serviceId"><select name="serviceId" defaultValue={settings.serviceId}><option value="">Help me choose</option>{SERVICES.filter(s=>s.sectors.includes('residential')).map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>{error('serviceId')}</div>
+          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(min(100%, 14rem), 1fr))',gap:'1rem',alignItems:'start'}}>
+            <Field label="Suburb or locality (optional)" name="suburb"><input name="suburb" maxLength={100} autoComplete="address-level2"/></Field>
+            <div style={{minWidth:0}}><Field label="Postcode (optional)" name="postcode"><input name="postcode" inputMode="numeric" pattern="[0-9]{4}" maxLength={4} autoComplete="postal-code" {...field('postcode')}/></Field>{error('postcode')}</div>
+          </div>
+          <div style={{minWidth:0}}><Field label="How can ProInspect help?" name="message" help="Use general property information only. Do not include keys, access codes, confidential evidence or sensitive tenant information."><textarea name="message" required minLength={15} maxLength={4000} rows={5} defaultValue={settings.initialMessage} {...field('message')}/></Field>{error('message')}</div>
+        </div>
+      </fieldset>
+      <div style={{display:'grid',justifyItems:'start',gap:'.85rem',borderTop:'1px solid var(--mkt-line, #dce5df)',paddingBlockStart:'1.25rem',minWidth:0}}>
+        <div>
+          <label className="check" style={{display:'grid',gridTemplateColumns:'auto minmax(0, 1fr)',alignItems:'start',gap:'.65rem'}}><input type="checkbox" name="consent" value="yes" required/>I agree to ProInspect using these details to respond to this enquiry. This does not subscribe me to marketing.</label>{error('consent')}
+          <p className="small" style={{marginBlock:'.45rem 0'}}><Link to="/privacy">Privacy information</Link>. This form is not monitored as an emergency service.</p>
+        </div>
+        <Turnstile key={result?.attempt||'initial'} siteKey={settings.siteKey} action="enquiry"/>
+        {result?.error&&<div className="notice warning" role="alert">{result.error}</div>}
+        <button className="button" disabled={pending||!settings.ready}>{pending?'Sending enquiry…':'Send enquiry'}</button>
+      </div>
     </Form></>}
    </article>
    <aside className="stack mkt-contact-sidebar">
-    <section className="panel mkt-contact-support-panel pi-contact-direct"><p className="eyebrow">Get in touch</p><h2>A better starting point for property support.</h2><p>ProInspect Property Services Pty Ltd<br/>ABN 52 703 550 609 · ACN 703 550 609</p><a className="pi-inline-link" href="mailto:info@proinspect.systems">info@proinspect.systems <span aria-hidden="true">↗</span></a><p className="small">Scheduled services across approved Perth and Peel suburb/postcode combinations. Other WA locations by request. Scope, access and appointment availability are confirmed before work proceeds.</p></section>
-    <section className="panel mkt-contact-support-panel"><h2>What happens next?</h2><ol className="pi-contact-next"><li>We review your property and requirements.</li><li>We clarify suitability, location and scope.</li><li>You receive the appropriate next step before any work is confirmed.</li></ol></section>
+    <section className="panel mkt-contact-support-panel pi-contact-direct" id="contact-details" tabIndex={-1}><p className="eyebrow">Contact details</p><h2>Prefer to email us?</h2><a className="pi-inline-link" href="mailto:info@proinspect.systems">info@proinspect.systems <span aria-hidden="true">↗</span></a><p>ProInspect Property Services Pty Ltd<br/>ABN 52 703 550 609 · ACN 703 550 609</p><p className="small">We schedule services in approved suburbs across Perth and Peel. Ask us about other WA locations. We confirm the work, access and appointment availability before proceeding.</p></section>
+    <section className="panel mkt-contact-support-panel"><h2>What happens after you enquire?</h2><ol className="pi-contact-next"><li>We read what you’ve shared about the property.</li><li>We check whether the location and work are within scope.</li><li>We contact you about the next step. No work is booked yet.</li></ol></section>
     <section className="panel mkt-contact-support-panel"><h2>Already a client or tenant?</h2><p>Use your authorised workspace for existing property requests and records. Tenancy decisions and urgent repairs should go to your responsible landlord or property manager.</p><p>Existing workspace access is provided separately.</p><p><Link to="/tenants">Find tenant information</Link></p></section>
    </aside>
   </div></section>
- </>;
+ </div>;
 }

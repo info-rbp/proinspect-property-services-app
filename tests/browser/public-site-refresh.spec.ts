@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { SECTOR_OVERVIEWS } from '../../packages/marketing/sector-overviews';
 
-test('phone header keeps logo and Contact Us aligned above navigation', async ({ page }) => {
+test('phone header aligns the logo and actions and exposes Contact Us through the menu', async ({ page }) => {
   for (const width of [390, 430, 768]) {
     await page.setViewportSize({ width, height: 844 });
     await page.goto('/');
@@ -12,12 +12,11 @@ test('phone header keeps logo and Contact Us aligned above navigation', async ({
       }),
     );
     expect(Math.max(...centres) - Math.min(...centres), width + 'px header alignment').toBeLessThan(2);
-    const rows=await page.locator('.mkt-site-header').evaluate(header=>{
-      const top=header.querySelector('.mkt-header-identity')!.getBoundingClientRect();
-      const nav=header.querySelector('.mkt-header-navigation')!.getBoundingClientRect();
-      return {top:top.bottom,nav:nav.top};
-    });
-    expect(rows.nav).toBeGreaterThanOrEqual(rows.top-1);
+    const menu = page.getByLabel('Site menu', { exact: true });
+    await menu.click();
+    const mobileNav = page.getByRole('navigation', { name: 'Mobile site navigation' });
+    await expect(mobileNav.getByRole('link', { name: 'Contact Us' })).toHaveAttribute('href', '/contact');
+    await menu.click();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2)).toBe(
       true,
     );
@@ -33,9 +32,9 @@ test('logo returns home and all service overviews have working images, FAQs and 
     if (!['residential','co-living','maintenance'].includes(slug)) continue;
     await page.goto('/' + slug);
     const approved = {
-      residential: { heading: 'Your Property. Our Support. Your Peace of Mind.', name: 'Explore our residential solutions', href: '/residential#residential-services' },
+      residential: { heading: 'Help looking after your rental', name: 'Browse residential services', href: '/residential#residential-services' },
       'co-living': { heading: 'Your Property. A Complete Co-Living Solution.', name: 'Explore Co-Living Support', href: '/co-living#service-options' },
-      maintenance: { heading: 'Taking Care of Your Property. Taking Care of the Details.', name: 'Explore our maintenance solutions', href: '/maintenance#maintenance-solutions' },
+      maintenance: { heading: 'Repairs and property upkeep', name: 'See maintenance services', href: '/maintenance#maintenance-solutions' },
     }[slug as 'residential' | 'co-living' | 'maintenance'];
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(approved.heading);
     const action = approved;
@@ -45,8 +44,8 @@ test('logo returns home and all service overviews have working images, FAQs and 
     await page.locator('.pi-editorial-copy').getByRole('link', { name: action.name }).click();
     await expect(page.locator('#' + action.href.split('#')[1])).toBeVisible();
     await expect(page).toHaveURL('http://127.0.0.1:5173' + action.href);
-    await expect(page.locator('.mkt-header-book')).toHaveAttribute('href', '/contact');
-    await expect(page.locator('.mkt-header-book')).toHaveText('Contact Us');
+    await expect(page.locator('.mkt-header-actions > a[href="/contact"]')).toHaveAttribute('href', '/contact');
+    await expect(page.locator('.mkt-header-actions > a[href="/contact"]')).toHaveText('Contact Us');
     const image = page.locator('.pi-editorial-hero-image img');
     await expect(image).toBeVisible();
     await expect
@@ -81,7 +80,7 @@ test('new pages reflow at narrow sizes and include canonical metadata and tenant
   for (const width of [320, 768, 1280, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     for (const path of paths) {
-      await page.goto(path);
+      await page.goto(path, { waitUntil: 'domcontentloaded' });
       await expect(page.locator('main h1')).toHaveCount(1);
       const overflow = await page.evaluate(() => {
         const viewport = window.innerWidth;
@@ -119,21 +118,35 @@ test('new pages reflow at narrow sizes and include canonical metadata and tenant
   );
   await expect(
     page
-      .getByRole('navigation', { name: 'Primary navigation' })
+      .getByRole('navigation', { name: 'Footer navigation' })
       .getByRole('link', { name: 'Tenants' }),
-  ).toHaveAttribute('aria-current', 'page');
+  ).toHaveAttribute('href', '/tenants');
+});
+
+test('all eight primary pages share the responsive landing pattern', async ({ page }) => {
+  const pages = ['/residential','/commercial','/co-spaces','/maintenance','/construction','/leasing','/subscriptions','/contact'];
+  for (const width of [320, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of pages) {
+      await page.goto(path, { waitUntil: 'domcontentloaded' });
+      await expect(page.locator('main .pi-landing-hero h1')).toBeVisible();
+      const quickLinks = page.getByRole('navigation',{ name:'Quick links' }).getByRole('link');
+      await expect(quickLinks).toHaveCount(3);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),`${path} at ${width}px`).toBe(true);
+    }
+  }
 });
 
 test('Leasing goes directly to the catalogue while preserving check-in and application recovery', async ({
   page,
 }) => {
   await page.goto('/leasing');
-  await expect(page.getByRole('heading', { name: 'Current Properties Available.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Properties for lease' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Search properties' })).toBeVisible();
-  await page.getByLabel('Search property location').fill('no-match-synthetic-location');
+  await page.getByLabel('Suburb, address or postcode').fill('no-match-synthetic-location');
   await page.getByRole('button', { name: 'Search properties' }).click();
-  await expect(page.getByRole('heading', { name: 'No properties currently match.' })).toBeVisible();
-  await page.getByRole('link', { name: 'View all properties' }).click();
+  await expect(page.getByRole('heading', { name: 'No results for “no-match-synthetic-location”' })).toBeVisible();
+  await page.getByRole('link', { name: 'Clear filters and view all listings' }).click();
   await expect(page).toHaveURL('http://127.0.0.1:5173/leasing#available-properties');
   await page.goto('/tenants');
   const checkins = page.locator('main').getByRole('link', { name: 'Open home check-in', exact: true });

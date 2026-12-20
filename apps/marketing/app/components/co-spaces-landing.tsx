@@ -3,46 +3,51 @@ import { EditorialHero } from './editorial';
 import { ServiceSection, ServiceFeature, SubscriptionFeature, ServiceCta, ServiceProcess, ServiceTiles } from './service-page';
 export function CoSpacesLanding() {
   return (
-    <>
+    <div className="pi-landing-page">
       <EditorialHero
         eyebrow="ProInspect Co-Spaces"
-        title="Better Spaces. Better Ways to Live."
-        intro="Explore shared residential accommodation and Co-Living support designed around the people who live there."
+        title="Set up and look after a shared home"
+        intro="Find out what’s involved in Co-Living, from furnishing a suitable property to looking after residents and common areas. Looking for a room? Start with the current listings."
         image="co-living"
-        primary={{ label: 'Discover our Co-Spaces solutions', to: '#co-spaces-solutions' }}
+        primary={{ label: 'Explore Co-Living', to: '#co-spaces-solutions' }}
+        secondary={{ label: 'Browse Co-Living listings', to: '/leasing?type=co-living' }}
+        caption="Shared living"
+        waypoints={[
+          {label:'Read about Co-Living',to:'/co-living',note:'For owners and operators'},
+          {label:'Plan the property setup',to:'/co-living/property-setup',note:'Layout, furnishings and shared facilities'},
+          {label:'Find a room',to:'#available-spaces',note:'See where to browse advertised rooms'},
+        ]}
       />
       <ServiceSection
         id="co-spaces-solutions"
-        eyebrow="Our Co-Spaces solutions"
-        title="Rethinking the way we use property."
+        eyebrow="For property owners"
+        title="Co-Living support, room by room"
       >
         <ServiceTiles items={[
-          {title:'Co-Living', image:'co-living', copy:'Explore shared residential accommodation, thoughtfully furnished spaces, resident support and coordinated property care within an agreed operating arrangement.', href:'/co-living',action:'Explore Co-Living solutions'},
+          {title:'Co-Living', image:'co-living', copy:'Get help preparing a suitable shared home, supporting residents and caring for common areas. What we do depends on the arrangement you agree to.', href:'/co-living',action:'See how Co-Living works'},
 
         ]}/>
       </ServiceSection>
       <ServiceFeature
         image="innovation"
         tone="deep"
-        eyebrow="Unlocking property potential"
-        title="Start with the space. Consider the possibilities."
+        eyebrow="Property setup"
+        title="Is the property right for shared living?"
       >
         <p>
-          Property layout, shared facilities, access and the needs of future occupants all matter.
-          Discuss suitability, thoughtful design, coordinated establishment and ongoing care before
-          committing to a shared-space arrangement.
+          Start with the floor plan: where residents sleep, what they’ll share and how they’ll get in and out. Then consider furnishings and who’ll look after the shared areas.
         </p>
         <p>
           Permissions, costs and operating responsibilities need a property-specific assessment. No
           occupancy level or financial return is guaranteed.
         </p>
         <Link className="pi-inline-link" to="/co-living/property-setup">
-          Existing Co-Living property setup guidance <span aria-hidden="true">↗</span>
+          Read the Co-Living setup guide <span aria-hidden="true">↗</span>
         </Link>
       </ServiceFeature>
       <ServiceSection
         eyebrow="From property to shared space"
-        title="Turning possibilities into practical solutions."
+        title="What to decide before opening a shared home"
       >
         <ServiceProcess steps={[
           {title:'Explore suitability',copy:'Discuss the property, proposed use, likely occupants and required permissions.'},
@@ -54,8 +59,8 @@ export function CoSpacesLanding() {
       <ServiceSection
         id="available-spaces"
         eyebrow="Looking for a space?"
-        title="Explore what is currently advertised."
-        intro="Published listings show current availability and the responsible leasing representative. An empty result does not indicate future availability."
+        title="Rooms currently advertised"
+        intro="Check each listing for availability and the leasing contact. If there’s nothing listed, no rooms are currently advertised here."
       >
         <div className="actions">
           <Link className="button secondary" to="/leasing?type=co-living">
@@ -67,9 +72,11 @@ export function CoSpacesLanding() {
         <ServiceTiles items={[{title:"Comfort",copy:"Consider the needs of the people using the space.",icon:"home"},{title:"Flexibility",copy:"Agree a suitable property-specific arrangement before proceeding.",icon:"building"},{title:"Privacy",copy:"Keep private information and access restricted to authorised relationships.",icon:"keys"}]}/>
       </ServiceSection>
       <ServiceCta
-        title="Explore the potential of your property."
-        copy="Discuss your space, your objectives and what would need to be confirmed before proceeding."
+        title="Considering Co-Living for your property?"
+        copy="Tell us about the property and what you’re planning. We can discuss what needs to be checked first."
+        label="Ask about Co-Living"
+        href="/contact?topic=co-living"
       />
-    </>
+    </div>
   );
 }

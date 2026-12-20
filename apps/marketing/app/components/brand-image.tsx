@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import residentialSmall from './images/residential-small.webp';
 import residential from './images/residential.webp';
 import residentialInteriorSmall from './images/residential-interior-small.webp';
@@ -99,6 +100,7 @@ export function BrandImage({
   className = '',
   alt,
   objectPosition,
+  showFallback = false,
   sizes = '(max-width: 600px) 94vw, (max-width: 800px) 85vw, (max-width: 1320px) 50vw, 630px',
 }: {
   name: BrandImageKey;
@@ -106,14 +108,19 @@ export function BrandImage({
   className?: string;
   alt?: string;
   objectPosition?: string;
+  showFallback?: boolean;
   sizes?: string;
 }) {
+  const [failedSource, setFailedSource] = useState<string>();
+  const description = alt ?? imagery[name].alt;
   const originalConcept = name === 'co-working' || name === 'modular' || name === 'innovation' || name === 'subscription-care';
+  if (showFallback && failedSource === imagery[name].src)
+    return <div className="pi-home-photo-fallback" role="img" aria-label={description}>Property photo unavailable</div>;
   return (
     <img
       className={'pi-brand-image ' + className}
       src={imagery[name].src}
-      alt={alt ?? imagery[name].alt}
+      alt={description}
       srcSet={imagery[name].small + ' 600w, ' + imagery[name].src + (originalConcept ? ' 1152w' : ' 1200w')}
       sizes={sizes}
       width={originalConcept ? 1152 : 1200}
@@ -122,6 +129,7 @@ export function BrandImage({
       loading={priority ? 'eager' : 'lazy'}
       fetchPriority={priority ? 'high' : 'auto'}
       decoding={priority ? "auto" : "async"}
+      onError={showFallback ? () => setFailedSource(imagery[name].src) : undefined}
     />
   );
 }

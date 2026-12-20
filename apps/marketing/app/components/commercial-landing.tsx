@@ -11,20 +11,26 @@ import {
 } from './service-page';
 export function CommercialLanding() {
   return (
-    <>
+    <div className="pi-landing-page">
       <EditorialHero
         eyebrow="Commercial property services"
-        title="Commercial Spaces. Practical Solutions."
-        intro="Your commercial property should work for you. Explore ideas for property inspections, operational support, tenant engagement and maintenance, tailored to the requirements of your premises and business."
+        title="Planned support for commercial property"
+        intro="See what we’re considering for offices, shops and other commercial premises, from condition records to contractor coordination. You can enquire, but commercial bookings and paid plans aren’t open."
         image="commercial"
-        primary={{ label: 'Discuss your property requirements', to: '/contact' }}
-        secondary={{ label: 'Explore proposed solutions', to: '#commercial-solutions' }}
+        primary={{ label: 'Enquire about your premises', to: '/contact' }}
+        secondary={{ label: 'See proposed services', to: '#commercial-solutions' }}
+        caption="Commercial premises"
+        waypoints={[
+          {label:'See proposed services',to:'#commercial-solutions',note:'Inspections, access and maintenance'},
+          {label:'Find your property type',to:'#property-types',note:'Offices, retail and other premises'},
+          {label:'Ask a question',to:'#questions',note:'Availability, approvals and plans'},
+        ]}
       />
       <ServiceSection
         id="commercial-solutions"
         eyebrow="Our commercial solutions"
-        title="Helping your commercial property work better."
-        intro="These are proposed areas for discussion, not currently available booking products. Commercial service scopes and availability are being reviewed; commercial bookings and paid plans are not available through this page."
+        title="What we’re considering"
+        intro="These services are still under review. Use this list to guide an enquiry, not to book work."
       >
         <ServiceTiles
           items={[
@@ -41,7 +47,7 @@ export function CommercialLanding() {
               icon: 'building',
             },
             {
-              title: 'Tenant engagement',
+              title: 'Tenant liaison',
               image: 'co-working',
               copy: 'Consider practical communication and follow-up within an agreed authority. Lease and tenancy decisions remain with the responsible parties.',
               icon: 'people',
@@ -59,7 +65,7 @@ export function CommercialLanding() {
               icon: 'keys',
             },
             {
-              title: 'Tailored property solutions',
+              title: 'Other property needs',
               image: 'commercial',
               copy: 'Tell us about a specific property challenge so suitability, scope and availability can be assessed.',
               icon: 'message',
@@ -70,7 +76,7 @@ export function CommercialLanding() {
       <ServiceSection
         id="property-types"
         eyebrow="Your premises"
-        title="Different spaces. Different requirements."
+        title="The premises we can discuss"
         intro="These property types are discussion areas. Suitability and service scope must be confirmed for each property."
         neutral
       >
@@ -103,7 +109,7 @@ export function CommercialLanding() {
           ]}
         />
       </ServiceSection>
-      <ServiceSection eyebrow="Developing your service scope" title="A clearer picture of the property."
+      <ServiceSection eyebrow="Planning the work" title="What we’d need to agree first"
         intro="Discuss how inspection observations, maintenance history and operational records could support the people responsible for your premises.">
         <ServiceProcess steps={[
           {title:'Understand the requirement',copy:'Start with the premises, operating hours, people and practical outcomes that matter to your business.'},
@@ -114,8 +120,8 @@ export function CommercialLanding() {
       <ServiceFeature
         image="co-working"
         tone="deep"
-        eyebrow="Co-Working possibilities"
-        title="A different way to use your commercial space."
+        eyebrow="Co-Working"
+        title="Could your premises suit a shared workspace?"
       >
         <p>
           Explore whether your premises could suit flexible working, shared facilities or a new
@@ -132,7 +138,7 @@ export function CommercialLanding() {
       <SubscriptionFeature kind="commercial" />
       <ServiceSection
         eyebrow="Our commitment to your business"
-        title="Built around how your business operates."
+        title="Access, operating hours and approvals"
       >
         <ServiceTiles
           items={[
@@ -175,9 +181,10 @@ export function CommercialLanding() {
         ]}
       />
       <ServiceCta
-        title="Let’s talk about your commercial property."
-        copy="Tell us about your premises and the support you would like to explore."
+        title="Tell us about your premises"
+        copy="Include the property type, how it’s used and the work you’d like to discuss."
+        label="Enquire about commercial support"
       />
-    </>
+    </div>
   );
 }

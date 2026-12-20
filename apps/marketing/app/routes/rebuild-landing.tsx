@@ -55,14 +55,14 @@ const landings: Record<string, Landing> = {
   },
   construction: {
     label: 'Construction',
-    title: 'Construction property services.',
-    intro: 'Explore the Construction section of ProInspect and discuss your property or project requirements.',
+    title: 'Planning a construction project?',
+    intro: 'Discuss the support you might need during a build, from site visits and progress records to handover. Construction bookings aren’t open.',
     image: 'construction',
-    heading: 'Construction information and enquiries.',
-    note: 'Construction service scopes and availability are being reviewed. Contact ProInspect to discuss your project. Construction bookings and paid services are not currently available through this page.',
+    heading: 'What you can discuss with us',
+    note: 'These are proposed services. You can enquire, but you can’t book or pay for construction work here.',
     resources: [
-      { title: 'Project requirements', description: 'Tell us about your construction project, its stage and the support you would like to discuss.', href: '/contact', action: 'Contact ProInspect' },
-      { title: 'Existing property services', description: 'Explore existing property service information while the Construction offering is being developed.', href: '/services', action: 'Explore services' },
+      { title: 'Talk through your project', description: 'Tell us where the site is, what stage the project is at and which tasks you need help with.', href: '/contact', action: 'Contact ProInspect' },
+      { title: 'Other property services', description: 'See the services listed separately from our proposed construction support.', href: '/services', action: 'Browse property services' },
     ],
   },
   subscriptions: {
@@ -106,26 +106,31 @@ export const meta: MetaFunction<typeof loader> = ({ loaderData: page }) =>
 // These sections are editorial, not a catalogue or an activation of services.
 function ProjectLanding({ page }: { page: Landing & {key:string} }) {
   const modular = page.key === 'modular';
-  return <>
+  return <div className={modular ? undefined : 'pi-landing-page'}>
     <EditorialHero eyebrow={page.label} title={page.title} intro={page.intro} image={page.image}
-      primary={{label:'Contact ProInspect',to:'/contact'}} secondary={{label:'Explore information',to:'#landing-options'}}/>
+      primary={{label:modular?'Contact ProInspect':'Enquire about a project',to:'/contact'}} secondary={{label:modular?'Explore information':'See proposed support',to:'#landing-options'}}
+      caption="Construction projects" waypoints={modular?undefined:[
+        {label:'See proposed support',to:'#landing-options',note:'Site visits, coordination and handover'},
+        {label:'Check what happens next',to:'#project-steps',note:'Scope, approvals and responsibilities'},
+        {label:'Read booking and scope FAQs',to:'#questions',note:'What an enquiry does and does not cover'},
+      ]}/>
     <ServiceSection id="landing-options" eyebrow={page.label} title={page.heading} intro={page.note} neutral>
       <ServiceTiles items={(modular ? [
         {title:'Residential possibilities',copy:'Discuss potential layouts and site considerations for a residential project.',image:'residential'},
         {title:'Shared accommodation',copy:'Consider how a proposed layout could suit shared facilities and the people using them.',image:'co-living'},
         {title:'Commercial possibilities',copy:'Discuss potential business-space requirements, subject to site suitability and approvals.',image:'commercial'},
       ] : [
-        {title:'Project coordination',copy:'Discuss the proposed scope, milestones and responsibilities before any engagement.',image:'construction'},
-        {title:'Property attendance and progress records',copy:'Explore what observations or records may be useful to the responsible project team.',image:'innovation'},
-        {title:'Handover considerations',copy:'Discuss access, information and qualified-provider requirements for the project.',image:'subscription-care'},
+        {title:'Project coordination',copy:'Talk through the milestones, who’s responsible for each task and where the team needs support.',image:'construction'},
+        {title:'Site visits and progress records',copy:'Discuss what the project team needs documented during a visit.',image:'innovation'},
+        {title:'Handover',copy:'Identify what needs checking at handover, who needs access and when a qualified provider is needed.',image:'subscription-care'},
       ])}/>
     </ServiceSection>
-    <ServiceFeature image={page.image} tone="deep" eyebrow={modular?'Building possibilities':'Project considerations'} title={modular?'Start with the property and the possibilities.':'Keep scope and responsibilities in view.'}>
-      <p>{modular?'Property layout, site constraints, intended use and required approvals need assessment. Discuss these considerations before any design or establishment commitment.':'A project-specific discussion helps identify the intended outcomes, responsible parties and work that would require separately authorised specialists.'}</p>
+    <ServiceFeature image={page.image} tone="deep" eyebrow={modular?'Building possibilities':'Project responsibilities'} title={modular?'Start with the property and the possibilities.':'Know who is responsible for the work'}>
+      <p>{modular?'Property layout, site constraints, intended use and required approvals need assessment. Discuss these considerations before any design or establishment commitment.':'Before work is agreed, identify who can authorise it and which tasks need separately authorised specialists.'}</p>
       <p>{page.note}</p>
       <Link className="pi-inline-link" to="/contact">Discuss your requirements <span aria-hidden="true">→</span></Link>
     </ServiceFeature>
-    <ServiceSection eyebrow="From concept to a reviewed scope" title="Understand the next steps before committing.">
+    <ServiceSection id={modular?undefined:'project-steps'} eyebrow={modular?'From concept to a reviewed scope':'Before work starts'} title={modular?'Understand the next steps before committing.':'How an enquiry is assessed'}>
       <ServiceProcess steps={[
         {title:'Discuss',copy:'Tell us about the property, intended outcome and general location.'},
         {title:'Assess',copy:'Consider site constraints, required approvals, responsibilities and appropriate providers.'},
@@ -144,8 +149,8 @@ function ProjectLanding({ page }: { page: Landing & {key:string} }) {
       ['Does an enquiry authorise project work?', 'No. Property-specific responsibilities, required approvals, scope and costs must be agreed before any work proceeds.'],
       ['Are design, building or specialist certifications included?', 'No specialist qualification, certification or approved project scope is represented by this introductory page.'],
     ]}/>
-    <ServiceCta title={modular?'Explore your modular requirements.':'Tell us about your project.'} copy="Discuss the property, your objectives and what needs to be confirmed. No new service availability is established here."/>
-  </>;
+    <ServiceCta title={modular?'Explore your modular requirements.':'Tell us about your project'} copy={modular?'Discuss the property, your objectives and what needs to be confirmed. No new service availability is established here.':'Include the location, what you’re building and the support you need. An enquiry does not book any work.'} label={modular?undefined:'Enquire about construction support'}/>
+  </div>;
 }
 
 function SubscriptionLanding({page}:{page:Landing}) {

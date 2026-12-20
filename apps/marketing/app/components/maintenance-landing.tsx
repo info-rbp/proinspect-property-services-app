@@ -13,27 +13,33 @@ import { SECTOR_OVERVIEWS } from '../../../../packages/marketing/sector-overview
 import { MAINTENANCE_APPROVAL } from '../../../../packages/marketing/public-facts';
 export function MaintenanceLanding() {
   return (
-    <>
+    <div className="pi-landing-page">
       <EditorialHero
         eyebrow="Property maintenance"
-        title="Taking Care of Your Property. Taking Care of the Details."
-        intro="From everyday maintenance concerns to planned property care, keep your property functioning well through practical support, approved contractor coordination and clear follow-up."
+        title="Repairs and property upkeep"
+        intro="Get help checking a reported issue, planning routine care or coordinating an approved contractor. We confirm the work, access and costs before it starts."
         image="maintenance"
-        primary={{ label: 'Explore our maintenance solutions', to: '#maintenance-solutions' }}
-        secondary={{ label: 'Discuss your requirements', to: '/contact' }}
+        primary={{ label: 'See maintenance services', to: '#maintenance-solutions' }}
+        secondary={{ label: 'Ask about maintenance', to: '/contact?topic=maintenance' }}
+        caption="Property care"
+        waypoints={[
+          {label:'Choose a maintenance service',to:'#maintenance-solutions',note:'Site visits, routine care and contractors'},
+          {label:'Check who approves work',to:'#property-care-process',note:'From the request to the completion record'},
+          {label:'Report an issue as a tenant',to:'/tenants#maintenance-help',note:'Find the right reporting channel'},
+        ]}
       />
       <ServiceSection
         id="maintenance-solutions"
         eyebrow="Maintenance solutions"
-        title="Practical care, when your property needs it."
+        title="What needs attention?"
         intro="Choose a single task or discuss a recurring scope. Availability, authority, access and costs are confirmed before work starts."
       >
         <ServiceTiles
           items={[
             {
-              title: 'Reactive maintenance',
+              title: 'Help with an unexpected issue',
               image: 'maintenance',
-              copy: 'Record an unexpected issue and arrange an instructed attendance to help identify the right next step.',
+              copy: 'Arrange an authorised site visit to document the problem and help decide what comes next.',
               icon: 'tools',
               href: '/services/maintenance-attendance',
               action: 'Explore maintenance attendance',
@@ -49,7 +55,7 @@ export function MaintenanceLanding() {
             {
               title: 'Contractor coordination',
               image: 'maintenance',
-              copy: 'Keep approved quotations, qualified trades, lawful site access and practical follow-up together.',
+              copy: 'Coordinate quotes, qualified trades and lawful access for work the responsible person has approved.',
               icon: 'people',
               href: '/residential/services/maintenance-management',
               action: 'Explore maintenance management',
@@ -67,7 +73,7 @@ export function MaintenanceLanding() {
       </ServiceSection>
       <ServiceSection
         eyebrow="Property care across our services"
-        title="Support that understands the setting."
+        title="Maintenance for rentals and shared homes"
         neutral
       >
         <ServiceTiles
@@ -94,8 +100,8 @@ export function MaintenanceLanding() {
       <ServiceSection
         id="property-care-process"
         eyebrow="Connected property care"
-        title="From the first concern to the final outcome."
-        intro="One clear process keeps the request, approval and outcome connected to your property."
+        title="How we handle a maintenance request"
+        intro="Keep the reported issue, work approvals and completion records together."
       >
         <ServiceProcess steps={[
           {title:'Understand the issue',copy:'Record the location, visible conditions and safe access requirements. Identify when a qualified specialist is needed.'},
@@ -104,7 +110,7 @@ export function MaintenanceLanding() {
           {title:'Record the outcome',copy:'Review visible completion, retain the relevant records and identify outstanding items requiring a further decision.'},
         ]}/>
       </ServiceSection>
-      <ServiceFeature image="innovation" tone="deep" eyebrow="The documented outcome" title="Keep approved work and its outcome connected.">
+      <ServiceFeature image="innovation" tone="deep" eyebrow="Completion records" title="Check what was done">
         <p>Retain the request, approved scope and relevant observations in the authorised property context. Completed works evidence does not replace specialist certification or approval of further costs.</p>
         <Link className="pi-inline-link" to="/services/completed-works-inspection">Explore completed works inspections <span aria-hidden="true">↗</span></Link>
       </ServiceFeature>
@@ -127,9 +133,11 @@ export function MaintenanceLanding() {
       <SubscriptionFeature kind="maintenance" />
       <ServiceFaq questions={SECTOR_OVERVIEWS.maintenance.questions} />
       <ServiceCta
-        title="Keep your property care moving."
-        copy="Discuss an individual task or an agreed maintenance programme. We confirm scope and approvals before proceeding."
+        title="Tell us what needs fixing or checking"
+        copy="Describe the issue or the regular care you need. We’ll discuss the work and approvals before anything goes ahead."
+        label="Enquire about maintenance"
+        href="/contact?topic=maintenance"
       />
-    </>
+    </div>
   );
 }

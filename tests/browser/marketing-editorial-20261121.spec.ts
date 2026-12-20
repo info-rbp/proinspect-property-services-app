@@ -19,8 +19,8 @@ test('homepage editorial structure follows the expanded rebuild strategy',async(
 });
 test('all eight Residential service areas are browsable and connect to authorised detail routes',async({page})=>{
  await page.goto('/residential');
- await expect(page.getByRole('heading',{name:'Your Property. Our Support. Your Peace of Mind.'})).toBeVisible();
- await expect(page.getByRole('heading',{name:'Supporting your property at every stage.'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Help looking after your rental'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'What do you need help with?'})).toBeVisible();
  await expect(page.locator('#residential-services .pi-solution-tile')).toHaveCount(8);
  for(const category of RESIDENTIAL_CATEGORIES){
   const dest='/residential/services/'+category.slug;

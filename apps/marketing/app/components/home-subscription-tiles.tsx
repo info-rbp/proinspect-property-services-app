@@ -84,6 +84,7 @@ export function HomeSubscriptionTiles() {
   return (
     <section
       id="home-subscriptions"
+      tabIndex={-1}
       className="mkt-section pi-editorial-section pi-home-subscriptions"
       aria-labelledby="home-subscriptions-heading"
     >

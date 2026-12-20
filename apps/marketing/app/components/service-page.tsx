@@ -53,6 +53,7 @@ export function ServiceSection({
   return (
     <section
       id={id}
+      tabIndex={id ? -1 : undefined}
       aria-labelledby={headingId}
       data-public-band={band}
       className={'mkt-section pi-editorial-section' + (neutral ? ' pi-neutral' : '')}
@@ -83,7 +84,7 @@ export function ServiceTiles({ items }: { items: ServiceTile[] }) {
     >
       {items.map((item) => (
         <article className={'pi-solution-tile' + (item.image ? ' pi-solution-photo' : '')} key={item.title}>
-          {item.image ? <BrandImage name={item.image} className="pi-solution-image" sizes="(max-width: 760px) 94vw, (max-width: 1320px) 47vw, 630px" /> : <ServiceIcon name={item.icon} />}
+          {item.image ? <BrandImage name={item.image} className="pi-solution-image" showFallback sizes="(max-width: 760px) 94vw, (max-width: 1320px) 47vw, 630px" /> : <ServiceIcon name={item.icon} />}
           <div className="pi-solution-content">
             <h3>{item.title}</h3>
             <p>{item.copy}</p>
@@ -122,7 +123,7 @@ export function ServiceFeature({
 }) {
   const headingId = useId();
   return (
-    <section id={id} data-public-band={band} aria-labelledby={headingId} className={'mkt-section pi-editorial-section' + (tone === 'white' ? '' : ' pi-' + tone)}>
+    <section id={id} tabIndex={id ? -1 : undefined} data-public-band={band} aria-labelledby={headingId} className={'mkt-section pi-editorial-section' + (tone === 'white' ? '' : ' pi-' + tone)}>
       <div
         className={
           'site-container pi-residential-feature' +
@@ -130,7 +131,7 @@ export function ServiceFeature({
         }
       >
         <div className="pi-residential-feature-image">
-          {media ?? (image ? <BrandImage name={image} /> : null)}
+          {media ?? (image ? <BrandImage name={image} showFallback /> : null)}
         </div>
         <div className="pi-residential-feature-content">
           <p className="eyebrow">{eyebrow}</p>
@@ -154,8 +155,8 @@ export function SubscriptionFeature({
       eyebrow="Subscription support"
       title={
         kind === 'co-spaces'
-          ? 'Ongoing support for shared spaces.'
-          : 'Support that fits the way you manage property.'
+          ? 'Monthly support for Co-Living'
+          : kind === 'commercial' ? 'Proposed commercial subscription' : 'Monthly support for residential rentals'
       }
     >
       <p>
@@ -163,7 +164,7 @@ export function SubscriptionFeature({
           ? 'The Commercial Property Support Subscription is a concept under development. Pricing, inclusions and availability are not finalised; contact us to discuss your requirements.'
           : kind === 'co-spaces'
             ? 'Explore fixed monthly Co-Living support, subject to suitability and an agreed service schedule.'
-            : 'Explore Residential Outsourced, with predictable monthly pricing and clearly agreed service inclusions.'}
+            : 'See the monthly price and what’s included in the Residential Outsourced plan.'}
       </p>
       {(kind === 'residential' || kind === 'maintenance') && (
         <div className="pi-subscription-terms">
@@ -200,7 +201,7 @@ export function ServiceProcess({ steps, className = '' }: { steps: readonly { ti
 export function ServiceFaq({ questions, title = 'Your questions, answered.', children }: { questions: [string, string][]; title?: string; children?: ReactNode }) {
   const headingId = useId();
   return (
-    <section className="mkt-section pi-editorial-section" id="questions" aria-labelledby={headingId}>
+    <section className="mkt-section pi-editorial-section" id="questions" tabIndex={-1} aria-labelledby={headingId}>
       <div className="site-container pi-faq-layout">
         <div>
           <p className="eyebrow">Good to know</p>

@@ -3,7 +3,7 @@ import {Link} from 'react-router';
 import {aud,websitePrice,websiteIncome,WEBSITE_PLAN_IDS,WEBSITE_PLANS,WEBSITE_PLAN_SCOPE,WEBSITE_PLAN_EXCLUSIONS,WEBSITE_INCLUSIONS,type WebsitePlanId} from '../../../../packages/marketing/website-plans';
 export function PlanPrice({id}:{id:WebsitePlanId}){
  const plan=WEBSITE_PLANS[id];
- return <><p className="pi-plan-price">{plan.base?aud(Math.round(plan.base*1.1))+'/property':aud(Math.round(plan.room*1.1))+'/room'}{id==='co-living'?' + '+aud(Math.round(plan.room*1.1))+'/room':''} <span> / month incl. GST</span></p><p>{plan.base?aud(plan.base)+'/property':aud(plan.room)+'/room'}{id==='co-living'?' + '+aud(plan.room)+'/room':''} excluding GST.</p></>;
+ return <><p className="pi-plan-price">{plan.base ? aud(Math.round(plan.base*1.1)) : aud(Math.round(plan.room*1.1))}/<wbr/>{plan.base ? 'property' : 'room'}{id==='co-living' && <> + {aud(Math.round(plan.room*1.1))}/<wbr/>room</>} <span> / month incl. GST</span></p><p>{plan.base?aud(plan.base)+'/property':aud(plan.room)+'/room'}{id==='co-living'?' + '+aud(plan.room)+'/room':''} excluding GST.</p></>;
 }
 export function WebsitePlanCards(){return <div className="pi-website-plan-grid">{WEBSITE_PLAN_IDS.map(id=><article key={id} className="pi-plan-card"><p className="eyebrow">{WEBSITE_PLANS[id].audience}</p><h3>{WEBSITE_PLANS[id].name}</h3><PlanPrice id={id}/><p>{WEBSITE_PLANS[id].summary}</p><Link className="button secondary" to={'/subscriptions/'+id}>View {WEBSITE_PLANS[id].name} plan</Link></article>)}</div>;}
 export function WebsiteInclusions({id}:{id?:WebsitePlanId}){

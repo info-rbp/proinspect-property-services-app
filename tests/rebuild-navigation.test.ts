@@ -66,28 +66,30 @@ test('Co-Working is public editorial content, not a booking or indexed release',
   for(const file of ['apps/platform/app/routes.ts','apps/marketing/app/routes.ts'])
     assert.ok(readFileSync(file,'utf8').includes("route('co-spaces/co-working',"));
   const home=readFileSync('apps/marketing/app/routes/home.tsx','utf8');
-  assert.match(home,/WebsitePlanCards/);
   assert.doesNotMatch(home,/RebuildSubscriptionTiles/);
   assert.match(readFileSync('apps/marketing/app/routes/rebuild-landing.tsx','utf8'),/<RebuildSubscriptionTiles\/>/);
-  assert.match(home,/to="\/subscriptions"/);
   assert.doesNotMatch(home,/PlanComparison|EditorialSteps|Have something specific in mind\?/);
 });
 
-test('homepage retains its title, has separate ordered service banners and links to subscription plans',()=>{
+test('homepage retains its title and groups ordered service cards with direct starting points',()=>{
   const home=readFileSync('apps/marketing/app/routes/home.tsx','utf8');
-  const banners=['home-introduction','home-residential','home-co-living','home-roomshare','home-maintenance','home-leasing','home-subscriptions'];
-  for(const id of banners)assert.ok(home.includes(id),id);
+  assert.deepEqual(Array.from(home.matchAll(/id:'(home-[^']+)'/g),match=>match[1]),
+    ['home-residential','home-co-living','home-commercial','home-maintenance','home-leasing']);
+  for(const id of ['home-introduction','home-services'])assert.ok(home.includes(`id="${id}"`),id);
+  assert.match(home,/aria-label="Common starting points"/);
   assert.match(home,/serviceBanners\.map/);
   assert.match(home,/HomeServiceBanner/);
-  assert.match(home,/WebsitePlanCards/);
+  assert.match(home,/<HomeSubscriptionTiles/);
+  const tiles=readFileSync('apps/marketing/app/components/home-subscription-tiles.tsx','utf8');
+  assert.match(tiles,/id="home-subscriptions"/);
+  assert.match(tiles,/to="\/subscriptions"/);
   assert.match(home,/Property Solutions/);
   assert.ok(home.includes('eyebrow="ProInspect Property Services"'));
-  assert.ok(home.includes("primary={{ label: 'Find a Service', to: '/residential/services' }}"));
-  assert.ok(home.includes("secondary={{ label: 'Explore Our Services', to: '#home-residential' }}"));
+  assert.ok(home.includes("primary={{ label: 'Browse residential services', to: '/residential/services' }}"));
+  assert.ok(home.includes("secondary={{ label: 'Explore Our Services', to: '#home-services' }}"));
   assert.match(home,/name="innovation"/);
   assert.match(home,/image:'residential-interior'/);
-  assert.match(home,/image:'roomshare-bedroom'/);
-  for(const href of ['/commercial','/co-spaces/co-working','/construction','/modular']) assert.ok(!home.includes("href: '"+href+"'"),href);
+  assert.match(home,/\{id:'home-commercial'.*?Planned support.*?href:'\/commercial'/);
   const css=readFileSync('packages/ui/marketing-website-plans.css','utf8');
   assert.match(css,/pi-website-banner/);
 });
