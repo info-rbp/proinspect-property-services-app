@@ -80,6 +80,7 @@ jobs:
           python3 scripts/migration/postgres-schema.py --check
           python3 scripts/migration/postgres-schema.py --check-forward
           node --experimental-strip-types --test tests/migration/node-proof.test.mjs tests/migration/encryption.test.ts
+          node --test tests/migration/google-storage-contract.test.mjs
           SPIKE_DATABASE_URL=postgresql://postgres:synthetic-local-only@127.0.0.1:5432/proinspect_spike node --test tests/migration/postgres.test.mjs
           createdb -U postgres -h 127.0.0.1 --template=template0 --locale=C --encoding=UTF8 proinspect_phase2
           PHASE2_DATABASE_URL=postgresql://postgres:synthetic-local-only@127.0.0.1:5432/proinspect_phase2 node --test tests/migration/phase2.test.mjs
