@@ -21,7 +21,7 @@ export default function RentalApplicationsQueue(){
   <td><Link to={w.href+'/rental-applications/'+x.id}>{x.reference}</Link></td>
   <td><strong>{x.display_address}</strong><br/><small>{x.instructing_client} · {x.agent_name}</small></td>
   <td>{x.applicant_count}</td><td><Badge status={x.status}/></td>
-  <td>{x.submitted_at?new Date(x.submitted_at).toLocaleDateString('en-AU'):'—'}</td>
+  <td>{x.submitted_at?new Date(x.submitted_at).toLocaleDateString('en-AU', { timeZone: 'Australia/Perth' }):'—'}</td>
  </tr>)}</tbody></table></div>}
  </section></>;
 }

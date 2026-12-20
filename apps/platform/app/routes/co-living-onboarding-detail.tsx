@@ -83,7 +83,7 @@ export default function CoLivingOnboardingDetail(){
       {d.assessment&&<section className="panel stack">
         <h2>Property assessment</h2>
         <p>{d.assessment.summary}</p>
-        <p className="small">Proposed private rooms: {d.assessment.proposed_rooms} · {d.assessment.status} · Visited: {d.assessment.visit_at?new Date(d.assessment.visit_at).toLocaleDateString('en-AU'):'Not yet recorded'}</p>
+        <p className="small">Proposed private rooms: {d.assessment.proposed_rooms} · {d.assessment.status} · Visited: {d.assessment.visit_at?new Date(d.assessment.visit_at).toLocaleDateString('en-AU', { timeZone: 'Australia/Perth' }):'Not yet recorded'}</p>
         {staff&&<p className="small">Internal assessment note: {d.assessment.internal_notes}</p>}
         <p className="small">Evidence reference: {d.assessment.evidence_reference}</p>
       </section>}
@@ -244,7 +244,7 @@ export default function CoLivingOnboardingDetail(){
       <section className="panel stack">
         <h2>Tasks and project activity</h2>
         {tasks.length?<div className="record-list">{tasks.map((t:any)=><div className="record-row" key={t.id}>
-          <div><strong>{t.title}</strong><p className="small">{t.stage.replaceAll('_',' ')} · {t.status}{t.due_at?' · Due '+new Date(t.due_at).toLocaleDateString('en-AU'):''}</p></div>
+          <div><strong>{t.title}</strong><p className="small">{t.stage.replaceAll('_',' ')} · {t.status}{t.due_at?' · Due '+new Date(t.due_at).toLocaleDateString('en-AU', { timeZone: 'Australia/Perth' }):''}</p></div>
           {staff&&t.stage===stage&&p.status==='active'&&
             <OperationForm endpoint={endpoint} defaults={{action:'update_task',taskId:t.id}} label="Update task">
               <Select name="status" label="Task status" value={t.status} options={choices(['open','blocked','completed'])}/>

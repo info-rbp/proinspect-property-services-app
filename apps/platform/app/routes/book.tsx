@@ -435,7 +435,7 @@ export default function Book() {
                 <option value="">Select a previous inspection (if recorded)</option>
                 {d.bookings.filter(b=>b.property_id===propertyId &&
                   /routine inspection/i.test(String(b.service_name??''))).map(b=>
-                  <option key={b.id} value={b.id}>{b.reference} · {new Date(b.starts_at).toLocaleDateString('en-AU')}</option>)}
+                  <option key={b.id} value={b.id}>{b.reference} · {new Date(b.starts_at).toLocaleDateString('en-AU', { timeZone: 'Australia/Perth' })}</option>)}
               </select>
             </Field>}
             {inspectionKind==='exit' && <div className="stack">

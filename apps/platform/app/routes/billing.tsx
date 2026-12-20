@@ -68,7 +68,7 @@ export default function Billing(){
  <p>The initial term is 24 months with 60 days’ written cancellation notice. A notice does not immediately stop charges. The end date and any statutory right or exceptional circumstances require review before cancellation is scheduled with Stripe.</p>
  {d.subscriptions.filter((s:any)=>s.plan_version).map((s:any)=><div key={s.id} className="stack">
   <h3>{s.address ?? 'Property subscription'}</h3>
-  {s.notice_received_at?<p>Written notice received {new Date(s.notice_received_at).toLocaleDateString('en-AU')}. Earliest ordinary end date: {new Date(s.notice_earliest_end_at).toLocaleDateString('en-AU')}. <Badge status={s.notice_status}/> Contact ProInspect for confirmation.</p>:
+  {s.notice_received_at?<p>Written notice received {new Date(s.notice_received_at).toLocaleDateString('en-AU', { timeZone: 'Australia/Perth' })}. Earliest ordinary end date: {new Date(s.notice_earliest_end_at).toLocaleDateString('en-AU', { timeZone: 'Australia/Perth' })}. <Badge status={s.notice_status}/> Contact ProInspect for confirmation.</p>:
    s.contract_starts_at&&!['canceled','expired'].includes(s.status)?<OperationForm endpoint={api+'/billing/cancellation-notice'} label="Record written notice" result={r=><p>Notice received: {r.received_at}. Earliest ordinary end date: {r.earliest_end_at}. Pending review; contact ProInspect for confirmation.</p>}><input type="hidden" name="billingLinkId" value={s.id}/><Input name="reason" label="Reason or instructions"/></OperationForm>:
    <p>{s.contract_starts_at?'This subscription has ended.':'The subscription start is awaiting provider verification.'} Contact ProInspect for assistance.</p>}
  </div>)}

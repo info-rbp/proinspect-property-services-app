@@ -42,6 +42,9 @@ export default function Workspaces() {
           </p>
         </div>
         <div className="actions">
+          <Link className="button" to="/book">
+            Book a service
+          </Link>
           <Link className="button secondary" to="/my-properties">
             All my properties
           </Link>

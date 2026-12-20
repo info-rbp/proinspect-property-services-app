@@ -24,7 +24,7 @@ export default function WaFormReviewQueue(){
    {d.forms.map(c=><div className="record-row" key={c.id}>
     <div><strong>{c.form_code}</strong><p>{c.address}, {c.suburb}</p>
      <Badge status={c.status}/>
-     <p className="small">Opened {c.created_at}{c.due_at?` · Advisory deadline ${new Date(c.due_at).toLocaleDateString('en-AU')}`:''}</p>
+     <p className="small">Opened {c.created_at}{c.due_at?` · Advisory deadline ${new Date(c.due_at).toLocaleDateString('en-AU', { timeZone: 'Australia/Perth' })}`:''}</p>
     </div>
     <Link to={`${w.href}/tenancies/${c.tenancy_id}/wa-forms/${c.id}`}>Review form →</Link>
    </div>)}

@@ -1,0 +1,79 @@
+# Google Cloud Build pipeline for ProInspect staging deployment (Artifact Registry -> Cloud Run)
+substitutions:
+  _REGION: australia-southeast2
+  _REPO: proinspect
+  _SERVICE: proinspect-staging
+  _RUNTIME_SA: proinspect-run-sa@${PROJECT_ID}.iam.gserviceaccount.com
+  _SQL_INSTANCE: ${PROJECT_ID}:australia-southeast2:proinspect-pg17-staging
+  _DOCUMENTS_BUCKET: ${PROJECT_ID}-proinspect-documents-staging
+
+options:
+  logging: CLOUD_LOGGING_ONLY
+  machineType: E2_HIGHCPU_8
+
+steps:
+  - id: install
+    name: node:22-alpine
+    entrypoint: npm
+    args: ['install', '--legacy-peer-deps']
+
+  - id: secret-scan
+    name: node:22-alpine
+    entrypoint: npm
+    args: ['run', 'scan:secrets']
+
+  - id: typecheck
+    name: node:22-alpine
+    entrypoint: npm
+    args: ['run', 'typecheck']
+
+  - id: unit-tests
+    name: node:22-alpine
+    entrypoint: npm
+    args: ['test']
+
+  - id: dry-run-postgres-migrations
+    name: node:22-alpine
+    entrypoint: node
+    args: ['scripts/gcp/migrate-postgres.mjs', '--dry-run']
+
+  - id: build-image
+    name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - '-t'
+      - '${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/platform:${SHORT_SHA}'
+      - '-t'
+      - '${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/platform:staging'
+      - '.'
+
+  - id: push-image
+    name: gcr.io/cloud-builders/docker
+    args:
+      - push
+      - '--all-tags'
+      - '${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/platform'
+
+  - id: deploy-cloud-run-staging
+    name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - '${_SERVICE}'
+      - '--image=${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/platform:${SHORT_SHA}'
+      - '--region=${_REGION}'
+      - '--platform=managed'
+      - '--service-account=${_RUNTIME_SA}'
+      - '--add-cloudsql-instances=${_SQL_INSTANCE}'
+      - '--set-env-vars=APP_ENV=staging,GCP_PROJECT_ID=${PROJECT_ID},CLOUD_SQL_CONNECTION_NAME=${_SQL_INSTANCE},GCS_DOCUMENTS_BUCKET=${_DOCUMENTS_BUCKET},SECRET_MANAGER_ENABLED=true'
+      - '--set-secrets=DATA_ENCRYPTION_KEY=DATA_ENCRYPTION_KEY:latest,DATABASE_URL=DATABASE_URL:latest,STRIPE_SECRET_KEY=STRIPE_SECRET_KEY:latest,STRIPE_WEBHOOK_SECRET=STRIPE_WEBHOOK_SECRET:latest,ENQUIRY_GATEWAY_SECRET=ENQUIRY_GATEWAY_SECRET:latest,INTERNAL_TASK_SECRET=INTERNAL_TASK_SECRET:latest,RECAPTCHA_ENTERPRISE_API_KEY=RECAPTCHA_ENTERPRISE_API_KEY:latest'
+      - '--min-instances=0'
+      - '--max-instances=5'
+      - '--cpu=1'
+      - '--memory=512Mi'
+      - '--quiet'
+
+images:
+  - '${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/platform:${SHORT_SHA}'
+  - '${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/platform:staging'

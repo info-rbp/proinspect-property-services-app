@@ -2,6 +2,7 @@ import { Link, useLoaderData, type LoaderFunctionArgs } from 'react-router';
 import { loadApi } from '../lib/api.server';
 import { bookingIntent } from '../../../../packages/domain/booking-intent';
 import type { Workspace } from '../../../../packages/domain/index';
+export const meta = () => [{ title: 'Book a Service | ProInspect' }];
 export async function loader({request,context,params}:LoaderFunctionArgs) {
   const serviceId=bookingIntent(params.serviceId), suffix=serviceId?'/'+serviceId:'';
   try {

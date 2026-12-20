@@ -55,7 +55,7 @@ export default function CoLivingOnboardings(){
             <div>
               <strong>{p.address}</strong>
               <p className="small">{p.suburb} · {staff?p.client_name+' · ':''}{label(p.stage)} · {p.status.replaceAll('_',' ')}</p>
-              <p className="small">Last updated {new Date(p.updated_at).toLocaleDateString('en-AU')}</p>
+              <p className="small">Last updated {new Date(p.updated_at).toLocaleDateString('en-AU', { timeZone: 'Australia/Perth' })}</p>
             </div>
             <Link className="button secondary" to={base+'/co-living-onboardings/'+encodeURIComponent(p.id)}>
               {staff?'Open establishment':'View onboarding progress'}

@@ -1,9 +1,9 @@
 import {Form,useLoaderData,type LoaderFunctionArgs,Link} from 'react-router';
-import {loadApi} from '../lib/api.server';
+import {callApi} from '../lib/api.server';
 import {useWorkspace,workspaceApi} from '../lib/workspace';
 import {PageHeading,Badge} from '../../../../packages/ui/components';
 import {OperationForm,Input,TextArea,Select,Panel,choices,options} from '../components/OperationForm';
-export async function loader({request,context,params}:LoaderFunctionArgs){const r=await import('../lib/api.server');const u=new URL(request.url);const res=await r.callApi(request,context,`/api/w/${params.kind}/${params.scopeId}/facilities${u.search}`);const d=await res.json() as Record<string,any>;if(res.status===503)return {disabled:true,message:d.message};if(!res.ok)throw new Response(d.message??'Not available',{status:res.status});return d;}
+export async function loader({request,context,params}:LoaderFunctionArgs){const u=new URL(request.url);const res=await callApi(request,context,`/api/w/${params.kind}/${params.scopeId}/facilities${u.search}`);const d=await res.json() as Record<string,any>;if(res.status===503)return {disabled:true,message:d.message};if(!res.ok)throw new Response(d.message??'Not available',{status:res.status});return d;}
 export default function Facilities(){const d=useLoaderData<typeof loader>(),{workspace:w,user}=useWorkspace(),api=workspaceApi(w.kind,w.scopeId)+'/facilities';if(d.disabled)return <><PageHeading title="Building operations"/><Panel title="Activation pending"><p>{d.message}</p></Panel></>;
 const buildings=d.buildings.map((b:any)=>({value:b.id,label:b.scheme_name+' / '+b.name}));const building=()=> <Select name="buildingId" label="Authorised building" options={buildings}/>;const ops=d.operations;
 return <><PageHeading title={w.kind==='building'?'Resident building services':w.kind==='council'?'Building activity and oversight':'Building operations'} description="Assigned buildings, shared assets and controlled operational work. Compliance records are evidence tracking, not a professional certification. Emergencies need the appropriate immediate response, not a portal request."/>

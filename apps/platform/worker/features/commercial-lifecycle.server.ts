@@ -301,7 +301,8 @@ export async function commercialLifecycleCommand(
     assert(l.version === d.version, 409, 'LEASE_CHANGED', 'Reload the current lease version.');
     await issuedEvidence(env, l, d.sourceDocumentId);
     const previous = await head(env, l.id);
-    domain(() => validateLeaseTransition(d, previous ? terms(previous) : null));
+    assert(d.effectiveAt && d.startsAt && d.endsAt, 422, 'LEASE_DATES', 'Record effective, commencement and expiry dates for this lease revision.');
+    domain(() => validateLeaseTransition({ ...d, effectiveAt: d.effectiveAt!, startsAt: d.startsAt!, endsAt: d.endsAt! }, previous ? terms(previous) : null));
     const id = uid('clv');
     return commit(
       [

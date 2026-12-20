@@ -128,7 +128,7 @@ export default function RentalApplicationDetail(){
     <TextArea name="reason" label="Reason and authority for hold or release"/></OperationForm>
    <h3>Applicant privacy requests</h3>
    {d.privacyRequests?.length===0?<p className="small">No privacy requests.</p>:d.privacyRequests?.map((p:any)=><div className="panel stack" key={p.id}>
-     <p><strong>{p.kind}</strong> · {p.status} · {new Date(p.createdAt).toLocaleDateString('en-AU')}</p><p className="small">{p.note||'No further details supplied'}</p>
+     <p><strong>{p.kind}</strong> · {p.status} · {new Date(p.createdAt).toLocaleDateString('en-AU', { timeZone: 'Australia/Perth' })}</p><p className="small">{p.note||'No further details supplied'}</p>
      {['requested','in_review'].includes(p.status)&&<>
       <OperationForm endpoint={base+'/privacy/'+p.id} label="Save privacy review"><Select name="status" label="Review result" options={choices(p.kind==='erasure'?['in_review','declined']:['in_review','fulfilled','declined'])}/>
        <TextArea name="note" label="Reason / resolution reference"/></OperationForm>

@@ -1,0 +1,9 @@
+project_id                    = "your-gcp-project-id"
+region                        = "australia-southeast2"
+environment                   = "staging"
+image_uri                     = "australia-southeast2-docker.pkg.dev/your-gcp-project-id/proinspect/platform:staging"
+app_origin                    = "https://staging.proinspect.systems"
+recaptcha_enterprise_site_key = ""
+db_tier                       = "db-f1-micro"
+min_instances                 = 0
+max_instances                 = 5

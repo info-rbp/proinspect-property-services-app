@@ -38,7 +38,7 @@ export async function action({request,context,params}:ActionFunctionArgs){
   return data(res.ok?{ok:true,message:result.message??'Saved for review.'}:
     {error:result.message??'Action declined.',fields:result.fields},{status:res.status});
 }
-const date=(value:string)=>value?new Date(value).toLocaleDateString('en-AU'):'';
+const date=(value:string)=>value?new Date(value).toLocaleDateString('en-AU', { timeZone: 'Australia/Perth' }):'';
 export default function CoLivingOperations(){
   const w=useWorkspace().workspace,root=w.href;
   const {configuration,operations,propertyId}=useLoaderData<typeof loader>() as any;

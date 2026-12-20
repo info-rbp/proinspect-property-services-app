@@ -25,7 +25,7 @@ export default function CommunityUpdates(){
       </div>
       {notices.length?notices.map(n=><section className="panel stack" key={n.id}>
         <div><h2>{n.title}</h2>
-          <p className="small">{new Date(n.created_at).toLocaleDateString('en-AU')}</p>
+          <p className="small">{new Date(n.created_at).toLocaleDateString('en-AU', { timeZone: 'Australia/Perth' })}</p>
         </div>
         <p>{n.message}</p>
         {typeof n.href==='string'&&n.href.startsWith('/')&&!n.href.startsWith('//')&&

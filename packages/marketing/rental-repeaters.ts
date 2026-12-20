@@ -24,6 +24,6 @@ export function parseRepeater(key:keyof typeof REPEATER_FIELDS,value:unknown) {
 /** Lossless display of encrypted repeaters, also used by restricted review and print. */
 export function repeaterSummary(key:keyof typeof REPEATER_FIELDS,value:unknown):Array<[string,string]>{
  const rows=parseRepeater(key,value);
- return rows.map((row,index)=>[(key==='additionalHistory'?'Additional rental history ':'Additional personal reference ')+(index+1),
+ return rows.map((row,index):[string,string]=>[(key==='additionalHistory'?'Additional rental history ':'Additional personal reference ')+(index+1),
   Object.entries(row).filter(([,v])=>v).map(([k,v])=>k.replace(/([A-Z])/g,' $1')+': '+v).join(' · ')]);
 }

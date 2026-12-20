@@ -10,7 +10,7 @@ export default function AgencyManaged(){
  {d.properties.map((p:any)=><section className="panel stack" key={p.propertyId}>
  <h2>{p.address}, {p.suburb} {p.postcode}</h2><p>Managing agency: {p.agencyName}</p>
  <h3>Inspections</h3>{!p.inspections.length&&<p>No inspection details are available.</p>}
- {p.inspections.map((b:any)=><div className="record-row" key={b.reference}><span>{b.service} · {b.reference}</span><span>{new Date(b.starts_at).toLocaleDateString('en-AU')} · {b.status}</span></div>)}
+ {p.inspections.map((b:any)=><div className="record-row" key={b.reference}><span>{b.service} · {b.reference}</span><span>{new Date(b.starts_at).toLocaleDateString('en-AU', { timeZone: 'Australia/Perth' })} · {b.status}</span></div>)}
  <h3>Reports explicitly shared with you</h3>{!p.reports.length&&<p>No final reports have been shared.</p>}
  {p.reports.map((r:any)=><div className="record-row" key={r.id}><span>{r.title}</span><a className="button secondary" href={`/api/my-agency-managed-properties/reports/${r.id}/download`}>Download issued PDF</a></div>)}
  </section>)}</section></main>;

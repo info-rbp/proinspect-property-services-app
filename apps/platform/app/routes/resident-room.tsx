@@ -40,7 +40,7 @@ export default function MyRoom(){
         <h2>Shared-area condition updates</h2>
         {data.sharedInspections?.map(i=><article className="record-row" key={i.id}>
           <div><strong>{i.area}</strong>
-            <p className="small">{new Date(i.inspected_at).toLocaleDateString('en-AU')}</p>
+            <p className="small">{new Date(i.inspected_at).toLocaleDateString('en-AU', { timeZone: 'Australia/Perth' })}</p>
             <p>{i.public_summary}</p>
           </div>
         </article>)}

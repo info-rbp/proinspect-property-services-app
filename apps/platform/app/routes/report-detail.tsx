@@ -116,7 +116,7 @@ function HistoryPanel({history}:{history:any}){
    <p className="small muted">Saved report snapshot compared with an earlier issued, independently approved version. Interpret differences manually; new or changed photographs are not visually analysed.</p>
    {history.choices?.length?<Form method="get" className="form">
     <label>Compare with historical report<select name="baselineReportId" defaultValue={history.selectedBaselineId}>
-     {history.choices.map((r:any)=><option key={r.id} value={r.id}>{r.reportType} · {new Date(r.createdAt).toLocaleDateString('en-AU')} · {r.id}</option>)}
+     {history.choices.map((r:any)=><option key={r.id} value={r.id}>{r.reportType} · {new Date(r.createdAt).toLocaleDateString('en-AU', { timeZone: 'Australia/Perth' })} · {r.id}</option>)}
     </select></label>
     <button className="button secondary">Compare selected report</button>
    </Form>:<p className="small">No earlier issued report is available within this authorised property and tenancy context.</p>}

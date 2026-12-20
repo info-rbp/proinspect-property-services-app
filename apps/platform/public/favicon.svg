@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ProInspect">
+  <rect width="64" height="64" rx="14" fill="#163228"/>
+  <path d="M18 46V18h14.5c6.2 0 10.5 3.6 10.5 9.2 0 5.7-4.3 9.3-10.5 9.3H25V46h-7Zm7-15.6h6.9c2.7 0 4.2-1.2 4.2-3.2 0-2-1.5-3.2-4.2-3.2H25v6.4Z" fill="#f7f5f0"/>
+  <circle cx="46" cy="43" r="5" fill="#c79b5b"/>
+</svg>
