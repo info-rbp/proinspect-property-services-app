@@ -1,0 +1,10 @@
+{
+  "description": "A branded recreation of an application, redesigned with updated visual styling to deliver a cohesive and intuitive user experience.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
