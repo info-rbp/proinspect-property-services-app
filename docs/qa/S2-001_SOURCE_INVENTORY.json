@@ -1,0 +1,5832 @@
+{
+  "schema": "proinspect-s2-001-source-inventory-v1",
+  "inventoryOnly": true,
+  "testExecutionClaims": "none",
+  "notes": [
+    "Routes derive from platform/marketing registries including generated V2 and modular routes.",
+    "API catalogue contains literal dispatches, regex families and dynamic workspace tails; methods marked inspect-handler require explicit method and security review.",
+    "Tests are source files, not evidence of passing results or complete route coverage.",
+    "The React Router catch-all :page and dynamic API handlers may represent multiple concrete requests.",
+    "The imported specialist applications are outside the authoritative application runtime; their coverage belongs to Stage 4."
+  ],
+  "summary": {
+    "platformRoutes": 187,
+    "marketingRoutes": 243,
+    "apiPatterns": 190,
+    "testFiles": 201,
+    "testFileSuites": {
+      "node-unit": 93,
+      "playwright-marketing": 1,
+      "playwright-platform": 38,
+      "postgres-and-node-migration": 10,
+      "python-schema": 25,
+      "runtime-integration": 34
+    },
+    "duplicatePaths": [
+      "platform:/w/:kind/:scopeId"
+    ]
+  },
+  "routes": [
+    {
+      "app": "marketing",
+      "path": "/:page",
+      "module": "routes/information.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/about",
+      "module": "routes/about.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/client",
+      "module": "routes/platform-handoff.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "generated-handoff",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-living/:topic",
+      "module": "routes/co-living-guide.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-living/book-a-co-living-discovery-call",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "4.9",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-living/co-living-set-up/assessment-and-approved-works",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "4.7.2",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-living/co-living-set-up/how-the-set-up-process-works",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "4.7.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-living/co-living-set-up/inventory-and-warranties",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "4.7.4",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-living/co-living-set-up/marketing-and-open-inspections",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "4.7.6",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-living/co-living-set-up/property-readiness",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "4.7.5",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-living/co-living-set-up/purchasing-and-installation",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "4.7.3",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-living/co-living-set-up/tenancy-set-ups-and-move-ins",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "4.7.7",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-living/co-living-set-up",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "4.7",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-living/example-income-changes",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "4.5",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-living/how-we-manage-the-properties",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "4.2.5",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-living/how-we-onboard-co-living-properties",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "4.2.3",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-living/onboarding-process/co-living-onboarding-process",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "4.4.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-living/onboarding-process/how-long-the-process-takes",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "4.4.3",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-living/onboarding-process",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "4.4",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-living/the-proinspect-co-living-offer/eligibility-criteria",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "4.8.4",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-living/the-proinspect-co-living-offer/how-much-it-costs",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "4.8.3",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-living/the-proinspect-co-living-offer/how-the-co-living-offer-works",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "4.8.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-living/the-proinspect-co-living-offer/whats-included",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "4.8.2",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-living/the-proinspect-co-living-offer",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "4.8",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-living/what-is-co-living",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "4.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-living/whats-included-and-fees/co-living/cleaning",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "4.6.1.3",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-living/whats-included-and-fees/co-living/general-maintenance",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "4.6.1.4",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-living/whats-included-and-fees/co-living/marketing",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "4.6.1.6",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-living/whats-included-and-fees/co-living/regular-inspections",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "4.6.1.5",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-living/whats-included-and-fees/co-living/rent-administration",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "4.6.1.7",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-living/whats-included-and-fees/co-living/resident-management",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "4.6.1.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-living/whats-included-and-fees/co-living/utilities-and-charges",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "4.6.1.2",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-living/whats-included-and-fees/co-living/whats-excluded",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "4.6.1.8",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-living/whats-included-and-fees/co-living",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "4.6.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-living/whats-included-and-fees",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "4.6",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-living",
+      "module": "routes/service-overview.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-spaces/book-a-co-space-discovery-call",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "4.9",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-spaces/co-living/how-co-living-works",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "4.2.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-spaces/co-living/how-we-manage-the-properties",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "4.2.5",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-spaces/co-living/how-we-onboard-co-living-properties",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "4.2.3",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-spaces/co-living/the-co-living-set-up-process",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "4.2.4",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-spaces/co-living/what-co-living-includes",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "4.2.2",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-spaces/co-living",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "4.2",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-spaces/co-space-set-up/assessment-and-approved-works",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "4.7.2",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-spaces/co-space-set-up/how-the-set-up-process-works",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "4.7.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-spaces/co-space-set-up/inventory-and-warranties",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "4.7.4",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-spaces/co-space-set-up/marketing-and-open-inspections",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "4.7.6",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-spaces/co-space-set-up/property-readiness",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "4.7.5",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-spaces/co-space-set-up/purchasing-and-installation",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "4.7.3",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-spaces/co-space-set-up/tenancy-set-ups-and-move-ins",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "4.7.7",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-spaces/co-space-set-up",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "4.7",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-spaces/co-working",
+      "module": "routes/co-working.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-spaces/example-income-changes/co-living-income",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "4.5.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-spaces/example-income-changes",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "4.5",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-spaces/onboarding-process/co-living-onboarding-process",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "4.4.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-spaces/onboarding-process/how-long-the-process-takes",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "4.4.3",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-spaces/onboarding-process",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "4.4",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-spaces/the-proinspect-co-space-offer/eligibility-criteria",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "4.8.4",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-spaces/the-proinspect-co-space-offer/how-much-it-costs",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "4.8.3",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-spaces/the-proinspect-co-space-offer/how-the-co-space-offer-works",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "4.8.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-spaces/the-proinspect-co-space-offer/whats-included",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "4.8.2",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-spaces/the-proinspect-co-space-offer",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "4.8",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-spaces/what-are-co-spaces",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "4.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-spaces/whats-included-and-fees/co-living/cleaning",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "4.6.1.3",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-spaces/whats-included-and-fees/co-living/general-maintenance",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "4.6.1.4",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-spaces/whats-included-and-fees/co-living/marketing",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "4.6.1.6",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-spaces/whats-included-and-fees/co-living/regular-inspections",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "4.6.1.5",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-spaces/whats-included-and-fees/co-living/rent-administration",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "4.6.1.7",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-spaces/whats-included-and-fees/co-living/resident-management",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "4.6.1.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-spaces/whats-included-and-fees/co-living/utilities-and-charges",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "4.6.1.2",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-spaces/whats-included-and-fees/co-living/whats-excluded",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "4.6.1.8",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-spaces/whats-included-and-fees/co-living",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "4.6.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-spaces/whats-included-and-fees",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "4.6",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/co-spaces",
+      "module": "routes/v2-alias.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/commercial",
+      "module": "routes/rebuild-landing.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/construction",
+      "module": "routes/rebuild-landing.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/contact-us",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "12",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/contact",
+      "module": "routes/contact.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/example-reports",
+      "module": "routes/example-reports.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/",
+      "module": "routes/home.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-index",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/help-centre",
+      "module": "routes/help-centre.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/how-we-work/:model",
+      "module": "routes/content.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/information/about-us/the-proinspect-difference",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "11.1.4",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/information/about-us/what-we-do",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "11.1.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/information/about-us/where-we-service",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "11.1.3",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/information/about-us/who-we-help",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "11.1.2",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/information/about-us",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "11.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/information/contact-us/book-a-discovery-call",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "11.5.2",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/information/contact-us/contact-us-form",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "11.5.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/information/contact-us",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "11.5",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/information/help-centre/co-living-help-centre",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "11.2.3",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/information/help-centre/co-spaces-help-centre",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "11.2.3",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/information/help-centre/leasing-help-centre",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "11.2.8",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/information/help-centre/maintenance-help-centre",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "11.2.4",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/information/help-centre/residential-help-centre",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "11.2.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/information/help-centre/tenants-help-centre",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "11.2.7",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/information/help-centre",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "11.2",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/information/legal/booking-and-refunds-terms",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "11.4.6",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/information/legal/disclosure-on-services",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "11.4.3",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/information/legal/engagement-terms-and-conditions",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "11.4.4",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/information/legal/privacy-policy",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "11.4.2",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/information/legal/subscription-terms",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "11.4.5",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/information/legal/website-terms",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "11.4.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/information/legal",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "11.4",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/information/resources/co-living-resources",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "11.3.3",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/information/resources/co-spaces-resources",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "11.3.3",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/information/resources/maintenance-resources",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "11.3.4",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/information/resources/residential-resources",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "11.3.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/information/resources/tenants-resources",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "11.3.7",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/information/resources",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "11.3",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/information",
+      "module": "routes/rebuild-landing.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/leasing/advertised-properties/co-living-listing-filter",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "9.1.3",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/leasing/advertised-properties/residential-listing-filter",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "9.1.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/leasing/advertised-properties",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "9.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/leasing/applications/co-living-applications",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "9.4.3",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/leasing/applications/co-space-applications",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "9.4.3",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/leasing/applications/residential-applications",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "9.4.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/leasing/applications",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "9.4",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/leasing/individual-property-details",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "9.2",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/leasing/inspection-registration",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "9.3",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/leasing",
+      "module": "routes/leasing-index.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/maintenance/client-maintenance-requests",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "5.5",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/maintenance/fit-out-and-refurbishments",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "5.4",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/maintenance/how-property-care-works",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "5.2",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/maintenance/insurance-claims",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "5.3",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/maintenance/maintenance-solutions",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "5.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/maintenance/residential-refurbishments",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "5.4",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/maintenance/tenant-maintenance-requests",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "5.6",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/maintenance",
+      "module": "routes/service-overview.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/modular",
+      "module": "routes/rebuild-landing.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/open-home/check-in",
+      "module": "routes/platform-handoff.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "generated-handoff",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/properties-for-lease/:kind/:slug",
+      "module": "routes/public-listing-detail.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/properties-for-lease/:kind",
+      "module": "routes/leasing-sector.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/properties-for-lease",
+      "module": "routes/leasing-index.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/rental-application/recover",
+      "module": "routes/platform-handoff.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "generated-handoff",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential-property-support",
+      "module": "routes/residential-support.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/access-control/key-auditing",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.6.4",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/access-control/key-safe-installation",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.6.2",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/access-control/locksmith-services",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.6.3",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/access-control/offsite-key-storage-and-management",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.6.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/access-control",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "2.6",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/bonds-administration/joint-application-for-disposal-of-security-bond",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.8.3",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/bonds-administration/lodgement-of-security-bond-money",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.8.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/bonds-administration/management-of-bonds-disputes",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.8.4",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/bonds-administration/variation-of-security-bond-money",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.8.2",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/bonds-administration",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "2.8",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/everything-else/abandonment-of-goods",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.10.3",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/everything-else/eviction-support-and-management",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.10.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/everything-else/legal-referral-and-assistance",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.10.2",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/everything-else",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "2.10",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/exit-inspections/bonds-management-for-exits",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.7.3",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/exit-inspections/exit-inspection",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "2.7.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/exit-inspections/exit-inspections-with-outgoing-tenants",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.7.2",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/exit-inspections",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "2.7",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/forms-and-notices/bonds/joint-disposal-of-security-bond",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.9.5.3",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/forms-and-notices/bonds/lodgement-of-security-bond-money",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.9.5.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/forms-and-notices/bonds/variation-of-security-bond-money",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.9.5.2",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/forms-and-notices/bonds",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.9.5",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/forms-and-notices/breach-notices/form-20-notice-to-tenant-of-breach-of-agreement-other-than-failure-to-pay-rent",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.9.3.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/forms-and-notices/breach-notices/form-21-breach-notice-for-non-payment-of-rent",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.9.3.2",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/forms-and-notices/breach-notices",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.9.3",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/forms-and-notices/ending-a-tenancy/form-12-notice-to-tenant-of-abandonment-of-premises",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.9.6.6",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/forms-and-notices/ending-a-tenancy/form-13-notice-of-termination-to-tenant-if-premises-abandoned",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.9.6.7",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/forms-and-notices/ending-a-tenancy/form-1a-notice-of-termination-for-non-payment-of-rent",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.9.6.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/forms-and-notices/ending-a-tenancy/form-1b-notice-of-termination-for-non-payment-of-rent",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.9.6.2",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/forms-and-notices/ending-a-tenancy/form-1c-notice-of-termination",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.9.6.3",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/forms-and-notices/ending-a-tenancy/form-3-notice-as-to-disposal-of-goods",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.9.6.5",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/forms-and-notices/ending-a-tenancy/form-cp2-notice-to-former-tenant-as-to-disposal-of-goods",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.9.6.4",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/forms-and-notices/ending-a-tenancy",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.9.6",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/forms-and-notices/pets-and-modification/form-24-request-to-lessor-to-affix-furniture",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.9.4.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/forms-and-notices/pets-and-modification/form-25-pet-request",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.9.4.2",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/forms-and-notices/pets-and-modification/form-26-minor-modification-request",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.9.4.3",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/forms-and-notices/pets-and-modification/form-27-request-to-landlord-lessor-make-major-modification",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.9.4.4",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/forms-and-notices/pets-and-modification/form-28-request-to-tenant-make-modification",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.9.4.5",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/forms-and-notices/pets-and-modification",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.9.4",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/forms-and-notices/property-condition-report-rent-increase-and-other-general-forms/form-10-notice-to-tenant-of-rent-increase-except-for-rent-calculated-by-tenants-income",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.9.2.2",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/forms-and-notices/property-condition-report-rent-increase-and-other-general-forms/form-11-notice-to-tenant-of-rent-increase-calculated-by-tenants-income",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.9.2.3",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/forms-and-notices/property-condition-report-rent-increase-and-other-general-forms/form-19-notice-of-proposed-entry-to-premises",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.9.2.4",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/forms-and-notices/property-condition-report-rent-increase-and-other-general-forms/variation-of-security-bond-money",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "2.9.2.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/forms-and-notices/property-condition-report-rent-increase-and-other-general-forms",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.9.2",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/forms-and-notices/starting-a-tenancy/form-18-application-to-rent-residential-premises",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.9.1.3",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/forms-and-notices/starting-a-tenancy/form-18a-written-notice-about-use-of-tenancy-database",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.9.1.4",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/forms-and-notices/starting-a-tenancy/form-1aa-residential-tenancy-agreement",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.9.1.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/forms-and-notices/starting-a-tenancy/lodgement-of-security-bond-money",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "2.9.1.2",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/forms-and-notices/starting-a-tenancy",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.9.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/forms-and-notices",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.9",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/leasing-support/application-support/application-set-up-and-hosting",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.4.1.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/leasing-support/application-support/tenant-reference-checks",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.4.1.2",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/leasing-support/application-support",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.4.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/leasing-support/residential-tenancy-agreement",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.4.2",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/leasing-support/tenant-move-in-and-handover-support",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.4.3",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/leasing-support",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "2.4",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/maintenance-management/contractor-attendance",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "2.5.2",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/maintenance-management/insurance-claims-management",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.5.4",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/maintenance-management/maintenance-completion-inspection",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "2.5.3",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/maintenance-management/maintenance-support",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "2.5.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/maintenance-management/residential-care-maintenance-support",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.5.5",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/maintenance-management",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "2.5",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/open-homes/open-homes",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.3.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/open-homes/private-open-homes",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.3.2",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/open-homes/property-marketing",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.3.6",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/open-homes/property-photography",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.3.4",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/open-homes/vacant-property-checks",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.3.5",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/open-homes/video-walkthrough",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.3.3",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/open-homes",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "2.3",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/proinspect-residential-offering",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "2.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/property-inspections/exit-inspection",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "2.2.6",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/property-inspections/follow-up-routine-inspections",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "2.2.5",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/property-inspections/pre-leasing-condition-inspection",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.2.4",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/property-inspections/property-condition-report",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "2.2.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/property-inspections/property-inventory-report",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.2.3",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/property-inspections/routine-inspections",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "2.2.2",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/property-inspections",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "2.2",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/services/:category",
+      "module": "routes/residential-service-category.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/services",
+      "module": "routes/residential-services.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/subscription-offers/residential-inspection-subscription",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "2.11.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/subscription-offers/residential-outsource-subscription",
+      "module": "routes/v2-alias.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-alias",
+      "ref": "2.11.2",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/subscription-offers/residential-tailored-solutions",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.11.3",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/subscription-offers",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "2.11",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential/subscriptions",
+      "module": "routes/residential-subscriptions.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/residential",
+      "module": "routes/service-overview.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/resources/:guide",
+      "module": "routes/content.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/resources",
+      "module": "routes/resources.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/robots.txt",
+      "module": "routes/robots.ts",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/roomshare/:topic",
+      "module": "routes/roomshare.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/roomshare",
+      "module": "routes/roomshare.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/sectors/:sector",
+      "module": "routes/sector-redirect.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/service-finder",
+      "module": "routes/service-finder.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/services/:slug",
+      "module": "routes/service.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/services/category/:family",
+      "module": "routes/content.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/services",
+      "module": "routes/services.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/signin",
+      "module": "routes/platform-handoff.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "generated-handoff",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/sitemap.xml",
+      "module": "routes/sitemap.ts",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/strata",
+      "module": "routes/service-overview.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/student-living",
+      "module": "routes/service-overview.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/subscriptions/:topic",
+      "module": "routes/website-subscriptions.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/subscriptions",
+      "module": "routes/website-subscriptions.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/tenants/inspection-guidance",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "8.2",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/tenants/tenant-assistance",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "8.1",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/tenants/tenant-requests",
+      "module": "routes/v2-page.tsx",
+      "source": "packages/marketing/public-sitemap-v2.ts",
+      "origin": "generated-v2-review",
+      "ref": "8.3",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/tenants",
+      "module": "routes/tenants.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/who-we-help/:audience",
+      "module": "routes/audience.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "marketing",
+      "path": "/who-we-help",
+      "module": "routes/who-we-help.tsx",
+      "source": "apps/marketing/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "marketing-site"
+    },
+    {
+      "app": "platform",
+      "path": "/:page",
+      "module": "../../marketing/app/routes/information.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/about",
+      "module": "../../marketing/app/routes/about.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/account",
+      "module": "routes/account.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/agency-managed",
+      "module": "routes/agency-managed.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/auth/complete",
+      "module": "routes/auth-complete.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "identity-and-onboarding"
+    },
+    {
+      "app": "platform",
+      "path": "/auth/staging",
+      "module": "routes/staging-signin.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "identity-and-onboarding"
+    },
+    {
+      "app": "platform",
+      "path": "/book/:serviceId?",
+      "module": "routes/booking-intent.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "booking-and-guest"
+    },
+    {
+      "app": "platform",
+      "path": "/book/subscriber/:serviceId?",
+      "module": "routes/subscriber-intent.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "booking-and-guest"
+    },
+    {
+      "app": "platform",
+      "path": "/client",
+      "module": "routes/client-entry.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "identity-and-onboarding"
+    },
+    {
+      "app": "platform",
+      "path": "/co-living/:topic",
+      "module": "../../marketing/app/routes/co-living-guide.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/co-living",
+      "module": "../../marketing/app/routes/service-overview.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/co-spaces/co-working",
+      "module": "../../marketing/app/routes/co-working.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/co-spaces",
+      "module": "../../marketing/app/routes/rebuild-landing.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/commercial-application/:token",
+      "module": "../../marketing/app/routes/commercial-application.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "rental-and-leasing"
+    },
+    {
+      "app": "platform",
+      "path": "/commercial-application/recipient/:token",
+      "module": "../../marketing/app/routes/commercial-recipient.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "rental-and-leasing"
+    },
+    {
+      "app": "platform",
+      "path": "/commercial-application/recover",
+      "module": "../../marketing/app/routes/commercial-recover.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "rental-and-leasing"
+    },
+    {
+      "app": "platform",
+      "path": "/commercial",
+      "module": "../../marketing/app/routes/rebuild-landing.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/construction",
+      "module": "../../marketing/app/routes/rebuild-landing.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/contact",
+      "module": "routes/public-contact.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/example-reports",
+      "module": "../../marketing/app/routes/example-reports.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/",
+      "module": "routes/prelaunch.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-index",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/guest/book/:serviceId?",
+      "module": "routes/retired-guest-entry.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "booking-and-guest"
+    },
+    {
+      "app": "platform",
+      "path": "/guest/checkout-result",
+      "module": "routes/guest-checkout-result.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "booking-and-guest"
+    },
+    {
+      "app": "platform",
+      "path": "/guest/manage",
+      "module": "routes/guest-manage.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "booking-and-guest"
+    },
+    {
+      "app": "platform",
+      "path": "/guest/quote",
+      "module": "routes/guest-quote.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "booking-and-guest"
+    },
+    {
+      "app": "platform",
+      "path": "/guest/request/:serviceCode",
+      "module": "routes/retired-guest-request.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "booking-and-guest"
+    },
+    {
+      "app": "platform",
+      "path": "/guest/request/manage",
+      "module": "routes/v4-request-manage.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "booking-and-guest"
+    },
+    {
+      "app": "platform",
+      "path": "/guest/request/quote",
+      "module": "routes/v4-request-quote.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "booking-and-guest"
+    },
+    {
+      "app": "platform",
+      "path": "/guest/request/verify",
+      "module": "routes/v4-request-verify.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "booking-and-guest"
+    },
+    {
+      "app": "platform",
+      "path": "/guest/services",
+      "module": "routes/v4-services.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "booking-and-guest"
+    },
+    {
+      "app": "platform",
+      "path": "/guest/verify",
+      "module": "routes/guest-verify.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "booking-and-guest"
+    },
+    {
+      "app": "platform",
+      "path": "/help-centre",
+      "module": "../../marketing/app/routes/help-centre.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/how-we-work/:model",
+      "module": "../../marketing/app/routes/content.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/information",
+      "module": "../../marketing/app/routes/rebuild-landing.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/invitations/accept",
+      "module": "routes/invitation.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "identity-and-onboarding"
+    },
+    {
+      "app": "platform",
+      "path": "/leasing",
+      "module": "../../marketing/app/routes/leasing-index.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/legal/documents/:documentId",
+      "module": "routes/legal-document.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/maintenance",
+      "module": "../../marketing/app/routes/service-overview.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/modular/buy-to-rent-with-proinspect",
+      "module": "../../marketing/app/routes/v2-page.tsx",
+      "source": "packages/marketing/modular-release.ts",
+      "origin": "generated-modular",
+      "ref": "7.6",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/modular/enquire-now",
+      "module": "../../marketing/app/routes/v2-alias.tsx",
+      "source": "packages/marketing/modular-release.ts",
+      "origin": "generated-modular-alias",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/modular/how-modular-works-with-proinspect",
+      "module": "../../marketing/app/routes/v2-page.tsx",
+      "source": "packages/marketing/modular-release.ts",
+      "origin": "generated-modular",
+      "ref": "7.5",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/modular/modular-designs/avon-range",
+      "module": "../../marketing/app/routes/v2-page.tsx",
+      "source": "packages/marketing/modular-release.ts",
+      "origin": "generated-modular",
+      "ref": "7.2.7",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/modular/modular-designs/banksia",
+      "module": "../../marketing/app/routes/v2-page.tsx",
+      "source": "packages/marketing/modular-release.ts",
+      "origin": "generated-modular",
+      "ref": "7.2.6",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/modular/modular-designs/baronia-display",
+      "module": "../../marketing/app/routes/v2-page.tsx",
+      "source": "packages/marketing/modular-release.ts",
+      "origin": "generated-modular",
+      "ref": "7.2.1",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/modular/modular-designs/custom-designed-homes",
+      "module": "../../marketing/app/routes/v2-page.tsx",
+      "source": "packages/marketing/modular-release.ts",
+      "origin": "generated-modular",
+      "ref": "7.2.9",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/modular/modular-designs/farmhouse",
+      "module": "../../marketing/app/routes/v2-page.tsx",
+      "source": "packages/marketing/modular-release.ts",
+      "origin": "generated-modular",
+      "ref": "7.2.8",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/modular/modular-designs/grasslands",
+      "module": "../../marketing/app/routes/v2-page.tsx",
+      "source": "packages/marketing/modular-release.ts",
+      "origin": "generated-modular",
+      "ref": "7.2.5",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/modular/modular-designs/iris-retreat",
+      "module": "../../marketing/app/routes/v2-page.tsx",
+      "source": "packages/marketing/modular-release.ts",
+      "origin": "generated-modular",
+      "ref": "7.2.4",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/modular/modular-designs/petunia",
+      "module": "../../marketing/app/routes/v2-page.tsx",
+      "source": "packages/marketing/modular-release.ts",
+      "origin": "generated-modular",
+      "ref": "7.2.2",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/modular/modular-designs/swan-river-daisy",
+      "module": "../../marketing/app/routes/v2-page.tsx",
+      "source": "packages/marketing/modular-release.ts",
+      "origin": "generated-modular",
+      "ref": "7.2.3",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/modular/modular-designs",
+      "module": "../../marketing/app/routes/v2-page.tsx",
+      "source": "packages/marketing/modular-release.ts",
+      "origin": "generated-modular",
+      "ref": "7.2",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/modular/modular-information/building-permit-application",
+      "module": "../../marketing/app/routes/v2-page.tsx",
+      "source": "packages/marketing/modular-release.ts",
+      "origin": "generated-modular",
+      "ref": "7.4.1",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/modular/modular-information",
+      "module": "../../marketing/app/routes/v2-page.tsx",
+      "source": "packages/marketing/modular-release.ts",
+      "origin": "generated-modular",
+      "ref": "7.4",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/modular/the-modular-construction-process",
+      "module": "../../marketing/app/routes/v2-page.tsx",
+      "source": "packages/marketing/modular-release.ts",
+      "origin": "generated-modular",
+      "ref": "7.3",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/modular/what-is-modular-construction",
+      "module": "../../marketing/app/routes/v2-page.tsx",
+      "source": "packages/marketing/modular-release.ts",
+      "origin": "generated-modular",
+      "ref": "7.1",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/modular",
+      "module": "../../marketing/app/routes/rebuild-landing.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/my-properties",
+      "module": "routes/combined-properties.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/onboarding",
+      "module": "routes/onboarding.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "identity-and-onboarding"
+    },
+    {
+      "app": "platform",
+      "path": "/open-home/check-in",
+      "module": "../../marketing/app/routes/open-home-check-in.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "rental-and-leasing"
+    },
+    {
+      "app": "platform",
+      "path": "/open-home/report/:sessionId",
+      "module": "routes/open-home-report.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "rental-and-leasing"
+    },
+    {
+      "app": "platform",
+      "path": "/organisation",
+      "module": "routes/organisation.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "identity-and-onboarding"
+    },
+    {
+      "app": "platform",
+      "path": "/owner-decisions",
+      "module": "routes/owner-decisions.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/owner-invitation",
+      "module": "routes/owner-invitation.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/properties-for-lease/:kind/:slug/apply",
+      "module": "../../marketing/app/routes/rental-start.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "rental-and-leasing"
+    },
+    {
+      "app": "platform",
+      "path": "/properties-for-lease/:kind/:slug",
+      "module": "../../marketing/app/routes/leasing-property.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "rental-and-leasing"
+    },
+    {
+      "app": "platform",
+      "path": "/properties-for-lease/:kind",
+      "module": "../../marketing/app/routes/leasing-sector.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "rental-and-leasing"
+    },
+    {
+      "app": "platform",
+      "path": "/properties-for-lease/cancel/:token",
+      "module": "../../marketing/app/routes/leasing-cancel.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "rental-and-leasing"
+    },
+    {
+      "app": "platform",
+      "path": "/properties-for-lease/commercial/:slug/apply",
+      "module": "../../marketing/app/routes/commercial-start.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "rental-and-leasing"
+    },
+    {
+      "app": "platform",
+      "path": "/properties-for-lease",
+      "module": "../../marketing/app/routes/leasing-index.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "rental-and-leasing"
+    },
+    {
+      "app": "platform",
+      "path": "/rental-application/:token",
+      "module": "../../marketing/app/routes/rental-application.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "rental-and-leasing"
+    },
+    {
+      "app": "platform",
+      "path": "/rental-application/recover",
+      "module": "../../marketing/app/routes/rental-recover.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "rental-and-leasing"
+    },
+    {
+      "app": "platform",
+      "path": "/rental-package/:token",
+      "module": "../../marketing/app/routes/rental-package.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "rental-and-leasing"
+    },
+    {
+      "app": "platform",
+      "path": "/rental-recipient/verify/:token",
+      "module": "../../marketing/app/routes/rental-recipient-verify.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "rental-and-leasing"
+    },
+    {
+      "app": "platform",
+      "path": "/residential-property-support",
+      "module": "../../marketing/app/routes/residential-support.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/residential/services/:category",
+      "module": "../../marketing/app/routes/residential-service-category.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/residential/services",
+      "module": "../../marketing/app/routes/residential-services.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/residential/subscriptions",
+      "module": "../../marketing/app/routes/residential-subscriptions.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/residential",
+      "module": "../../marketing/app/routes/service-overview.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/resources/:guide",
+      "module": "../../marketing/app/routes/content.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/resources",
+      "module": "../../marketing/app/routes/resources.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/robots.txt",
+      "module": "../../marketing/app/routes/robots.ts",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/roomshare/:topic",
+      "module": "../../marketing/app/routes/roomshare.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/roomshare",
+      "module": "../../marketing/app/routes/roomshare.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/sectors/:sector",
+      "module": "../../marketing/app/routes/sector-redirect.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/service-finder",
+      "module": "../../marketing/app/routes/service-finder.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/services/:slug",
+      "module": "../../marketing/app/routes/service.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/services/category/:family",
+      "module": "../../marketing/app/routes/content.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/services",
+      "module": "../../marketing/app/routes/services.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/signin",
+      "module": "routes/signin.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "identity-and-onboarding"
+    },
+    {
+      "app": "platform",
+      "path": "/signout",
+      "module": "routes/signout.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "identity-and-onboarding"
+    },
+    {
+      "app": "platform",
+      "path": "/signup",
+      "module": "routes/signup.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "identity-and-onboarding"
+    },
+    {
+      "app": "platform",
+      "path": "/sitemap.xml",
+      "module": "../../marketing/app/routes/sitemap.ts",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/start",
+      "module": "routes/start.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "identity-and-onboarding"
+    },
+    {
+      "app": "platform",
+      "path": "/strata",
+      "module": "../../marketing/app/routes/service-overview.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/student-living",
+      "module": "../../marketing/app/routes/service-overview.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/subscriptions/:topic",
+      "module": "../../marketing/app/routes/website-subscriptions.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/subscriptions",
+      "module": "../../marketing/app/routes/website-subscriptions.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/tenants",
+      "module": "../../marketing/app/routes/tenants.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/account-services",
+      "module": "routes/account-services.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/account-tags",
+      "module": "routes/account-tags.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/administration",
+      "module": "routes/administration.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/agency-administration",
+      "module": "routes/agency-administration.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/amenities",
+      "module": "routes/amenities.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/asset-compliance",
+      "module": "routes/v2-estates.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/billing",
+      "module": "routes/billing.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/bond-review-queue",
+      "module": "routes/bond-review-queue.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/book/:serviceId?",
+      "module": "routes/book.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/booking-changes",
+      "module": "routes/booking-changes.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/bookings",
+      "module": "routes/bookings.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/building-communications",
+      "module": "routes/building-communications.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/co-living-onboardings/:projectId",
+      "module": "routes/co-living-onboarding-detail.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/co-living-onboardings",
+      "module": "routes/co-living-onboardings.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/co-living",
+      "module": "routes/co-living-directory.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/commercial-applications/:applicationId",
+      "module": "routes/commercial-application-detail.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/commercial-applications",
+      "module": "routes/commercial-applications.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/commercial-leases",
+      "module": "routes/commercial-operations.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/commercial-occupancies",
+      "module": "routes/commercial-occupancies.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/community",
+      "module": "routes/community-updates.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/confidential/:caseId",
+      "module": "routes/confidential-case.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/confidential",
+      "module": "routes/confidential.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/contractor-payments",
+      "module": "routes/contractor-payments.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/council-appointments",
+      "module": "routes/council-appointments.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/document-operations",
+      "module": "routes/document-operations.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/document-requests/:documentRequestId",
+      "module": "routes/document-request.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/documents",
+      "module": "routes/documents.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/enquiries/:enquiryId",
+      "module": "routes/enquiry.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/enquiries",
+      "module": "routes/enquiries.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/enterprise-intelligence",
+      "module": "routes/v2-intelligence.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/experience-settings",
+      "module": "routes/experience-settings.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/facilities",
+      "module": "routes/facilities.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/finance",
+      "module": "routes/finance.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/guest-orders",
+      "module": "routes/guest-orders.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/inspections",
+      "module": "routes/inspections.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/integrations",
+      "module": "routes/integrations.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/leasing",
+      "module": "routes/leasing-administration.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/legal-administration",
+      "module": "routes/legal-administration.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/maintenance-delivery",
+      "module": "routes/v2-maintenance.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/market-packs",
+      "module": "routes/v2-sectors.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/my-room",
+      "module": "routes/resident-room.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/notifications",
+      "module": "routes/notifications.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/occupant-premises",
+      "module": "routes/occupant-premises.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/occupant-requests",
+      "module": "routes/occupant-requests.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/open-home-checkins",
+      "module": "routes/open-home-checkins.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/outsourcing",
+      "module": "routes/agency-outsourcing.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/owner-invitations",
+      "module": "routes/owner-invitations.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/portfolio",
+      "module": "routes/portfolio.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/pricing-administration",
+      "module": "routes/pricing-administration.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/properties/:propertyId/co-living/operations",
+      "module": "routes/co-living-operations.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/properties/:propertyId/co-living",
+      "module": "routes/co-living.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/properties/:propertyId",
+      "module": "routes/property.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/properties",
+      "module": "routes/properties.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/records/:collection?",
+      "module": "routes/records.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/release-readiness",
+      "module": "routes/release-readiness.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/rental-applications/:applicationId/print",
+      "module": "routes/rental-application-print.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/rental-applications/:applicationId",
+      "module": "routes/rental-application-detail.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/rental-applications",
+      "module": "routes/rental-applications.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/reporting",
+      "module": "routes/reporting.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/reports/:reportId/annotations",
+      "module": "routes/report-annotations.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/reports/:reportId",
+      "module": "routes/report-detail.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/reports",
+      "module": "routes/reports.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/requests/:requestId",
+      "module": "routes/request-detail.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/requests",
+      "module": "routes/requests.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/resident-invitations",
+      "module": "routes/resident-invitations.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/schemes/:schemeId",
+      "module": "routes/scheme.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/schemes",
+      "module": "routes/schemes.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/service-agreements",
+      "module": "routes/v2-agreements.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/service-area/:area",
+      "module": "routes/client-sector.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/services",
+      "module": "routes/services.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/stripe-subscribe/:propertyId",
+      "module": "routes/stripe-subscribe.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/team",
+      "module": "routes/team.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/tenancies/:tenancyId/bonds",
+      "module": "routes/tenancy-bonds.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/tenancies/:tenancyId/rent-routing",
+      "module": "routes/rent-routing.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/tenancies/:tenancyId/wa-forms/:caseId",
+      "module": "routes/wa-form-case.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/tenancies/:tenancyId/wa-forms",
+      "module": "routes/wa-residential-forms.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/tenancies/:tenancyId",
+      "module": "routes/tenancy-detail.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/tenancies",
+      "module": "routes/tenancies.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/v2-business",
+      "module": "routes/v2-business.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/v4-service-requests",
+      "module": "routes/v4-service-requests.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/wa-form-queue",
+      "module": "routes/wa-form-queue.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/wa-form-templates",
+      "module": "routes/wa-form-templates.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/work-orders/:workOrderId",
+      "module": "routes/work-order-detail.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId/work-orders",
+      "module": "routes/work-orders.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId",
+      "module": "routes/overview.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-index",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/w/:kind/:scopeId",
+      "module": "routes/workspace.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
+      "path": "/who-we-help/:audience",
+      "module": "../../marketing/app/routes/audience.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/who-we-help",
+      "module": "../../marketing/app/routes/who-we-help.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "platform-public"
+    },
+    {
+      "app": "platform",
+      "path": "/workspaces",
+      "module": "routes/workspaces.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "identity-and-onboarding"
+    }
+  ],
+  "api": [
+    {
+      "source": "apps/platform/node/google/application.mjs",
+      "pattern": "/internal/adapters/check",
+      "kind": "google-internal",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/node/google/application.mjs",
+      "pattern": "/internal/jobs/daily",
+      "kind": "google-internal",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/node/google/application.mjs",
+      "pattern": "/internal/jobs/events",
+      "kind": "google-internal",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/node/google/application.mjs",
+      "pattern": "/internal/jobs/outbox",
+      "kind": "google-internal",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/account/sessions/revoke",
+      "kind": "exact",
+      "method": "POST"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/account",
+      "kind": "exact",
+      "method": "GET"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/account",
+      "kind": "exact",
+      "method": "POST"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/agency-owner-invitations/claim",
+      "kind": "exact",
+      "method": "POST"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/agency-owner-invitations",
+      "kind": "exact",
+      "method": "GET"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/auth/complete",
+      "kind": "exact",
+      "method": "POST"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/auth/signout",
+      "kind": "exact",
+      "method": "POST"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/auth/start",
+      "kind": "exact",
+      "method": "POST"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/catalogue",
+      "kind": "exact",
+      "method": "GET"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/guest/availability",
+      "kind": "exact",
+      "method": "GET"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/guest/checkout",
+      "kind": "exact",
+      "method": "POST"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/guest/manage",
+      "kind": "exact",
+      "method": "POST"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/guest/prices",
+      "kind": "exact",
+      "method": "GET"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/guest/quote",
+      "kind": "exact",
+      "method": "GET"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/guest/quote",
+      "kind": "exact",
+      "method": "POST"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/guest/report",
+      "kind": "exact",
+      "method": "GET"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/guest/requests",
+      "kind": "exact",
+      "method": "POST"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/guest/status",
+      "kind": "exact",
+      "method": "GET"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/guest/verify",
+      "kind": "exact",
+      "method": "POST"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/health",
+      "kind": "exact",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/integrations/property-report-tool/ingest",
+      "kind": "exact",
+      "method": "POST"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/integrations/report-tool/callback",
+      "kind": "exact",
+      "method": "POST"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/internal/commercial-document-scan",
+      "kind": "exact",
+      "method": "POST"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/internal/rental-document-scan",
+      "kind": "exact",
+      "method": "POST"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/invitations/accept",
+      "kind": "exact",
+      "method": "POST"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/invitations/preview",
+      "kind": "exact",
+      "method": "GET"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/legal/requirements",
+      "kind": "exact",
+      "method": "GET"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/my-agency-managed-properties",
+      "kind": "exact",
+      "method": "GET"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/my-approvals",
+      "kind": "exact",
+      "method": "GET"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/onboarding",
+      "kind": "exact",
+      "method": "POST"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/organisation-applications",
+      "kind": "exact",
+      "method": "GET"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/organisation-applications",
+      "kind": "exact",
+      "method": "POST"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/owner-portfolio",
+      "kind": "exact",
+      "method": "GET"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/public/enquiries",
+      "kind": "exact",
+      "method": "POST"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/public/leasing",
+      "kind": "exact",
+      "method": "GET"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/public/open-home/sessions",
+      "kind": "exact",
+      "method": "GET"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/session",
+      "kind": "exact",
+      "method": "GET"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/staff/agency-outsourcing",
+      "kind": "exact",
+      "method": "GET"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/staff/calendar-diagnostic",
+      "kind": "exact",
+      "method": "GET"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/staff/calendar-sync/*",
+      "kind": "prefix",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/staff/calendar-sync",
+      "kind": "exact",
+      "method": "GET"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/staff/guest-orders",
+      "kind": "exact",
+      "method": "GET"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/staff/legal",
+      "kind": "exact",
+      "method": "GET"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/staff/open-home-checkins/settings",
+      "kind": "exact",
+      "method": "POST"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/staff/open-home-checkins",
+      "kind": "exact",
+      "method": "GET"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/staff/pricing",
+      "kind": "exact",
+      "method": "GET"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/staff/release-readiness",
+      "kind": "exact",
+      "method": "GET"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/stripe/subscription-checkout",
+      "kind": "exact",
+      "method": "POST"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/v4/catalogue",
+      "kind": "exact",
+      "method": "GET"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/v4/requests/cancel",
+      "kind": "exact",
+      "method": "POST"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/v4/requests/quote/accept",
+      "kind": "exact",
+      "method": "POST"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/v4/requests/quote",
+      "kind": "exact",
+      "method": "GET"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/v4/requests/status",
+      "kind": "exact",
+      "method": "GET"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/v4/requests/verify",
+      "kind": "exact",
+      "method": "POST"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/v4/requests",
+      "kind": "exact",
+      "method": "POST"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/v4/staff/requests",
+      "kind": "exact",
+      "method": "GET"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/w/:kind/:scopeId/*",
+      "kind": "workspace-dispatch",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/webhooks/stripe/connect-platform",
+      "kind": "exact",
+      "method": "POST"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/webhooks/stripe/connect-recipients",
+      "kind": "exact",
+      "method": "POST"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/webhooks/stripe/residential-live",
+      "kind": "exact",
+      "method": "POST"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "/api/webhooks/stripe",
+      "kind": "exact",
+      "method": "POST"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "regex:/^\\/api\\/client-accounts\\/([a-zA-Z0-9_-]+)\\/service-interests$/",
+      "kind": "regex",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "regex:/^\\/api\\/documents\\/([a-zA-Z0-9_-]+)\\/download$/",
+      "kind": "regex",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "regex:/^\\/api\\/internal\\/commercial-referrals\\/([a-f0-9]{64})(?:\\/documents\\/([a-zA-Z0-9_-]{3,100}))?$/",
+      "kind": "regex",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "regex:/^\\/api\\/legal\\/documents\\/([a-zA-Z0-9_-]+)$/",
+      "kind": "regex",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "regex:/^\\/api\\/my-agency-managed-properties\\/reports\\/([a-zA-Z0-9_-]+)\\/download$/",
+      "kind": "regex",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "regex:/^\\/api\\/my-approvals\\/([a-zA-Z0-9_-]+)$/",
+      "kind": "regex",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "regex:/^\\/api\\/open-home\\/report\\/([a-zA-Z0-9_-]+)(\\.csv)?$/",
+      "kind": "regex",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "regex:/^\\/api\\/public\\/leasing\\/cancel\\/([a-f0-9]{64})$/",
+      "kind": "regex",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "regex:/^\\/api\\/public\\/leasing\\/photos\\/([a-zA-Z0-9_-]+)(?:\\/(cover))?$/",
+      "kind": "regex",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "regex:/^\\/api\\/public\\/rental-package\\/([a-f0-9]{64})\\/documents\\/(rtd_[a-zA-Z0-9_-]+)$/",
+      "kind": "regex",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "regex:/^\\/api\\/public\\/rental-recipient\\/verify\\/[a-f0-9]{64}$/",
+      "kind": "regex",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "regex:/^\\/api\\/staff\\/agency-billing\\/(record-work|prepare-statement|approve-statement)$/",
+      "kind": "regex",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "regex:/^\\/api\\/staff\\/agency-outsourcing\\/(grant-owner|draft-agreement|set-rate|approve-agreement)$/",
+      "kind": "regex",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "regex:/^\\/api\\/staff\\/commercial-applications(?:\\/(.*))?$/",
+      "kind": "regex",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "regex:/^\\/api\\/staff\\/guest-orders\\/([a-zA-Z0-9_-]+)\\/(quote|review)$/",
+      "kind": "regex",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "regex:/^\\/api\\/staff\\/leasing(?:\\/(.*))?$/",
+      "kind": "regex",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "regex:/^\\/api\\/staff\\/legal\\/(draft|approve|withdraw)$/",
+      "kind": "regex",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "regex:/^\\/api\\/staff\\/pricing\\/(draft|approve|withdraw)$/",
+      "kind": "regex",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "regex:/^\\/api\\/staff\\/release-approvals\\/(request|approve|reject|revoke)$/",
+      "kind": "regex",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "regex:/^\\/api\\/staff\\/rental-applications(?:\\/(.*))?$/",
+      "kind": "regex",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "regex:/^\\/api\\/staff\\/work-orders\\/([a-zA-Z0-9_-]+)\\/property-report-tool$/",
+      "kind": "regex",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "regex:/^\\/api\\/v4\\/catalogue\\/((?:RES|COM)-\\d{3})$/",
+      "kind": "regex",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "regex:/^\\/api\\/v4\\/staff\\/requests\\/([a-zA-Z0-9_-]+)$/",
+      "kind": "regex",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/api.ts",
+      "pattern": "regex:/^\\/api\\/w\\/([a-z-]+)\\/([a-zA-Z0-9_-]+)(?:\\/(.*))?$/",
+      "kind": "regex",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/report-router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/reports/*",
+      "kind": "workspace-delegated",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/admin/authority",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/admin/contractors",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/admin/management",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/admin/ownership",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/admin/restricted-reviewers",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/admin/staff",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/admin",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/approvals/*",
+      "kind": "workspace-family",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/attachments/*",
+      "kind": "workspace-family",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/billing/*",
+      "kind": "workspace-family",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/billing/cancellation-notice",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/billing/cancellation-review",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/billing/cash-invoices/prepare",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/billing/portal",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/billing/refunds/request",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/billing",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/bond-review-queue",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/bonds/*",
+      "kind": "workspace-family",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/bonds",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/bookings/*",
+      "kind": "workspace-family",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/bulk-bookings",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/cash-terms",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/co-living-onboardings/*",
+      "kind": "workspace-family",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/commercial-leases/*",
+      "kind": "workspace-family",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/commercial-leases",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/confidential-evidence/*",
+      "kind": "workspace-family",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/confidential/*",
+      "kind": "workspace-family",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/confidential",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/contractor-payments/*",
+      "kind": "workspace-family",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/contractor-payments/recipients/verify",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/contractor-payments/recipients",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/contractor-payments",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/council-appointments/*",
+      "kind": "workspace-family",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/council-appointments",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/document-requests/*",
+      "kind": "workspace-family",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/document-requests",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/documents/*",
+      "kind": "workspace-family",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/documents/upload",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/enquiries/*",
+      "kind": "workspace-family",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/enquiries",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/facilities/*",
+      "kind": "workspace-family",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/facilities/assets/link",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/facilities/assets",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/facilities/devices/create",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/facilities/items",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/facilities/moves/request",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/facilities/notice-drafts",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/facilities/reports",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/facilities",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/forms/*",
+      "kind": "workspace-family",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/forms",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/imports/*",
+      "kind": "workspace-family",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/imports/preview",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/inspections/publish",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/integrations/*",
+      "kind": "workspace-family",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/integrations",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/notifications/*",
+      "kind": "workspace-family",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/organisation-applications/*",
+      "kind": "workspace-family",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/owner-invitations/*",
+      "kind": "workspace-family",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/owner-invitations/invite",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/owner-invitations",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/payments/*",
+      "kind": "workspace-family",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/payments",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/pcr-responses/*",
+      "kind": "workspace-family",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/pcr-responses",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/plans/*",
+      "kind": "workspace-family",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/plans",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/properties/*",
+      "kind": "workspace-family",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/records",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/rent-plans/*",
+      "kind": "workspace-family",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/reporting",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/reports/*",
+      "kind": "workspace-family",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/requests/*",
+      "kind": "workspace-family",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/schemes/*",
+      "kind": "workspace-family",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/schemes",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/search",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/team/*",
+      "kind": "workspace-family",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/team/assignments",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/team/invite",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/team",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/tenancies/*",
+      "kind": "workspace-family",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/v2-account",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/v2-estates/*",
+      "kind": "workspace-family",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/v2-estates",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/v2-intelligence/*",
+      "kind": "workspace-family",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/v2-intelligence/export",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/v2-intelligence",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/v2-maintenance/*",
+      "kind": "workspace-family",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/v2-maintenance",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/v2-sectors/*",
+      "kind": "workspace-family",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/v2-sectors",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/v2/*",
+      "kind": "workspace-family",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/v2",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/wa-form-queue",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/wa-form-templates/*",
+      "kind": "workspace-family",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/wa-form-templates/upload",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/wa-form-templates",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/wa-forms/*",
+      "kind": "workspace-family",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/wa-forms",
+      "kind": "workspace-tail",
+      "method": "inspect-handler"
+    },
+    {
+      "source": "apps/platform/worker/features/router.server.ts",
+      "pattern": "/api/w/:kind/:scopeId/work-orders/*",
+      "kind": "workspace-family",
+      "method": "inspect-handler"
+    }
+  ],
+  "tests": [
+    {
+      "path": "tests/agency-schema.test.py",
+      "suite": "python-schema",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/apps-script.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/architecture.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/bonds.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/booking-cash-terms.test.mjs",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/booking-categories.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/booking-intent.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/booking-workspace-entry.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/browser/bond-management.spec.ts",
+      "suite": "playwright-platform",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/browser/booking-hydration.spec.ts",
+      "suite": "playwright-platform",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/browser/co-living-marketing.spec.ts",
+      "suite": "playwright-platform",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/browser/co-living-onboarding.spec.ts",
+      "suite": "playwright-platform",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/browser/commercial-application.spec.ts",
+      "suite": "playwright-platform",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/browser/communications.spec.ts",
+      "suite": "playwright-platform",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/browser/connected.spec.ts",
+      "suite": "playwright-platform",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/browser/final-pass.spec.ts",
+      "suite": "playwright-platform",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/browser/final-sprint.spec.ts",
+      "suite": "playwright-platform",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/browser/golden-path.spec.ts",
+      "suite": "playwright-platform",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/browser/guest-booking.spec.ts",
+      "suite": "playwright-platform",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/browser/layout.spec.ts",
+      "suite": "playwright-platform",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/browser/marketing-accessibility.spec.ts",
+      "suite": "playwright-platform",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/browser/marketing-editorial-20261121.spec.ts",
+      "suite": "playwright-platform",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/browser/marketing-redesign.spec.ts",
+      "suite": "playwright-platform",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/browser/marketing-rollout.spec.ts",
+      "suite": "playwright-platform",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/browser/marketing-stage3.spec.ts",
+      "suite": "playwright-platform",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/browser/modular-pages.spec.ts",
+      "suite": "playwright-platform",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/browser/onboarding-entry.spec.ts",
+      "suite": "playwright-platform",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/browser/open-home.spec.ts",
+      "suite": "playwright-platform",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/browser/pcr-landing-removed.spec.ts",
+      "suite": "playwright-platform",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/browser/property-setup.spec.ts",
+      "suite": "playwright-platform",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/browser/public-content-overhaul.spec.ts",
+      "suite": "playwright-platform",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/browser/public-site-refresh.spec.ts",
+      "suite": "playwright-platform",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/browser/release-header.spec.ts",
+      "suite": "playwright-platform",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/browser/report-offline-recovery.spec.ts",
+      "suite": "playwright-platform",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/browser/reporting.spec.ts",
+      "suite": "playwright-platform",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/browser/residential-home.spec.ts",
+      "suite": "playwright-platform",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/browser/residential-inclusions.spec.ts",
+      "suite": "playwright-platform",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/browser/residential-information-pages.spec.ts",
+      "suite": "playwright-platform",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/browser/residential-pivot.spec.ts",
+      "suite": "playwright-platform",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/browser/residential-savings.spec.ts",
+      "suite": "playwright-platform",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/browser/residential-service-workflows.spec.ts",
+      "suite": "playwright-platform",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/browser/service-pages.spec.ts",
+      "suite": "playwright-platform",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/browser/stage2-portals.spec.ts",
+      "suite": "playwright-platform",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/browser/unified-site.spec.ts",
+      "suite": "playwright-platform",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/browser/v2-final.spec.ts",
+      "suite": "playwright-platform",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/browser/website-improvement-guide.spec.ts",
+      "suite": "playwright-platform",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/calendar-scheduling.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/canonical-origin.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/cash-terms-schema.test.py",
+      "suite": "python-schema",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/client-portal-foundation.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/client-service-interests-schema.test.py",
+      "suite": "python-schema",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/cloudflare-connect.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/co-living-marketing.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/co-living-onboarding-contract.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/co-living-onboarding-schema.test.py",
+      "suite": "python-schema",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/co-living-schema.test.py",
+      "suite": "python-schema",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/commercial-application-domain.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/commercial-calculations.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/commercial-schema.test.py",
+      "suite": "python-schema",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/communications.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/connect-policy.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/connect-sandbox-schema.test.py",
+      "suite": "python-schema",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/contractor-payment-models-schema.test.py",
+      "suite": "python-schema",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/contractor-payment-models.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/csp-nonce.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/deployment.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/domain.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/final-review.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/final-sprint-schema.test.py",
+      "suite": "python-schema",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/finance-delivery-schema.test.py",
+      "suite": "python-schema",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/form18.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/google-calendar.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/google-runtime.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/handbook-migration-rehearsal.test.py",
+      "suite": "python-schema",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/handbook-register.test.mjs",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/handbook-release-readiness.test.mjs",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/invoice-observation.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/invoice-stage4.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/leasing.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/legal-framework.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/managed-intake-schema.test.py",
+      "suite": "python-schema",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/marketing-publication-register.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/marketing-readiness.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/marketing-stage3.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/marketing-v2-browser/website.spec.ts",
+      "suite": "playwright-marketing",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/migration/encryption.test.ts",
+      "suite": "postgres-and-node-migration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/migration/google-storage-contract.test.mjs",
+      "suite": "postgres-and-node-migration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/migration/node-proof.test.mjs",
+      "suite": "postgres-and-node-migration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/migration/phase2.test.mjs",
+      "suite": "postgres-and-node-migration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/migration/postgres.test.mjs",
+      "suite": "postgres-and-node-migration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/migration/source-queries.mjs",
+      "suite": "postgres-and-node-migration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/migration/sqlite-catalog-oracle.py",
+      "suite": "postgres-and-node-migration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/migration/sqlite-domain-fixtures.py",
+      "suite": "postgres-and-node-migration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/migration/sqlite-query-oracle.py",
+      "suite": "postgres-and-node-migration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/migration/transactions.mjs",
+      "suite": "postgres-and-node-migration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/modular-onboarding.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/modular-vikal.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/new-workflow-schema.test.py",
+      "suite": "python-schema",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/onboarding-entry.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/open-home.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/operation-form.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/pcr-discount-schema.test.py",
+      "suite": "python-schema",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/pcr-discount.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/pcr-launch.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/perth-fixture-date.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/portal-acceptance-gate.test.mjs",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/portal-cloudflare.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/portal-consolidation.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/portal-execution.test.mjs",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/portal-launch-evidence.test.mjs",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/prelaunch.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/private-scan.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/private-scanner-schema.test.py",
+      "suite": "python-schema",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/production-release.test.mjs",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/property-setup-schema.test.py",
+      "suite": "python-schema",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/provider-readiness.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/public-content-final.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/public-marketing-v2.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/public-site-content-overhaul.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/rebuild-leasing.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/rebuild-navigation.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/rebuild-production-promotion.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/release-readiness.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/release-upgrade.test.py",
+      "suite": "python-schema",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/rent-routing-schema.test.py",
+      "suite": "python-schema",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/rent-routing.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/rental-delivery-synthetic.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/rental-framework.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/rental-readiness-final.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/rental-tenancy-handover.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/report-contract.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/report-history.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/report-offline.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/report-parity-stage4.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/report-pdf.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/report-tool-catalogue.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/reporting-schema.test.py",
+      "suite": "python-schema",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/resident-scope-schema.test.py",
+      "suite": "python-schema",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/residential-agency-savings.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/residential-campaign.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/residential-live-billing.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/residential-marketing-20261121.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/residential-policy.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/residential-property-setup.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/residential-service-intents-schema.test.py",
+      "suite": "python-schema",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/residential-service-workflows.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/runtime/cash-booking.mjs",
+      "suite": "runtime-integration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/runtime/co-living-onboarding.mjs",
+      "suite": "runtime-integration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/runtime/co-living.mjs",
+      "suite": "runtime-integration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/runtime/commercial-application-entry.ts",
+      "suite": "runtime-integration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/runtime/commercial-application.mjs",
+      "suite": "runtime-integration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/runtime/commercial.mjs",
+      "suite": "runtime-integration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/runtime/communications-entry.ts",
+      "suite": "runtime-integration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/runtime/communications.mjs",
+      "suite": "runtime-integration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/runtime/connected.mjs",
+      "suite": "runtime-integration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/runtime/entry.ts",
+      "suite": "runtime-integration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/runtime/final-pass.mjs",
+      "suite": "runtime-integration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/runtime/invoice-delivery.mjs",
+      "suite": "runtime-integration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/runtime/managed-intake.mjs",
+      "suite": "runtime-integration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/runtime/open-home-resend-entry.ts",
+      "suite": "runtime-integration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/runtime/open-home-resend.mjs",
+      "suite": "runtime-integration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/runtime/pcr-campaign.mjs",
+      "suite": "runtime-integration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/runtime/registered-booking-journey.mjs",
+      "suite": "runtime-integration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/runtime/registered-booking.mjs",
+      "suite": "runtime-integration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/runtime/rental-journey-entry.ts",
+      "suite": "runtime-integration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/runtime/rental-journey.mjs",
+      "suite": "runtime-integration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/runtime/reporting-portals.mjs",
+      "suite": "runtime-integration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/runtime/reporting.mjs",
+      "suite": "runtime-integration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/runtime/residential-live.mjs",
+      "suite": "runtime-integration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/runtime/residential-pivot.mjs",
+      "suite": "runtime-integration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/runtime/residential-property-setup.mjs",
+      "suite": "runtime-integration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/runtime/residential-service-intents.mjs",
+      "suite": "runtime-integration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/runtime/run.mjs",
+      "suite": "runtime-integration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/runtime/sprint-entry.ts",
+      "suite": "runtime-integration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/runtime/sprint.mjs",
+      "suite": "runtime-integration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/runtime/staging-signin-entry.ts",
+      "suite": "runtime-integration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/runtime/staging-signin.mjs",
+      "suite": "runtime-integration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/runtime/stripe.mjs",
+      "suite": "runtime-integration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/runtime/v2.mjs",
+      "suite": "runtime-integration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/runtime/weekly-billing.mjs",
+      "suite": "runtime-integration",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/schema.test.py",
+      "suite": "python-schema",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/stage1-free-account-schema.test.py",
+      "suite": "python-schema",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/stage2-portal-design.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/stage2-portal-navigation.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/stage5-operational-health.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/stage6-launch.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/stage6-market-launch-gate.test.mjs",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/staging-preview.test.mjs",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/stripe-sandbox-policy.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/stripe-sandbox.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/subscription-workbook.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/temporary-rental-schema.test.py",
+      "suite": "python-schema",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/unified-site.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/v2-business.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/v2-final.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/v4-catalogue.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/v4-schema.test.py",
+      "suite": "python-schema",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/wa-agreement-signing.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/wa-form1aa-provider.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/wa-forms-rollout.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/wa-residential-rules.test.ts",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    }
+  ]
+}
