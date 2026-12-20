@@ -77,6 +77,7 @@ export default [
     route('guest/request/manage', 'routes/v4-request-manage.tsx'),
     route('guest/request/quote', 'routes/v4-request-quote.tsx'),
     route('guest/request/:serviceCode', 'routes/retired-guest-request.tsx'),
+    route('google-drive', 'routes/google-drive.tsx'),
     route(':page', '../../marketing/app/routes/information.tsx'),
   ]),
   route('sitemap.xml', '../../marketing/app/routes/sitemap.ts'),

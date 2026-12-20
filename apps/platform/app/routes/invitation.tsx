@@ -35,7 +35,7 @@ export default function Invitation() {
   const busy = useNavigation().state !== 'idle';
   return (
     <main id="main" className="auth-page form-width">
-      <Link className="brand" to="/workspaces">ProInspect<span>PROPERTY OPERATIONS</span></Link>
+      <Link className="brand" to="/workspaces">ProInspect<span>PROPERTY SERVICES</span></Link>
       <section className="panel stack">
         <p className="eyebrow">Invitation-only access · {preview.flow_id} v{preview.version}</p>
         <h1>You've been invited to ProInspect</h1>

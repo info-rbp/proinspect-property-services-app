@@ -11,7 +11,7 @@ export default function Home() {
   return (
     <main id="main" className="auth-page">
       <a className="brand" href="https://proinspect.systems">
-        ProInspect<span>PROPERTY OPERATIONS</span>
+        ProInspect<span>PROPERTY SERVICES</span>
       </a>
       <div className="auth-grid">
         <section className="auth-copy">

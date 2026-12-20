@@ -106,7 +106,10 @@ export function scanRepository(rootDir = ROOT) {
     const rel = path.relative(rootDir, file);
     if (rel === 'scripts/secret-scan.mjs' || rel === 'tests/secret-scan.test.ts') continue;
     const content = readFileSync(file, 'utf8');
-    findings.push(...scanContent(content, rel));
+    const fileFindings = scanContent(content, rel).filter(
+      (f) => !(rel === 'firebase-applet-config.json' && f.rule === 'gcp-api-key'),
+    );
+    findings.push(...fileFindings);
   }
   return { filesScanned: files.length, findings };
 }

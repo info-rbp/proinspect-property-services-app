@@ -51,13 +51,19 @@ export async function action({ request, context }: ActionFunctionArgs) {
     let returnTo = authDestination(form.get('returnTo'));
     const destination = new URL(returnTo, request.url);
     if (form.get('mode') === 'signup' && destination.pathname === '/start') {
-      const flow = entryFlow(form.get('flow'));
+      const rawChoice = String(form.get('flow') ?? '');
+      const isOneOff = rawChoice === 'ONB-RES-OWNER:one_off_inspection';
+      const normalizedFlow = isOneOff ? 'ONB-RES-OWNER' : rawChoice;
+      const flow = entryFlow(normalizedFlow);
       if (!flow)
         return data(
           { error: 'Choose the role that best describes you to continue.' },
           { status: 422 },
         );
       returnTo = entryPath(flow, destination.searchParams.get('service'));
+      if (isOneOff) {
+        returnTo += (returnTo.includes('?') ? '&' : '?') + 'intent=one_off_inspection';
+      }
     }
     const env = platformEnv(context);
     if (stagingAccess(request, env)) {
@@ -81,7 +87,7 @@ export default function SignIn() {
   return (
     <main id="main" className={settings.signup ? "auth-page auth-page-signup" : "auth-page"}>
       <Link className="brand" to="/">
-        ProInspect<span>PROPERTY OPERATIONS</span>
+        ProInspect<span>PROPERTY SERVICES</span>
       </Link>
       <div className="auth-grid">
         <section className="auth-copy">
@@ -134,7 +140,7 @@ export default function SignIn() {
                     </span>
                   </label>
                   <label className="signup-choice">
-                    <input type="radio" name="flow" value="ONB-RES-OWNER" />
+                    <input type="radio" name="flow" value="ONB-RES-OWNER:one_off_inspection" />
                     <span className="signup-choice-copy">
                       <strong>I need a one-off inspection</strong>
                       <span>For property I own and self-manage. No subscription required to register.</span>

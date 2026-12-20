@@ -52,7 +52,7 @@ textarea {
   touch-action: manipulation;
 }
 :focus-visible {
-  outline: 3px solid #0c9395;
+  outline: 3px solid #086e71;
   outline-offset: 3px;
 }
 h1,
@@ -173,8 +173,19 @@ button.secondary {
 }
 button:disabled,
 .button[aria-disabled='true'] {
-  opacity: 0.5;
+  background: #e3eaec;
+  color: #4a5e6b;
+  border-color: #c5d1d6;
+  opacity: 1;
   cursor: not-allowed;
+}
+.step-track strong[aria-current='step'] {
+  color: var(--teal);
+  border-bottom: 2px solid var(--teal);
+  padding-bottom: 0.2rem;
+}
+.step-track strong.step-done:not([aria-current='step']) {
+  color: var(--navy);
 }
 .button.small {
   min-height: 36px;

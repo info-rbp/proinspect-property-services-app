@@ -26,7 +26,7 @@ export default function Workspaces() {
     <main id="main" className="auth-page">
       <header className="page-heading">
         <Link className="brand" to="/">
-          ProInspect<span>PROPERTY OPERATIONS</span>
+          ProInspect<span>PROPERTY SERVICES</span>
         </Link>
         <Form action="/signout" method="post">
           <button className="button secondary small">Sign out</button>

@@ -46,19 +46,19 @@ const imagery = {
   },
   'co-working': {
     src: imageSource('co-working', coworking), small: imageSource('co-working-small', coworkingSmall),
-    alt: 'Illustrative contemporary co-working office with oak desks, greenery and natural daylight',
+    alt: 'Contemporary co-working office with oak desks, greenery and natural daylight',
   },
   modular: {
     src: imageSource('modular', modular), small: imageSource('modular-small', modularSmall),
-    alt: 'Illustrative modern modular building with timber cladding and native landscaping',
+    alt: 'Modern modular building with timber cladding and native landscaping',
   },
   innovation: {
     src: imageSource('innovation', innovation), small: imageSource('innovation-small', innovationSmall),
-    alt: 'Illustrative contemporary property with shaded glazing, timber screens and native landscaping',
+    alt: 'Contemporary property with shaded glazing, timber screens and native landscaping',
   },
   'subscription-care': {
     src: imageSource('subscription-care', subscriptionCare), small: imageSource('subscription-care-small', subscriptionCareSmall),
-    alt: 'Illustrative property-care setting with keys, documents and a tablet on a sunlit timber table',
+    alt: 'Property-care setting with keys, documents and a tablet on a sunlit timber table',
   },
   construction: {
     src: construction,
@@ -83,11 +83,15 @@ export function BrandImage({
   name,
   priority = false,
   className = '',
+  alt,
+  objectPosition,
   sizes = '(max-width: 600px) 94vw, (max-width: 800px) 85vw, (max-width: 1320px) 50vw, 630px',
 }: {
   name: BrandImageKey;
   priority?: boolean;
   className?: string;
+  alt?: string;
+  objectPosition?: string;
   sizes?: string;
 }) {
   const originalConcept = name === 'co-working' || name === 'modular' || name === 'innovation' || name === 'subscription-care';
@@ -95,11 +99,12 @@ export function BrandImage({
     <img
       className={'pi-brand-image ' + className}
       src={imagery[name].src}
-      alt={imagery[name].alt}
+      alt={alt ?? imagery[name].alt}
       srcSet={imagery[name].small + ' 600w, ' + imagery[name].src + (originalConcept ? ' 1152w' : ' 1200w')}
       sizes={sizes}
       width={originalConcept ? 1152 : 1200}
       height={originalConcept ? 896 : 800}
+      style={objectPosition ? { objectPosition } : undefined}
       loading={priority ? 'eager' : 'lazy'}
       fetchPriority={priority ? 'high' : 'auto'}
       decoding={priority ? "auto" : "async"}

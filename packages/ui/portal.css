@@ -71,7 +71,7 @@
 
 /* Stage 2 — shared, functional workspace presentation; public marketing is unchanged. */
 .app-shell { background: #f6f8fa; }
-.app-shell .sidebar { background: #172b3b; padding: 1.25rem .72rem; }
+.app-shell .sidebar { background: var(--navy, #142c41); padding: 1.25rem .72rem; }
 .app-shell .sidebar .brand { font-size: 1.12rem; letter-spacing: -.025em; }
 .app-shell .sidebar .brand span { font-size: .56rem; letter-spacing: .13em; }
 .app-shell .workspace-label {
@@ -82,13 +82,13 @@
 .app-shell .side-nav a.active { background: #2b4d5f; box-shadow: inset 3px 0 0 #8bc2c3; }
 .app-shell .side-nav a:focus-visible,
 .app-shell .side-nav-more summary:focus-visible,
-.app-shell .sidebar-foot a:focus-visible { outline: 2px solid #d4e8e8; outline-offset: 2px; }
+.app-shell .sidebar-foot a:focus-visible { outline: 2px solid #f0d2a3; outline-offset: 2px; }
 .app-shell .side-nav-more { border-top-color: #354b5b; }
-.app-shell .side-nav-more summary { display: flex; align-items: center; justify-content: space-between; min-height: 40px; list-style: none; }
+.app-shell .side-nav-more summary { display: flex; align-items: center; gap: .45rem; min-height: 40px; list-style: none; }
 .app-shell .side-nav-more summary::-webkit-details-marker { display: none; }
-.app-shell .side-nav-more summary::after { content: '⌄'; margin-left: auto; font-size: .9rem; padding-left: .65rem; }
-.app-shell .side-nav-more[open] summary::after { content: '⌃'; }
-.app-shell .side-nav-count { margin-left: .45rem; font-size: .7rem; font-weight: 500; color: #b4c4cf; }
+.app-shell .side-nav-chevron { margin-left: auto; transition: transform 150ms ease; flex-shrink: 0; }
+.app-shell .side-nav-more[open] .side-nav-chevron { transform: rotate(180deg); }
+.app-shell .side-nav-count { font-size: .7rem; font-weight: 500; color: #b4c4cf; }
 .app-shell .side-nav-more-content { padding: .15rem .2rem .6rem; }
 .app-shell .side-nav-group { border-top: 1px solid #354b5b; margin-top: .6rem; padding-top: .65rem; }
 .app-shell .side-nav-group h2 { margin: .15rem .6rem .25rem; color: #b7cbd5; font-size: .65rem; text-transform: uppercase; font-weight: 600; letter-spacing: .08em; }
@@ -116,7 +116,7 @@
 .app-shell .metric span { font-size: .77rem; }
 .app-shell .portal-summary-link { display: block; text-decoration: none; color: inherit; min-width: 0; border-radius: 8px; }
 .app-shell .portal-summary-link:hover .metric { border-color: #99b4c2; background: #fafcfd; }
-.app-shell .portal-summary-link:focus-visible { outline: 3px solid #216a82; outline-offset: 3px; }
+.app-shell .portal-summary-link:focus-visible { outline: 3px solid #086e71; outline-offset: 3px; }
 .app-shell .portal-recent-activity { margin-top: 1.2rem; }
 .app-shell .record-row { padding: .8rem 0; gap: .8rem; }
 .app-shell .record-title { font-size: .88rem; font-weight: 600; }

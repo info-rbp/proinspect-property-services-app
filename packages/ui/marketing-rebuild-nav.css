@@ -52,7 +52,7 @@
   width: auto;
 }
 @media (max-width: 640px) {
-  .site .mkt-site-header .mkt-header-identity .pi-header-signin {
+  .site .mkt-site-header .mkt-header-identity .pi-header-secondary {
     display: none;
   }
 }

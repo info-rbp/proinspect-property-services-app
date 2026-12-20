@@ -13,7 +13,9 @@ Each page tells a story suited to its subject, not an identical sequence imposed
 
 ### Home reference
 
-The nine content banners include the hero: (1) hero, (2) Residential and Co-Living cards, (3) Commercial and Co-Working cards, (4) Construction, Modular and Maintenance cards, (5) Properties Available, (6) Innovation, (7) Subscriptions, (8) Customer Commitment, (9) Registration. Global header and footer sit outside the nine. See [home.tsx](../apps/marketing/app/routes/home.tsx).
+The streamlined residential Home page contains: (1) hero (`residential`), (2) introduction and three audience pathways, (3) five ordered service banners — Residential (`subscription-care`), Co-Living (`co-living`), RoomShare (`modular`), Maintenance (`maintenance`), and Leasing (`leasing`) — with unique photography per slot, (4) fixed monthly subscriptions (`WebsitePlanCards`), (5) connected innovation approach (`innovation`), (6) customer commitment principles, and (7) final enquiry call to action. Global header (prioritizing **My ProInspect** on desktop and mobile) and compact footer frame every public route. Wordmark descriptor is standardized to **PROPERTY SERVICES**. See [home.tsx](../apps/marketing/app/routes/home.tsx).
+
+When importing replacements from the **Brand Images** Google Drive folder, select high-resolution `2720×1530` (16:9) originals, exclude low-resolution files, optimize to responsive WebP (`600w` / `1200w`), pass contextual `alt` and `objectPosition` props to `BrandImage`, and never add `"Illustration"` captions.
 
 ### Reusable banner vocabulary
 

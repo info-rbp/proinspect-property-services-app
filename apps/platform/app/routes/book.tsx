@@ -1,6 +1,6 @@
 import { LegalAcceptance } from '../components/LegalAcceptance';
 import { loadApi } from '../lib/api.server';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Form,
   Link,
@@ -95,6 +95,14 @@ export default function Book() {
       : d.properties;
   const result = useActionData<any>();
   const busy = useNavigation().state !== 'idle';
+  const feedbackWrapRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (result?.error && feedbackWrapRef.current) {
+      const target = feedbackWrapRef.current.querySelector<HTMLElement>('[role="alert"]') ?? feedbackWrapRef.current;
+      target.focus({ preventScroll: false });
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }, [result]);
   // Server-rendered controls must not accept input before React can retain it.
   const [interactive, setInteractive] = useState(false);
   useEffect(() => { setInteractive(true); }, []);
@@ -289,14 +297,14 @@ export default function Book() {
         title="What would you like us to do?"
         description="Choose a service category for your property, then arrange your visit. Pricing, entitlement and appointment availability are confirmed before booking."
       />
-      <div className="step-track">
-        <strong>01 Property</strong>
-        <span>→</span>
-        <strong>02 Service category &amp; service</strong>
-        <span>→</span>
-        <strong>{inspectionKind === 'general' ? '03 Access' : '03 Inspection details'}</strong>
-        <span>→</span>
-        <strong>04 Appointment &amp; payment</strong>
+      <div className="step-track" aria-label="Booking progress">
+        <strong aria-current={!categoryId ? 'step' : undefined} className={propertyId ? 'step-done' : undefined}>01 Property</strong>
+        <span aria-hidden="true">→</span>
+        <strong aria-current={categoryId && !service ? 'step' : undefined} className={service ? 'step-done' : undefined}>02 Service category &amp; service</strong>
+        <span aria-hidden="true">→</span>
+        <strong aria-current={service && !slot ? 'step' : undefined} className={slot ? 'step-done' : undefined}>03 Appointment</strong>
+        <span aria-hidden="true">→</span>
+        <strong aria-current={service && slot ? 'step' : undefined}>{inspectionKind === 'general' ? '04 Access & confirm' : '04 Details & confirm'}</strong>
       </div>
       <Form method="post" className="detail-grid" aria-busy={!interactive}>
         <input type="hidden" name="recurringPlanId" value={search.get('plan') || ''} />
@@ -364,7 +372,12 @@ export default function Book() {
                 ))}
               </select>
             </Field>}
-            {!categoryId && <p className="small" role="status">Choose one of the four service categories above to continue.</p>}
+            {!categoryId && (
+              <p className="small" role="status">
+                Choose one of the {availableCategories.length}{' '}
+                {availableCategories.length === 1 ? 'service category' : 'service categories'} above to continue.
+              </p>
+            )}
             {service && <p className="small">{service.summary}</p>}
             {included && (
               <div className="notice">
@@ -386,6 +399,49 @@ export default function Book() {
                 </Link>{' '}
                 instead of reserving an appointment.
               </div>
+            )}
+          </section>
+          <section className="panel form">
+            <h2>3. Choose your appointment</h2>
+            <Field
+              label="Preferred date"
+              name="date"
+              help="All appointments are shown in Western Australian time (AWST)."
+            >
+              <input
+                id="date"
+                name="date"
+                type="date"
+                disabled={!interactive || !service}
+                value={date}
+                onChange={(e) => setDate(e.target.value)}
+                required
+              />
+            </Field>
+            {loading ? (
+              <p role="status" className="progress-text">
+                Checking availability…
+              </p>
+            ) : slots.length ? (
+              <div className="slots" role="group" aria-label="Available appointment times">
+                {slots.map((s) => (
+                  <label key={s.start} className="slot">
+                    <input
+                      type="radio"
+                      name="slotChoice"
+                      value={s.start}
+                      checked={slot === s.start}
+                      disabled={!interactive}
+                      onChange={() => setSlot(s.start)}
+                    />
+                    {s.label}
+                  </label>
+                ))}
+              </div>
+            ) : (
+              <p className="small" role="status">
+                {!service ? 'Select a service category and service above to check available dates.' : message}
+              </p>
             )}
           </section>
           {inspectionKind !== 'general' && <section className="panel form">
@@ -535,7 +591,7 @@ export default function Book() {
               <p className="notice warning">ProInspect must review and arrange the lawful notice before entering the property. No Form 19 is issued automatically.</p>}
             {method === 'tenant' && addOnEligible!=='form19_service' && (
               <label className="checkbox">
-                <input type="checkbox" name="noticeConfirmed" value="yes" required />
+                <input type="checkbox" name="noticeConfirmed" value="yes" required disabled={!interactive} />
                 <span>
                   I have arranged the required access and notice for this appointment. A booking
                   confirmation is not a tenancy entry notice.
@@ -545,48 +601,6 @@ export default function Book() {
             <Field label="Additional preparation details (optional)" name="siteNotes">
               <textarea id="siteNotes" name="siteNotes" maxLength={2000} rows={3} disabled={!interactive} placeholder="Any final information our staff should know before attending"/>
             </Field>
-          </section>
-          <section className="panel form">
-            <h2>Appointment</h2>
-            <Field
-              label="Preferred date"
-              name="date"
-              help="All appointments are shown in Western Australian time (AWST)."
-            >
-              <input
-                id="date"
-                name="date"
-                type="date"
-                disabled={!interactive}
-                value={date}
-                onChange={(e) => setDate(e.target.value)}
-                required
-              />
-            </Field>
-            {loading ? (
-              <p role="status" className="progress-text">
-                Checking availability…
-              </p>
-            ) : slots.length ? (
-              <div className="slots" role="group" aria-label="Available appointment times">
-                {slots.map((s) => (
-                  <label key={s.start} className="slot">
-                    <input
-                      type="radio"
-                      name="slotChoice"
-                      value={s.start}
-                      checked={slot === s.start}
-                      onChange={() => setSlot(s.start)}
-                    />
-                    {s.label}
-                  </label>
-                ))}
-              </div>
-            ) : (
-              <p className="small" role="status">
-                {message}
-              </p>
-            )}
           </section>
         </div>
         <aside className="panel stack" style={{ alignSelf: 'start' }}>
@@ -628,13 +642,28 @@ export default function Book() {
               </p>
             </>
           )}
-          <Feedback value={result} />
+          <div ref={feedbackWrapRef}>
+            <Feedback value={result} />
+          </div>
+          <LegalAcceptance purpose="booking" />
           <button
             className="primary"
             disabled={!interactive || busy || !slot || !directBooking || !categoryId}
+            aria-describedby="booking-submit-hint"
           >
             {busy ? 'Submitting…' : addOnEligible ? 'Confirm appointment & request extra' : 'Confirm booking'}
           </button>
+          {(!categoryId || !directBooking || !slot) && !busy && (
+            <p id="booking-submit-hint" className="small muted" role="status">
+              {!categoryId
+                ? 'Choose a service category and service to continue.'
+                : !service
+                  ? 'Select a service to continue.'
+                  : !directBooking
+                    ? 'This service requires a scope request instead of online booking.'
+                    : 'Choose an available appointment date and time to confirm.'}
+            </p>
+          )}
           <Link
             className="small"
             to={`${d.workspace.href}/${d.workspace.kind === 'strata-manager' ? 'schemes' : d.workspace.kind === 'landlord' ? 'properties' : 'portfolio'}${requestedService ? `?service=${requestedService}` : ''}`}
@@ -642,7 +671,7 @@ export default function Book() {
             Back to properties
           </Link>
         </aside>
-      <LegalAcceptance purpose="booking"/></Form>
+      </Form>
     </>
   );
 }

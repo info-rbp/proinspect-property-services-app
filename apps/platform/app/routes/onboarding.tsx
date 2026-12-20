@@ -79,7 +79,7 @@ export default function Onboarding() {
   return (
     <main id="main" className="auth-page form-width">
       <Link className="brand" to="/workspaces">
-        ProInspect<span>PROPERTY OPERATIONS</span>
+        ProInspect<span>PROPERTY SERVICES</span>
       </Link>
       <section className="panel stack">
         <p className="eyebrow">Free account · Step 2 of 3</p>

@@ -28,7 +28,7 @@ export default function Start() {
   return (
     <main id="main" className="auth-page form-width">
       <Link className="brand" to="/">
-        ProInspect<span>PROPERTY OPERATIONS</span>
+        ProInspect<span>PROPERTY SERVICES</span>
       </Link>
       <section className="panel stack">
         <p className="eyebrow">Your ProInspect account</p>

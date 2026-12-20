@@ -31,6 +31,14 @@ export default function Integrations() {
             </p>
           ))}
         </Panel>
+        <Panel
+          title="Google Drive"
+          description="Connect a Google account to browse folders, preview brand images, upload documents, and manage files with confirmation prompts."
+        >
+          <a className="button secondary" href="/google-drive">
+            Open Google Drive
+          </a>
+        </Panel>
         {i.calendar && (
           <Panel
             title="ProInspect Google Calendar"

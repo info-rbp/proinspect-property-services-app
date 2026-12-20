@@ -34,6 +34,7 @@ export function shouldIndexPublicPage(pathname: string, requestOrigin: string, a
 }
 /** Render private applicant, check-in and cancellation journeys with marketing chrome without indexing them. */
 export function isMarketingStylePath(pathname: string): boolean {
+  if (pathname === '/google-drive') return true;
   if (/^\/commercial-application\/(?:session|recover|[a-f0-9]{64}|recipient\/[a-f0-9]{64})$/.test(pathname) ||
       /^\/properties-for-lease\/commercial\/[a-z0-9-]+\/apply$/.test(pathname)) return true;
   return isPublicSitePath(pathname) || /^\/guest\/(?:services|request(?:\/[a-zA-Z0-9_-]+)?)$/.test(pathname) || /^\/guest\/(?:book(?:\/[a-z0-9-]+)?|verify|manage|quote|checkout-result)$/.test(pathname) || /^\/(?:rental-application|rental-package)\/[a-f0-9]{64}$/.test(pathname) ||

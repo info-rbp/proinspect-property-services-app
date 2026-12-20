@@ -47,6 +47,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width,initial-scale=1" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <Meta />
         <Links />
       </head>
@@ -77,14 +78,26 @@ export default function Root() {
 export function ErrorBoundary() {
   const error = useRouteError();
   return (
-    <main id="main" className="auth-page">
-      <h1>
-        {isRouteErrorResponse(error) && error.status === 404
-          ? 'Page not found'
-          : 'This page is unavailable'}
-      </h1>
-      <p>Find the service or information you were looking for from our current property and accommodation offerings.</p>
-      <div className="actions"><Link className="button" to="/">Return to homepage</Link><Link className="button secondary" to="/contact">Contact ProInspect</Link></div>
-    </main>
+    <>
+      <MarketingHeader />
+      <main id="main" className="mkt-section" tabIndex={-1}>
+        <div className="site-container" style={{ maxWidth: '46rem' }}>
+          <p className="eyebrow">
+            {isRouteErrorResponse(error) ? `Error ${error.status}` : 'Unavailable'}
+          </p>
+          <h1>
+            {isRouteErrorResponse(error) && error.status === 404
+              ? 'Page not found'
+              : 'This page is unavailable'}
+          </h1>
+          <p>Find the service or information you were looking for from our current property and accommodation offerings.</p>
+          <div className="actions">
+            <Link className="button" to="/">Return to homepage</Link>
+            <Link className="button secondary" to="/contact">Contact ProInspect</Link>
+          </div>
+        </div>
+      </main>
+      <MarketingFooter />
+    </>
   );
 }

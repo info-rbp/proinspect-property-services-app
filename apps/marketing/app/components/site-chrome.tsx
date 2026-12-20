@@ -14,7 +14,7 @@ export function MarketingHeader({ appOrigin = '' }: { appOrigin?: string; previe
   const [open, setOpen] = useState<string | null>(null);
 
   const standalone = Boolean(appOrigin);
-  const navItems = standalone ? WEBSITE_PRIMARY : PUBLIC_NAVIGATION.filter(item=>item.href!=='/contact');
+  const navItems = (standalone ? WEBSITE_PRIMARY : PUBLIC_NAVIGATION).filter(item=>item.href!=='/contact');
   const category=activePublicCategory(pathname);
   const active = standalone ? activeWebsiteCategory(pathname) : category;
   const current = (href: string) =>
@@ -132,28 +132,15 @@ export function MarketingHeader({ appOrigin = '' }: { appOrigin?: string; previe
               ProInspect<span>PROPERTY SERVICES</span>
             </Link>
             <div className="mkt-header-actions">
-              {standalone ? (
-                <>
-                  <Link className="pi-header-signin" to="/book">
-                    Book Now
-                  </Link>
-                  <a className="button mkt-header-book pi-website-account" href="/client">
-                    My ProInspect
-                  </a>
-                </>
-              ) : (
-                <>
-                  <Link className="pi-header-signin" to="/client">
-                    My ProInspect
-                  </Link>
-                  <Link className="pi-header-signin" to="/book">
-                    Book Now
-                  </Link>
-                  <Link className="button mkt-header-book" to="/contact">
-                    Contact Us
-                  </Link>
-                </>
-              )}
+              <Link className="pi-header-signin pi-header-secondary" to="/book">
+                Book Now
+              </Link>
+              <Link className="pi-header-signin pi-header-secondary" to="/contact">
+                Contact Us
+              </Link>
+              <Link className="button mkt-header-book pi-website-account" to="/client">
+                My ProInspect
+              </Link>
             </div>
           </div>
           <div className="mkt-header-navigation">
@@ -179,8 +166,8 @@ export function MarketingHeader({ appOrigin = '' }: { appOrigin?: string; previe
                     </Link>
                   </div>
                   <div className="pi-nav-top">
-                    <Link to="/client" onClick={() => { if (mobileMenu.current) mobileMenu.current.open = false; }}>
-                      My ProInspect
+                    <Link to="/contact" onClick={() => { if (mobileMenu.current) mobileMenu.current.open = false; }}>
+                      Contact Us
                     </Link>
                   </div>
                 </div>

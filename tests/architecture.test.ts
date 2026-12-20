@@ -14,7 +14,9 @@ test('two distinct Workers, no legacy runtime', () => {
   const marketing = readConfig('apps/marketing/wrangler.jsonc');
   assert.notEqual(platform.name, marketing.name);
   const pkg = JSON.parse(readFileSync('package.json', 'utf8'));
-  for (const forbidden of ['firebase', 'firebase-admin', 'express', 'googleapis']) {
+  // Client-side `firebase` SDK is used for user-confirmed Google Drive OAuth sign-in.
+  // Server-side legacy runtimes remain forbidden.
+  for (const forbidden of ['firebase-admin', 'express', 'googleapis']) {
     assert.equal(pkg.dependencies[forbidden], undefined);
   }
 });

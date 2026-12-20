@@ -191,7 +191,7 @@ export default function WorkspaceLayout() {
         onClick={() => { setOpen(false); toggleRef.current?.focus(); }} />}
       <aside id="portal-sidebar" className={`sidebar ${open ? 'open' : ''}`} aria-label="Workspace navigation">
         <Link className="brand inverse" to="/workspaces">
-          ProInspect<span>PROPERTY OPERATIONS</span>
+          ProInspect<span>PROPERTY SERVICES</span>
         </Link>
         {open && <button ref={closeRef} type="button" className="pi-mobile-menu-close"
           onClick={() => { setOpen(false); toggleRef.current?.focus(); }}>Close menu</button>}
@@ -204,8 +204,14 @@ export default function WorkspaceLayout() {
             </NavLink>
           ))}
           {secondary.length > 0 && (
-            <details className="side-nav-more" key={moreActive ? 'active-route' : 'collapsed'} open={moreActive}>
-              <summary aria-label="More tools">More tools <span className="side-nav-count">{secondary.length}</span></summary>
+            <details className="side-nav-more" open={moreActive || undefined}>
+              <summary aria-label="More tools">
+                <span>More tools</span>
+                <span className="side-nav-count">{secondary.length}</span>
+                <svg className="side-nav-chevron" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                  <path d="m4 6 4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </summary>
               <div className="side-nav-more-content">
                 {secondary.length > 8 && (
                   <label className="side-nav-search-label" htmlFor="portal-tool-search">

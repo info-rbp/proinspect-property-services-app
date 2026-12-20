@@ -61,7 +61,7 @@ export function ErrorBoundary() {
   return (
     <main id="main" className="auth-page">
       <a className="brand" href="/">
-        ProInspect<span>PROPERTY OPERATIONS</span>
+        ProInspect<span>PROPERTY SERVICES</span>
       </a>
       <section className="panel">
         <p className="eyebrow">Unable to open this page</p>
