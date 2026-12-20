@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProInspect Property Services — Customer Onboarding</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#2563eb',
+              600: '#1d4ed8',
+              700: '#1e40af',
+              900: '#0f172a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Theme tokens — adjust to match exact https://proinspect.systems brand variables if needed */
+    :root {
+      --pi-navy: #0f172a;
+      --pi-primary: #2563eb;
+      --pi-primary-hover: #1d4ed8;
+      --pi-surface: #f8fafc;
+      --pi-border: #e2e8f0;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--pi-surface);
+    }
+    .step-fade {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col antialiased selection:bg-brand-100 selection:text-brand-900">
+
+  <!-- Toast Notification Container (Replaces alert/confirm) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand Logo -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center shadow-sm ring-1 ring-white/15">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z" />
+          </svg>
+        </div>
+        <div>
+          <span class="font-bold text-white tracking-tight text-base block leading-none">ProInspect</span>
+          <span class="text-[11px] text-slate-400 font-medium tracking-wide">Property Services Systems</span>
+        </div>
+      </div>
+
+      <!-- Status Pill & Save Draft Action -->
+      <div class="flex items-center gap-3">
+        <div class="hidden sm:flex items-center gap-2 bg-slate-800/90 border border-slate-700 px-3 py-1.5 rounded-full text-xs font-medium text-slate-300">
+          <span class="text-slate-400">Status:</span>
+          <span id="lifecycle-badge" class="inline-flex items-center gap-1.5 font-semibold text-amber-400">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+            DRAFT
+          </span>
+        </div>
+        <button type="button" onclick="saveDraftToast()" class="text-xs sm:text-sm font-medium text-slate-200 hover:text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3.5 py-2 rounded-xl transition-colors">
+          Save &amp; Resume Later
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Progress Bar -->
+  <div class="lg:hidden bg-white border-b border-slate-200 px-4 py-3">
+    <div class="flex items-center justify-between text-xs font-medium text-slate-600 mb-2">
+      <span id="mobile-step-label">Step 1 of 5: Get Started With Onboarding</span>
+      <span id="mobile-step-pct">20%</span>
+    </div>
+    <div class="w-full bg-slate-100 h-2 rounded-full overflow-hidden">
+      <div id="mobile-progress-bar" class="bg-brand-600 h-2 rounded-full transition-all duration-300" style="width: 20%"></div>
+    </div>
+  </div>
+
+  <!-- Main Layout Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+      <!-- Left Sidebar Stepper (Desktop) -->
+      <aside class="hidden lg:block lg:col-span-4 xl:col-span-3 sticky top-24">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-5">Onboarding Progress</h2>
+          <nav aria-label="Onboarding Steps">
+            <ol id="desktop-stepper" class="space-y-4">
+              <!-- Populated by JS -->
+            </ol>
+          </nav>
+
+          <!-- Context Summary Box -->
+          <div class="mt-6 pt-5 border-t border-slate-100 space-y-2.5 text-xs">
+            <div class="flex justify-between text-slate-500">
+              <span>Account ID</span>
+              <span class="font-mono font-medium text-slate-700" id="sidebar-user-id">USR-NEW</span>
+            </div>
+            <div class="flex justify-between text-slate-500">
+              <span>Client Type</span>
+              <span class="font-medium text-slate-800 text-right" id="sidebar-category">Not selected</span>
+            </div>
+            <div class="flex justify-between text-slate-500">
+              <span>Engagement</span>
+              <span class="font-medium text-slate-800 text-right" id="sidebar-engagement">Not selected</span>
+            </div>
+            <div class="flex justify-between text-slate-500">
+              <span>Properties</span>
+              <span class="font-medium text-slate-800 text-right" id="sidebar-prop-count">1 added</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Support / Reassurance Box -->
+        <div class="mt-4 bg-white rounded-2xl border border-slate-200 p-4 text-xs text-slate-600 leading-relaxed shadow-xs">
+          <div class="flex items-center gap-2 font-semibold text-slate-900 mb-1">
+            <svg class="w-4 h-4 text-brand-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+            </svg>
+            No Upfront Payment Required
+          </div>
+          Completing onboarding registers your details and preferences. Once submitted, our team will contact you to finalise setup and next steps.
+        </div>
+      </aside>
+
+      <!-- Right Main Content Area -->
+      <section class="lg:col-span-8 xl:col-span-9">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+
+          <!-- Inline Validation Error Banner -->
+          <div id="error-banner" class="hidden bg-rose-50 border-b border-rose-200 px-6 py-3.5 text-sm text-rose-800 flex items-start gap-3">
+            <svg class="w-5 h-5 text-rose-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <span id="error-banner-text">Please complete the required fields.</span>
+          </div>
+
+          <!-- ==================== STEP 1: GET STARTED WITH ONBOARDING ==================== -->
+          <div id="step-1" class="step-panel p-6 sm:p-8 step-fade">
+            <div class="mb-6">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-brand-50 text-brand-700 mb-2">Step 1 of 5</span>
+              <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Get Started With Onboarding</h1>
+              <p class="text-sm text-slate-500 mt-1">Enter your contact details and verify your email address to begin onboarding with ProInspect Property Services.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+              <div>
+                <label for="fullName" class="block text-sm font-medium text-slate-700 mb-1.5">Full Name <span class="text-rose-500">*</span></label>
+                <input type="text" id="fullName" value="Alex Morgan" placeholder="e.g. Alex Morgan"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500" />
+              </div>
+              <div>
+                <label for="mobile" class="block text-sm font-medium text-slate-700 mb-1.5">Mobile Number <span class="text-rose-500">*</span></label>
+                <input type="tel" id="mobile" value="0412 345 678" placeholder="04XX XXX XXX"
+                  class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500" />
+              </div>
+            </div>
+
+            <!-- Email + Verification Block -->
+            <div class="mt-5 p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200">
+              <label for="email" class="block text-sm font-medium text-slate-700 mb-1.5">Email Address <span class="text-rose-500">*</span></label>
+              <div class="flex flex-col sm:flex-row gap-3">
+                <input type="email" id="email" value="alex.morgan@example.com.au" placeholder="you@example.com"
+                  class="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500" />
+                <button type="button" id="btn-send-otp" onclick="sendVerificationCode()"
+                  class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 transition-colors shrink-0">
+                  Send Verification Code
+                </button>
+              </div>
+
+              <!-- OTP Input Area (Revealed after click) -->
+              <div id="otp-area" class="hidden mt-4 pt-4 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center gap-3">
+                <div class="flex-1">
+                  <label for="otpCode" class="block text-xs font-medium text-slate-600 mb-1">Enter 6-digit code sent to your email <span class="text-slate-400">(Demo code: 482910)</span></label>
+                  <input type="text" id="otpCode" maxlength="6" placeholder="482910"
+                    class="w-full sm:w-48 rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm font-mono tracking-widest focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                </div>
+                <button type="button" onclick="verifyEmailCode()"
+                  class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-brand-600 text-white hover:bg-brand-700 transition-colors shrink-0 self-start sm:self-end">
+                  Verify Email
+                </button>
+              </div>
+
+              <!-- Verified Badge -->
+              <div id="email-verified-badge" class="hidden mt-3 inline-flex items-center gap-2 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg">
+                <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+                Email verified &amp; Account ID assigned (USR-1042)
+              </div>
+            </div>
+
+            <!-- Terms & Privacy Acceptance -->
+            <div class="mt-6 space-y-3">
+              <label class="flex items-start gap-3 cursor-pointer p-3 rounded-xl hover:bg-slate-50 border border-transparent hover:border-slate-200 transition-colors">
+                <input type="checkbox" id="acceptTerms" class="mt-1 h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
+                <span class="text-sm text-slate-600">
+                  I accept the <span class="font-semibold text-slate-900 underline decoration-slate-300">Platform Terms of Use</span> and acknowledge the <span class="font-semibold text-slate-900 underline decoration-slate-300">Privacy Collection Notice</span>.
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <!-- ==================== STEP 2: CLIENT TYPE ==================== -->
+          <div id="step-2" class="step-panel hidden p-6 sm:p-8 step-fade">
+            <div class="mb-6">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-brand-50 text-brand-700 mb-2">Step 2 of 5</span>
+              <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Tell Us Who You Are</h1>
+              <p class="text-sm text-slate-500 mt-1">Select the option that best describes you so we can tailor your onboarding and support.</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5" id="client-type-grid">
+              <!-- Card 1: Private Landlord / Property Investor -->
+              <label class="client-type-card relative flex flex-col p-6 rounded-2xl border-2 border-slate-200 cursor-pointer hover:border-brand-300 transition-all bg-white">
+                <input type="radio" name="clientType" value="LANDLORD" class="sr-only" onchange="handleClientTypeChange(this.value)" />
+                <div class="flex items-center justify-between mb-3">
+                  <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+                    </svg>
+                  </div>
+                  <span class="radio-dot w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center"></span>
+                </div>
+                <h3 class="font-bold text-slate-900 text-base">Private Landlord / Property Investor</h3>
+                <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Individual property owners or residential investors looking for outsourced management, co-living arrangements, or flexible on-demand support.</p>
+              </label>
+
+              <!-- Card 2: Real Estate Agency -->
+              <label class="client-type-card relative flex flex-col p-6 rounded-2xl border-2 border-slate-200 cursor-pointer hover:border-brand-300 transition-all bg-white">
+                <input type="radio" name="clientType" value="AGENCY" class="sr-only" onchange="handleClientTypeChange(this.value)" />
+                <div class="flex items-center justify-between mb-3">
+                  <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                    </svg>
+                  </div>
+                  <span class="radio-dot w-5 h-5 rounded-full border-2 border-slate-300 flex items-center justify-center"></span>
+                </div>
+                <h3 class="font-bold text-slate-900 text-base">Real Estate Agency</h3>
+                <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">Real estate agencies and property management firms seeking outsourced inspections, leasing, and operational capacity across a managed portfolio.</p>
+              </label>
+            </div>
+
+            <!-- Dynamic Agency Organisation Setup -->
+            <div id="agency-org-section" class="hidden mt-6 p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4 step-fade">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-semibold text-slate-900">Agency &amp; Organisation Details</h3>
+                <span class="text-xs text-slate-500">Required for Real Estate Agencies</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="orgName" class="block text-xs font-medium text-slate-700 mb-1">Agency Name <span class="text-rose-500">*</span></label>
+                  <input type="text" id="orgName" placeholder="e.g. Perth Metro Property Management"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                </div>
+                <div>
+                  <label for="orgAbn" class="block text-xs font-medium text-slate-700 mb-1">ABN <span class="text-rose-500">*</span></label>
+                  <input type="text" id="orgAbn" placeholder="XX XXX XXX XXX"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+                </div>
+              </div>
+              <div>
+                <label for="teamEmails" class="block text-xs font-medium text-slate-700 mb-1">Additional Team Members (Optional, comma-separated emails)</label>
+                <input type="text" id="teamEmails" placeholder="pm1@agency.com.au, admin@agency.com.au"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== STEP 3: SELECT HOW WE WORK TOGETHER ==================== -->
+          <div id="step-3" class="step-panel hidden p-6 sm:p-8 step-fade">
+            <div class="mb-6">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-brand-50 text-brand-700 mb-2">Step 3 of 5</span>
+              <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Select How We Work Together</h1>
+              <p class="text-sm text-slate-500 mt-1">Indicate your preferred service arrangement. Our team will confirm the exact scope and details with you after submission.</p>
+            </div>
+
+            <div class="space-y-4" id="engagement-options">
+              <!-- Populated by JS: 1. Outsourced Subscription, 2. Co-Living Arrangement, 3. On-Demand Services (Last) -->
+            </div>
+
+            <!-- Transparent Exclusions Box -->
+            <div class="mt-6 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600 leading-relaxed">
+              <strong class="text-slate-800 block mb-1">Good to Know:</strong>
+              Fixed monthly subscription fees are independent of rental income increases and cover ProInspect service delivery within defined allowances. Actual property operating costs (utilities, maintenance, insurance, and external advertising) remain separate.
+            </div>
+          </div>
+
+          <!-- ==================== STEP 4: PROPERTIES ==================== -->
+          <div id="step-4" class="step-panel hidden p-6 sm:p-8 step-fade">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+              <div>
+                <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-brand-50 text-brand-700 mb-2">Step 4 of 5</span>
+                <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Your Properties</h1>
+                <p class="text-sm text-slate-500 mt-1">Add one or more residential properties you would like ProInspect to support.</p>
+              </div>
+              <button type="button" onclick="addProperty()"
+                class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 shadow-xs transition-colors shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                </svg>
+                Add Another Property
+              </button>
+            </div>
+
+            <!-- Multi-Property List Container -->
+            <div id="properties-list" class="space-y-5">
+              <!-- Populated dynamically by JS -->
+            </div>
+          </div>
+
+          <!-- ==================== STEP 5: REVIEW & SUBMIT ==================== -->
+          <div id="step-5" class="step-panel hidden p-6 sm:p-8 step-fade">
+            <!-- Review State (Before Submission) -->
+            <div id="review-view">
+              <div class="mb-6">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-brand-50 text-brand-700 mb-2">Step 5 of 5</span>
+                <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Review &amp; Submit Your Details</h1>
+                <p class="text-sm text-slate-500 mt-1">Please review the information below before submitting. You can jump back to any step to make changes.</p>
+              </div>
+
+              <div class="space-y-5">
+                <!-- Section A: Contact Details -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5">
+                  <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500">1. Contact Information</h2>
+                    <button type="button" onclick="goToStep(1)" class="text-xs font-semibold text-brand-600 hover:text-brand-700">Edit</button>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
+                    <div>
+                      <span class="text-xs text-slate-400 block">Full Name</span>
+                      <span class="font-semibold text-slate-900" id="rev-name">—</span>
+                    </div>
+                    <div>
+                      <span class="text-xs text-slate-400 block">Email Address</span>
+                      <span class="font-semibold text-slate-900 break-all" id="rev-email">—</span>
+                    </div>
+                    <div>
+                      <span class="text-xs text-slate-400 block">Mobile Number</span>
+                      <span class="font-semibold text-slate-900" id="rev-mobile">—</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Section B: Client Type & How We Work Together -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5">
+                  <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500">2. Profile &amp; Preferred Arrangement</h2>
+                    <div class="flex items-center gap-3">
+                      <button type="button" onclick="goToStep(2)" class="text-xs font-semibold text-brand-600 hover:text-brand-700">Edit Type</button>
+                      <span class="text-slate-300">|</span>
+                      <button type="button" onclick="goToStep(3)" class="text-xs font-semibold text-brand-600 hover:text-brand-700">Edit Arrangement</button>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                    <div>
+                      <span class="text-xs text-slate-400 block">Client Type</span>
+                      <span class="font-semibold text-slate-900" id="rev-client-type">—</span>
+                      <span class="text-xs text-slate-500 block mt-0.5" id="rev-agency-details"></span>
+                    </div>
+                    <div>
+                      <span class="text-xs text-slate-400 block">How We Work Together</span>
+                      <span class="font-semibold text-slate-900" id="rev-engagement">—</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Section C: Properties Summary -->
+                <div class="rounded-2xl border border-slate-200 bg-slate-50/70 p-5">
+                  <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-xs font-semibold uppercase tracking-wider text-slate-500">3. Properties (<span id="rev-prop-count">0</span>)</h2>
+                    <button type="button" onclick="goToStep(4)" class="text-xs font-semibold text-brand-600 hover:text-brand-700">Edit Properties</button>
+                  </div>
+                  <div id="rev-properties-list" class="space-y-2.5">
+                    <!-- Populated by JS -->
+                  </div>
+                </div>
+
+                <!-- Optional Additional Notes -->
+                <div>
+                  <label for="submissionNotes" class="block text-sm font-medium text-slate-700 mb-1.5">Additional Notes or Questions (Optional)</label>
+                  <textarea id="submissionNotes" rows="3" placeholder="Let us know your preferred contact time, current tenancy status, or anything else we should know..."
+                    class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"></textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- Submitted Confirmation View (Shown after Submit clicked) -->
+            <div id="submitted-view" class="hidden py-6 text-center max-w-xl mx-auto step-fade">
+              <div class="w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center mx-auto mb-5 shadow-xs">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                </svg>
+              </div>
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 mb-3">
+                Onboarding Submitted &bull; Ref: <span class="font-mono" id="conf-ref">ONB-2026-4819</span>
+              </span>
+              <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">Thank You — We’ve Received Your Details</h1>
+              <p class="text-sm sm:text-base text-slate-600 mt-3 leading-relaxed">
+                Our ProInspect Property Services team is reviewing your onboarding submission and will contact you shortly at <strong class="text-slate-900" id="conf-email">—</strong> or <strong class="text-slate-900" id="conf-mobile">—</strong> with further details and next steps.
+              </p>
+
+              <div class="mt-6 p-5 rounded-2xl bg-slate-50 border border-slate-200 text-left text-xs sm:text-sm text-slate-600 space-y-2">
+                <div class="font-semibold text-slate-900 mb-1">What happens next?</div>
+                <div class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-brand-100 text-brand-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">1</span>
+                  <span>A ProInspect onboarding specialist reviews your profile, preferred arrangement, and submitted properties.</span>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-brand-100 text-brand-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">2</span>
+                  <span>We will reach out to confirm service scope, answer any questions, and walk you through your tailored agreement.</span>
+                </div>
+                <div class="flex items-start gap-2.5">
+                  <span class="w-5 h-5 rounded-full bg-brand-100 text-brand-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">3</span>
+                  <span>Once confirmed, we will activate your ProInspect account and property workspace.</span>
+                </div>
+              </div>
+
+              <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+                <button type="button" onclick="resetDemo()"
+                  class="px-5 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 transition-colors">
+                  Start Another Onboarding (Demo)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer Navigation Controls -->
+          <div id="wizard-footer" class="bg-slate-50 border-t border-slate-200 px-6 sm:px-8 py-4 flex items-center justify-between gap-4">
+            <button type="button" id="btn-back" onclick="prevStep()"
+              class="invisible px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 transition-colors">
+              &larr; Back
+            </button>
+            <div class="flex items-center gap-3">
+              <button type="button" id="btn-next" onclick="nextStep()"
+                class="px-6 py-2.5 rounded-xl text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 shadow-sm transition-colors">
+                Continue &rarr;
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    // ==================== APPLICATION STATE ====================
+    const STEPS = [
+      { id: 1, title: 'Get Started With Onboarding', subtitle: 'Your details & email verification' },
+      { id: 2, title: 'Client Type', subtitle: 'Landlord/Investor or Agency' },
+      { id: 3, title: 'How We Work Together', subtitle: 'Select preferred arrangement' },
+      { id: 4, title: 'Your Properties', subtitle: 'Add one or more properties' },
+      { id: 5, title: 'Review & Submit', subtitle: 'Confirm details & submit' }
+    ];
+
+    const ENGAGEMENT_OPTIONS = [
+      {
+        id: 'OUTSOURCED_SUB',
+        badge: 'Most Popular • Fixed-Fee',
+        title: 'Outsourced Subscription',
+        price: '$250 / property',
+        gst: 'ex GST ($275 incl. GST) / month',
+        desc: 'Comprehensive ongoing residential property support—including inspections, marketing, leasing, maintenance coordination, bond administration, and tenancy forms.'
+      },
+      {
+        id: 'CO_LIVING',
+        badge: 'Shared Investment Model',
+        title: 'Co-Living Arrangement',
+        price: '$250 / property + $50 / room',
+        gst: 'ex GST ($275 + $55/room incl. GST) / month',
+        desc: 'Establish and manage shared residential investment accommodation with individual room placement, resident administration, and household coordination.'
+      },
+      {
+        id: 'ON_DEMAND',
+        badge: 'Pay-As-You-Go',
+        title: 'On-Demand Services',
+        price: 'Per Service',
+        gst: 'No monthly commitment',
+        desc: 'Engage individual services from our 45-item Residential catalogue—such as Property Condition Reports, Routine Inspections, Open Homes, or Tenancy Forms—only when you need them.'
+      }
+    ];
+
+    let propertyIdCounter = 1;
+
+    const state = {
+      currentStep: 1,
+      lifecycleState: 'DRAFT',
+      emailVerified: false,
+      clientType: null,        // LANDLORD | AGENCY
+      engagement: null,        // OUTSOURCED_SUB | CO_LIVING | ON_DEMAND
+      isSubmitted: false,
+      properties: [
+        {
+          id: propertyIdCounter++,
+          address: '42 St Georges Terrace, Perth WA 6000',
+          type: 'House',
+          bedrooms: 3,
+          furnishing: 'Unfurnished',
+          managedRooms: 3
+        }
+      ]
+    };
+
+    // ==================== INITIALISATION ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      renderStepper();
+      renderEngagementOptions();
+      renderProperties();
+      updateUI();
+    });
+
+    // ==================== TOAST & ERROR HELPERS ====================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-900 text-white border-slate-800',
+        success: 'bg-emerald-700 text-white border-emerald-600',
+        warning: 'bg-amber-600 text-white border-amber-500'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium flex items-center justify-between gap-3 step-fade ${colors[type] || colors.info}`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 250);
+      }, 3200);
+    }
+
+    function showError(msg) {
+      const banner = document.getElementById('error-banner');
+      document.getElementById('error-banner-text').textContent = msg;
+      banner.classList.remove('hidden');
+      banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function hideError() {
+      document.getElementById('error-banner').classList.add('hidden');
+    }
+
+    function saveDraftToast() {
+      showToast(`Progress saved at Step ${state.currentStep} (${state.lifecycleState}). You can resume anytime via your email.`, 'info');
+    }
+
+    function setLifecycleState(newState) {
+      state.lifecycleState = newState;
+      const badge = document.getElementById('lifecycle-badge');
+      const styles = {
+        DRAFT: { dot: 'bg-amber-400', text: 'text-amber-400' },
+        EMAIL_VERIFIED: { dot: 'bg-sky-400', text: 'text-sky-400' },
+        SUBMITTED: { dot: 'bg-emerald-400', text: 'text-emerald-400' }
+      };
+      const cfg = styles[newState] || styles.DRAFT;
+      badge.className = `inline-flex items-center gap-1.5 font-semibold ${cfg.text}`;
+      badge.innerHTML = `<span class="w-2 h-2 rounded-full ${cfg.dot}"></span>${newState}`;
+    }
+
+    // ==================== STEPPER & NAVIGATION ====================
+    function renderStepper() {
+      const list = document.getElementById('desktop-stepper');
+      list.innerHTML = STEPS.map(step => {
+        const isCurrent = step.id === state.currentStep && !state.isSubmitted;
+        const isDone = step.id < state.currentStep || state.isSubmitted;
+        const circleClass = isDone
+          ? 'bg-emerald-600 text-white border-emerald-600'
+          : isCurrent
+            ? 'bg-brand-600 text-white border-brand-600 ring-4 ring-brand-50'
+            : 'bg-white text-slate-400 border-slate-300';
+        const titleClass = isCurrent ? 'text-slate-900 font-semibold' : isDone ? 'text-slate-700 font-medium' : 'text-slate-400 font-medium';
+        return `
+          <li class="flex items-start gap-3">
+            <div class="w-7 h-7 rounded-full border text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 transition-all ${circleClass}">
+              ${isDone ? '&#10003;' : step.id}
+            </div>
+            <div>
+              <p class="text-sm leading-tight ${titleClass}">${step.title}</p>
+              <p class="text-xs text-slate-400 mt-0.5">${step.subtitle}</p>
+            </div>
+          </li>
+        `;
+      }).join('');
+
+      // Mobile progress
+      const pct = state.isSubmitted ? 100 : Math.round((state.currentStep / STEPS.length) * 100);
+      const curObj = STEPS[state.currentStep - 1];
+      document.getElementById('mobile-step-label').textContent = state.isSubmitted
+        ? 'Onboarding Submitted'
+        : `Step ${curObj.id} of ${STEPS.length}: ${curObj.title}`;
+      document.getElementById('mobile-step-pct').textContent = `${pct}%`;
+      document.getElementById('mobile-progress-bar').style.width = `${pct}%`;
+    }
+
+    function updateUI() {
+      hideError();
+      document.querySelectorAll('.step-panel').forEach((el, idx) => {
+        el.classList.toggle('hidden', (idx + 1) !== state.currentStep);
+      });
+
+      const btnBack = document.getElementById('btn-back');
+      const btnNext = document.getElementById('btn-next');
+      const footer = document.getElementById('wizard-footer');
+
+      if (state.isSubmitted) {
+        footer.classList.add('hidden');
+      } else {
+        footer.classList.remove('hidden');
+        btnBack.classList.toggle('invisible', state.currentStep === 1);
+        if (state.currentStep === 5) {
+          btnNext.textContent = 'Submit Onboarding Details';
+          btnNext.className = 'px-6 py-2.5 rounded-xl text-sm font-semibold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition-colors';
+        } else {
+          btnNext.textContent = 'Continue \u2192';
+          btnNext.className = 'px-6 py-2.5 rounded-xl text-sm font-semibold text-white bg-brand-600 hover:bg-brand-700 shadow-sm transition-colors';
+        }
+      }
+
+      if (state.currentStep === 4) renderProperties();
+      if (state.currentStep === 5 && !state.isSubmitted) populateReview();
+
+      renderStepper();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goToStep(stepNum) {
+      if (state.isSubmitted) return;
+      state.currentStep = stepNum;
+      updateUI();
+    }
+
+    // ==================== STEP 1 LOGIC ====================
+    function sendVerificationCode() {
+      const email = document.getElementById('email').value.trim();
+      if (!email || !email.includes('@')) {
+        showError('Please enter a valid email address before requesting a verification code.');
+        return;
+      }
+      hideError();
+      document.getElementById('otp-area').classList.remove('hidden');
+      document.getElementById('otpCode').value = '482910';
+      showToast('Verification code 482910 sent (pre-filled for demo).', 'info');
+    }
+
+    function verifyEmailCode() {
+      const code = document.getElementById('otpCode').value.trim();
+      if (code.length < 6) {
+        showError('Please enter the 6-digit verification code.');
+        return;
+      }
+      hideError();
+      state.emailVerified = true;
+      document.getElementById('otp-area').classList.add('hidden');
+      document.getElementById('btn-send-otp').disabled = true;
+      document.getElementById('btn-send-otp').textContent = 'Verified';
+      document.getElementById('btn-send-otp').classList.replace('bg-slate-900', 'bg-emerald-600');
+      document.getElementById('email-verified-badge').classList.remove('hidden');
+      document.getElementById('sidebar-user-id').textContent = 'USR-1042';
+      setLifecycleState('EMAIL_VERIFIED');
+      showToast('Email verified successfully.', 'success');
+    }
+
+    // ==================== STEP 2 LOGIC ====================
+    function handleClientTypeChange(val) {
+      state.clientType = val;
+      document.querySelectorAll('.client-type-card').forEach(card => {
+        const input = card.querySelector('input');
+        const dot = card.querySelector('.radio-dot');
+        if (input.value === val) {
+          card.classList.add('border-brand-600', 'bg-brand-50/30', 'ring-2', 'ring-brand-100');
+          card.classList.remove('border-slate-200');
+          dot.classList.add('border-brand-600');
+          dot.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-brand-600"></span>';
+        } else {
+          card.classList.remove('border-brand-600', 'bg-brand-50/30', 'ring-2', 'ring-brand-100');
+          card.classList.add('border-slate-200');
+          dot.classList.remove('border-brand-600');
+          dot.innerHTML = '';
+        }
+      });
+
+      document.getElementById('agency-org-section').classList.toggle('hidden', val !== 'AGENCY');
+
+      const labels = {
+        LANDLORD: 'Private Landlord / Investor',
+        AGENCY: 'Real Estate Agency'
+      };
+      document.getElementById('sidebar-category').textContent = labels[val] || 'Not selected';
+    }
+
+    // ==================== STEP 3 LOGIC ====================
+    function renderEngagementOptions() {
+      const container = document.getElementById('engagement-options');
+      container.innerHTML = ENGAGEMENT_OPTIONS.map(opt => {
+        const selected = state.engagement === opt.id;
+        return `
+          <label onclick="selectEngagement('${opt.id}')" class="block p-5 rounded-2xl border-2 cursor-pointer transition-all ${selected ? 'border-brand-600 bg-brand-50/40 ring-2 ring-brand-100' : 'border-slate-200 bg-white hover:border-slate-300'}">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+              <div>
+                <span class="inline-block text-[11px] font-semibold uppercase tracking-wide px-2.5 py-0.5 rounded-md ${selected ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-600'} mb-2">${opt.badge}</span>
+                <h3 class="text-base font-bold text-slate-900">${opt.title}</h3>
+              </div>
+              <div class="sm:text-right">
+                <span class="text-base font-bold text-slate-900 block">${opt.price}</span>
+                <span class="text-xs text-slate-500">${opt.gst}</span>
+              </div>
+            </div>
+            <p class="text-xs text-slate-600 mt-2 leading-relaxed">${opt.desc}</p>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function selectEngagement(val) {
+      state.engagement = val;
+      const found = ENGAGEMENT_OPTIONS.find(o => o.id === val);
+      document.getElementById('sidebar-engagement').textContent = found ? found.title : 'Not selected';
+      renderEngagementOptions();
+    }
+
+    // ==================== STEP 4 LOGIC (MULTI-PROPERTY) ====================
+    function renderProperties() {
+      const container = document.getElementById('properties-list');
+      const isCoLiving = state.engagement === 'CO_LIVING';
+
+      container.innerHTML = state.properties.map((prop, idx) => `
+        <div class="p-5 rounded-2xl border border-slate-200 bg-slate-50/60 space-y-4 step-fade">
+          <div class="flex items-center justify-between border-b border-slate-200/80 pb-3">
+            <div class="flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-lg bg-slate-900 text-white text-xs font-bold flex items-center justify-center">${idx + 1}</span>
+              <h3 class="text-sm font-bold text-slate-900">Property ${idx + 1}</h3>
+            </div>
+            ${state.properties.length > 1 ? `
+              <button type="button" onclick="removeProperty(${idx})" class="text-xs font-semibold text-rose-600 hover:text-rose-800 px-2.5 py-1 rounded-lg hover:bg-rose-50 transition-colors">
+                Remove
+              </button>
+            ` : ''}
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1.5">Property Street Address <span class="text-rose-500">*</span></label>
+            <input type="text" value="${escapeHtml(prop.address)}" placeholder="e.g. 42 St Georges Terrace, Perth WA 6000"
+              oninput="updatePropertyField(${idx}, 'address', this.value)"
+              class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 ${isCoLiving ? 'md:grid-cols-4' : ''} gap-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1.5">Property Type</label>
+              <select onchange="updatePropertyField(${idx}, 'type', this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="House" ${prop.type === 'House' ? 'selected' : ''}>House</option>
+                <option value="Townhouse" ${prop.type === 'Townhouse' ? 'selected' : ''}>Townhouse</option>
+                <option value="Apartment / Unit" ${prop.type === 'Apartment / Unit' ? 'selected' : ''}>Apartment / Unit</option>
+                <option value="Villa" ${prop.type === 'Villa' ? 'selected' : ''}>Villa</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1.5">Bedrooms</label>
+              <input type="number" min="1" max="15" value="${prop.bedrooms}"
+                oninput="updatePropertyField(${idx}, 'bedrooms', parseInt(this.value, 10) || 1)"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-700 mb-1.5">Furnishing</label>
+              <select onchange="updatePropertyField(${idx}, 'furnishing', this.value)" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500">
+                <option value="Unfurnished" ${prop.furnishing === 'Unfurnished' ? 'selected' : ''}>Unfurnished</option>
+                <option value="Fully Furnished" ${prop.furnishing === 'Fully Furnished' ? 'selected' : ''}>Fully Furnished</option>
+                <option value="Partially Furnished" ${prop.furnishing === 'Partially Furnished' ? 'selected' : ''}>Partially Furnished</option>
+              </select>
+            </div>
+            ${isCoLiving ? `
+              <div>
+                <label class="block text-xs font-medium text-brand-700 mb-1.5">Rooms for Co-Living</label>
+                <input type="number" min="1" max="15" value="${prop.managedRooms || prop.bedrooms}"
+                  oninput="updatePropertyField(${idx}, 'managedRooms', parseInt(this.value, 10) || 1)"
+                  class="w-full rounded-xl border border-brand-300 bg-brand-50/40 px-3 py-2.5 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500" />
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `).join('');
+
+      updatePropertySidebarCount();
+    }
+
+    function updatePropertyField(index, field, value) {
+      state.properties[index][field] = value;
+    }
+
+    function addProperty() {
+      state.properties.push({
+        id: propertyIdCounter++,
+        address: '',
+        type: 'House',
+        bedrooms: 3,
+        furnishing: 'Unfurnished',
+        managedRooms: 3
+      });
+      renderProperties();
+      showToast(`Property ${state.properties.length} added.`, 'info');
+    }
+
+    function removeProperty(index) {
+      if (state.properties.length <= 1) return;
+      state.properties.splice(index, 1);
+      renderProperties();
+      showToast('Property removed.', 'info');
+    }
+
+    function updatePropertySidebarCount() {
+      const count = state.properties.length;
+      document.getElementById('sidebar-prop-count').textContent = `${count} ${count === 1 ? 'property' : 'properties'}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ==================== STEP 5 LOGIC (REVIEW & SUBMIT) ====================
+    function populateReview() {
+      document.getElementById('rev-name').textContent = document.getElementById('fullName').value.trim();
+      document.getElementById('rev-email').textContent = document.getElementById('email').value.trim();
+      document.getElementById('rev-mobile').textContent = document.getElementById('mobile').value.trim();
+
+      const clientTypeLabel = state.clientType === 'AGENCY'
+        ? 'Real Estate Agency'
+        : 'Private Landlord / Property Investor';
+      document.getElementById('rev-client-type').textContent = clientTypeLabel;
+
+      const agencyDetailsEl = document.getElementById('rev-agency-details');
+      if (state.clientType === 'AGENCY') {
+        const orgName = document.getElementById('orgName').value.trim();
+        const orgAbn = document.getElementById('orgAbn').value.trim();
+        agencyDetailsEl.textContent = `${orgName} (ABN: ${orgAbn})`;
+      } else {
+        agencyDetailsEl.textContent = '';
+      }
+
+      const engObj = ENGAGEMENT_OPTIONS.find(o => o.id === state.engagement);
+      document.getElementById('rev-engagement').textContent = engObj ? `${engObj.title} (${engObj.price})` : '—';
+
+      const isCoLiving = state.engagement === 'CO_LIVING';
+      document.getElementById('rev-prop-count').textContent = state.properties.length;
+      document.getElementById('rev-properties-list').innerHTML = state.properties.map((p, i) => `
+        <div class="p-3.5 rounded-xl bg-white border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm">
+          <div>
+            <span class="font-semibold text-slate-900 block">${i + 1}. ${escapeHtml(p.address)}</span>
+            <span class="text-xs text-slate-500">${p.type} &bull; ${p.bedrooms} Bedrooms &bull; ${p.furnishing}${isCoLiving ? ` &bull; ${p.managedRooms || p.bedrooms} Co-Living Rooms` : ''}</span>
+          </div>
+          <span class="text-[11px] font-mono bg-slate-100 text-slate-600 px-2 py-0.5 rounded self-start sm:self-center">PRP-NEW-${i + 1}</span>
+        </div>
+      `).join('');
+    }
+
+    function submitOnboarding() {
+      state.isSubmitted = true;
+      setLifecycleState('SUBMITTED');
+
+      const refNum = `ONB-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+      document.getElementById('conf-ref').textContent = refNum;
+      document.getElementById('conf-email').textContent = document.getElementById('email').value.trim();
+      document.getElementById('conf-mobile').textContent = document.getElementById('mobile').value.trim();
+
+      document.getElementById('review-view').classList.add('hidden');
+      document.getElementById('submitted-view').classList.remove('hidden');
+
+      updateUI();
+      showToast('Onboarding details submitted successfully!', 'success');
+    }
+
+    function resetDemo() {
+      state.currentStep = 1;
+      state.isSubmitted = false;
+      setLifecycleState(state.emailVerified ? 'EMAIL_VERIFIED' : 'DRAFT');
+      document.getElementById('review-view').classList.remove('hidden');
+      document.getElementById('submitted-view').classList.add('hidden');
+      updateUI();
+    }
+
+    // ==================== VALIDATION & STEP TRANSITIONS ====================
+    function nextStep() {
+      hideError();
+
+      if (state.currentStep === 1) {
+        if (!document.getElementById('fullName').value.trim() || !document.getElementById('mobile').value.trim()) {
+          showError('Please enter your full name and mobile number.');
+          return;
+        }
+        if (!state.emailVerified) {
+          showError('Please verify your email address using the verification code before continuing.');
+          return;
+        }
+        if (!document.getElementById('acceptTerms').checked) {
+          showError('You must accept the Platform Terms of Use and Privacy Collection Notice to proceed.');
+          return;
+        }
+      }
+
+      if (state.currentStep === 2) {
+        if (!state.clientType) {
+          showError('Please select whether you are a Private Landlord / Property Investor or a Real Estate Agency.');
+          return;
+        }
+        if (state.clientType === 'AGENCY') {
+          if (!document.getElementById('orgName').value.trim() || !document.getElementById('orgAbn').value.trim()) {
+            showError('Please enter your Agency Name and ABN.');
+            return;
+          }
+        }
+      }
+
+      if (state.currentStep === 3) {
+        if (!state.engagement) {
+          showError('Please select how you would like to work with ProInspect.');
+          return;
+        }
+      }
+
+      if (state.currentStep === 4) {
+        const emptyIdx = state.properties.findIndex(p => !p.address || !p.address.trim());
+        if (emptyIdx !== -1) {
+          showError(`Please enter a street address for Property ${emptyIdx + 1}.`);
+          return;
+        }
+      }
+
+      if (state.currentStep === 5) {
+        submitOnboarding();
+        return;
+      }
+
+      if (state.currentStep < 5) {
+        state.currentStep++;
+        updateUI();
+      }
+    }
+
+    function prevStep() {
+      if (state.currentStep > 1 && !state.isSubmitted) {
+        state.currentStep--;
+        updateUI();
+      }
+    }
+  </script>
+</body>
+</html>
