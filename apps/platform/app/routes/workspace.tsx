@@ -15,6 +15,7 @@ import { loadApi } from '../lib/api.server';
 import type { WorkspaceData } from '../lib/workspace';
 import { portalFamily, PORTAL_FAMILIES, effectiveExperienceLabels } from '../../../../packages/domain/portal-experience';
 import { getNavigationProfile, MORE_TOOL_GROUPS } from '../../../../packages/domain/portal-navigation';
+import { portalJourneyEntry } from '../../../../packages/operations/portal-integration';
 export async function loader({ request, context, params }: LoaderFunctionArgs) {
   return (await loadApi(
     request,
@@ -32,6 +33,8 @@ export default function WorkspaceLayout() {
   const closeRef = useRef<HTMLButtonElement>(null);
   const items: string[][] = [['', 'Overview', '']];
   items.push(['records', 'Browse all records', '']);
+  if (portalJourneyEntry(w, user.staffRole))
+    items.push(['portal-journeys', 'Connected journeys', '']);
   const customer = ['landlord', 'property-manager', 'commercial', 'strata-manager'].includes(
       w.kind,
     ),

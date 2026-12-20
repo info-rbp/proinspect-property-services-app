@@ -103,6 +103,7 @@ export default [
   route('w/:kind/:scopeId', 'routes/workspace.tsx', [
     index('routes/overview.tsx'),
     route('records/:collection?', 'routes/records.tsx'),
+    route('portal-journeys', 'routes/portal-journeys.tsx'),
     route('reporting', 'routes/reporting.tsx'),
     route('reports', 'routes/reports.tsx'),
     route('reports/:reportId', 'routes/report-detail.tsx'),

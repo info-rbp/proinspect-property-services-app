@@ -10,12 +10,12 @@
     "The imported specialist applications are outside the authoritative application runtime; their coverage belongs to Stage 4."
   ],
   "summary": {
-    "platformRoutes": 187,
+    "platformRoutes": 188,
     "marketingRoutes": 243,
     "apiPatterns": 190,
-    "testFiles": 201,
+    "testFiles": 202,
     "testFileSuites": {
-      "node-unit": 93,
+      "node-unit": 94,
       "playwright-marketing": 1,
       "playwright-platform": 38,
       "postgres-and-node-migration": 10,
@@ -3345,6 +3345,14 @@
     },
     {
       "app": "platform",
+      "path": "/w/:kind/:scopeId/portal-journeys",
+      "module": "routes/portal-journeys.tsx",
+      "source": "apps/platform/app/routes.ts",
+      "origin": "explicit-route",
+      "family": "authorised-workspace"
+    },
+    {
+      "app": "platform",
       "path": "/w/:kind/:scopeId/portfolio",
       "module": "routes/portfolio.tsx",
       "source": "apps/platform/app/routes.ts",
@@ -5365,6 +5373,11 @@
     },
     {
       "path": "tests/portal-execution.test.mjs",
+      "suite": "node-unit",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/portal-integration.test.ts",
       "suite": "node-unit",
       "status": "source-exists; execution-not-established"
     },

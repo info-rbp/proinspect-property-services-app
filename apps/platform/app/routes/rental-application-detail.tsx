@@ -101,6 +101,13 @@ export default function RentalApplicationDetail(){
      <p><strong>Handover: {d.tenancyHandover.status.replaceAll('_',' ')}</strong> · Tenancy: {d.tenancyHandover.tenancyStatus} · {d.tenancyHandover.invitedCount} invited adults</p>
      <p className="small">All invited adults verified: {d.tenancyHandover.allParticipantsVerified?'Yes':'Not yet'} · Executed official Form 1AA recorded: {d.tenancyHandover.executedAgreementRecorded?'Yes':'No'}</p>
      <Link className="button secondary small" to={w.href+'/tenancies/'+d.tenancyHandover.tenancyId+'/wa-forms'}>Prepare and review statutory tenancy forms</Link>
+     <div className="actions" aria-label="Linked tenancy operations">
+      <Link className="button secondary small" to={w.href+'/tenancies/'+encodeURIComponent(String(d.tenancyHandover.tenancyId))}>Open linked tenancy</Link>
+      <Link className="button secondary small" to={w.href+'/tenancies/'+encodeURIComponent(String(d.tenancyHandover.tenancyId))+'/bonds'}>Bond register and evidence</Link>
+      <Link className="button secondary small" to={w.href+'/tenancies/'+encodeURIComponent(String(d.tenancyHandover.tenancyId))+'/rent-routing'}>Rent payment routing records</Link>
+     </div>
+     <p className="small">Continue using the linked tenancy record after the separate signed-agreement and invitation checks. These links do not activate a tenancy, collect rent or lodge a bond.</p>
+
      {d.tenancyHandover.status==='awaiting_agreement'&&<>
       <p className="small">The tenancy remains pending. Applicants must accept separate verified invitations; the authoritative Form 1AA must be issued, executed by all parties, reviewed and stored before activation.</p>
       {d.tenancyHandover.canActivate&&<OperationForm endpoint={base+'/tenancy-handover/activate'} label="Activate after executed Form 1AA verification">

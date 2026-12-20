@@ -7,6 +7,7 @@ import {
   effectiveExperienceLabels,
 } from '../../../../packages/domain/portal-experience';
 import { withService, workspaceEntryPath } from '../../../../packages/onboarding/entry';
+import { portalJourneyEntry } from '../../../../packages/operations/portal-integration';
 export const meta = () => [{ title: 'My ProInspect | ProInspect' }];
 export async function loader({ request, context }: LoaderFunctionArgs) {
   const session = await loadApi(request, context, '/api/session');
@@ -95,6 +96,20 @@ export default function Workspaces() {
               You can create a free owner account or apply for a professional organisation. Resident
               &amp; Member access is by invitation only.
             </p>
+          </section>
+        )}
+        {workspaces.some(w => portalJourneyEntry(w, data.user.staffRole)) && (
+          <section className="panel stack" aria-label="Connected portal journeys">
+            <h2>Continue across your ProInspect portals</h2>
+            <p>Use the same verified account and property records to continue onboarding,
+              bookings and service delivery. Your workspaces determine which journeys are available.</p>
+            <div className="actions">
+              {workspaces.map(w => {
+                const destination = portalJourneyEntry(w, data.user.staffRole);
+                return destination ? <Link className="button secondary" key={w.href}
+                  to={destination}>{w.name}: connected journeys</Link> : null;
+              })}
+            </div>
           </section>
         )}
         {!hasOwner && (
