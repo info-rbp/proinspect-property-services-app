@@ -81,4 +81,4 @@ See [Progress Register](PROGRESS_REGISTER.md), [Database Reconciliation](DATABAS
 - Source-derived route/API/test catalogue: [S2-001_SOURCE_INVENTORY.json](../qa/S2-001_SOURCE_INVENTORY.json).
 - Scenario coverage and negative-access matrix: [S2-001_COVERAGE_MATRIX.md](../qa/S2-001_COVERAGE_MATRIX.md).
 - Route, API handler, test file and dynamic sitemap drift check: `pnpm test:inventory` (regenerate intentionally with `pnpm inventory:refresh`).
-- Inventory counts are *source artefacts*, not passing tests or proven line/branch coverage. CI integrity/owner acceptance remains a separate gate; browser, database, security and hosted testing are required in S2-002 through S2-010.
+- Inventory counts are *source artefacts*, not passing tests or proven line/branch coverage. The independent S2-001 CI inventory integrity check passed (run 50612835978). Review/merge remains an owner gate; browser, database, security and hosted testing are required in S2-002 through S2-010.
