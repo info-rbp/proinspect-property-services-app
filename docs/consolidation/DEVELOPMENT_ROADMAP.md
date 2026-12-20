@@ -14,11 +14,11 @@
 
 ## Stage 1 — Development Environment Stabilisation
 
-**Verified:** Node `22.22.0` and pnpm `10.17.1` configuration, frozen lockfile installation, workspace typecheck/build/tests, schema suite, standard Node bundle loading, PostgreSQL 17 migration application/idempotency and phase-2 PostgreSQL/SQLite parity.
+**Verified:** Node `22.22.0` and pnpm `10.17.1` configuration, fresh-shell recreation through `scripts/dev/activate-toolchain.sh`, frozen lockfile installation, workspace typecheck/build/tests, schema suite, standard Node bundle loading, PostgreSQL 17 migration application/idempotency and phase-2 PostgreSQL/SQLite parity.
 
 The PostgreSQL baseline mismatch is resolved: the immutable `0001_platform.sql` and source catalog represent D1 history through migration 0062. The checker had compared those baseline files against later D1 migrations. The checker now verifies the 0062 baseline separately and checks PostgreSQL forward migrations 0002–0006 against D1 migrations 0063–0067. Applied migration 0001 and its checksum are preserved.
 
-**Approval gate remains closed:** the current agent workspace only has the verified Node/pnpm toolchain in `/tmp/proinspect-toolchain`; mise or another persistent workspace activation has not been installed. Do not start Stage 2 until the development workspace can reliably activate the pinned toolchain and the owner accepts the Stage 1 evidence.
+**Stage 1 acceptance: GO.** The bootstrap recreates the pinned toolchain under the user cache from a fresh Bash shell, and the required installation, check, build, schema and PostgreSQL evidence is verified. Stage 2 has not started; work there requires owner approval.
 
 Stage 1 acceptance criteria:
 
@@ -28,7 +28,13 @@ Stage 1 acceptance criteria:
 - PostgreSQL 17 baseline, forward migrations, constraints and phase-2 tests pass on a disposable database.
 - Remaining commercial decisions and Google Cloud migration work are clearly documented.
 
-The application/code and database criteria pass locally. Persistent toolchain activation remains outstanding.
+The application/code, database and reproducible toolchain criteria pass in this workspace. The Stage 1 records distinguish verified behavior from later security and infrastructure work.
+
+## Stage 2 — Security verification work package (not started)
+
+- **S2-SEC-001 — Establish approved secret scanning in CI:** first verify GitHub-native secret-scanning entitlement/settings and repository permissions. If unavailable, select an approved scanner, pin its CI action or tool version, check dependency advisories before adding tooling, scan pull-request changes and repository history, and ensure findings are redacted from logs/artifacts. Establish a reviewed false-positive baseline without suppressing real credentials. Do not start this package without owner approval.
+
+No dedicated local scanner or CI secret-scanning workflow was available during Stage 1 finalization; the repository settings API returned no enabled secret-scanning status. A local credential-pattern scan is not a substitute for this package and does not constitute a complete security assessment.
 
 ## Google Cloud migration — remaining Stage 3 work
 
@@ -42,6 +48,13 @@ Google Cloud is the exclusive target, but this roadmap does not authorize infras
 6. Complete Terraform, IAM/workload identity, Cloud Run, Cloud SQL, Secret Manager, Artifact Registry, Cloud Build, logging, monitoring and nonproduction infrastructure reviews.
 7. Retire Wrangler/Miniflare dependencies, Cloudflare workflows and historical environment configuration only after equivalent Google tests and a separate live Cloudflare decommission decision.
 8. Reconcile specialist routes, authentication, payment contracts and business approvals under the existing reconciliation registers.
+
+Stage 3 includes Turnstile replacement, Cloud Storage lifecycle integration, Cloud Tasks/Scheduler functional parity, full Wrangler/Miniflare retirement, and any approved nonproduction Google Cloud provisioning. None is a Stage 1 blocker.
+
+## Later-stage boundaries
+
+- **Stage 4:** specialist portal route, identity, data and workflow integration after source-level reconciliation and approval.
+- **Stage 5:** live Stripe activation, commercial pricing/seed activation and customer-impacting operational changes only after explicit owner/business approval.
 
 Stage 3 completion criteria:
 

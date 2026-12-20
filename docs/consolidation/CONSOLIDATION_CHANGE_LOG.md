@@ -35,3 +35,13 @@
 - Verification: frozen lockfile install, typecheck, full application build, Node regression tests, schema suite, generated Node bundle parse/import check, PostgreSQL phase-2 suite (9/9) and transaction suite (10/10 on a fresh database) pass.
 - Stage 1 remains at the approval gate because the compatible Node/pnpm toolchain in this remote workspace is temporary. Turnstile replacement and remaining Google Cloud resource/processing work remain open; no cloud resources or live services were changed.
 
+## 2026-12-20 — Stage 1 development environment gate finalization
+
+- Added `scripts/dev/activate-toolchain.sh`, which validates the repository's Node/pnpm pins, recreates the exact versions in a user-local cache with host npm when missing, and activates them in the current Bash shell without modifying system Node or project dependencies.
+- Verified exact Node `22.22.0` and pnpm `10.17.1` activation from a clean Bash environment without the previous `/tmp` toolchain path, and verified recreation in a separate clean prefix. System Node `26.13.1` remains installed and unchanged.
+- Reconciled the Cloudflare dependency inventory against `package.json`, `pnpm-lock.yaml` and `pnpm why`: the Vite plugin is removed; Workers types, Miniflare and Wrangler remain declared development dependencies for shared types and legacy tests/scripts. Frozen installation confirms the manifest/lock pair.
+- Confirmed PostgreSQL migrations and test sources are unchanged from the verified Google Cloud pivot commit; the recorded phase-2 result (9/9) and fresh-database transaction result (10/10) therefore apply to the current database implementation. The final work package changes only the developer toolchain bootstrap and documentation.
+- Ran the final frozen install, `pnpm check`, PostgreSQL baseline `--check` and forward migration `--check`; all pass. The Google Node bundle loads with standard Node and has no Cloudflare runtime imports.
+- No approved dedicated secret-scanning executable or CI secret-scanning workflow was available; repository metadata reported no enabled GitHub secret-scanning status. A limited, non-disclosing credential-pattern check of the six changed files reported no potential matches, but did not scan repository history and is not a complete security assessment. S2-SEC-001 now covers GitHub-native availability or an approved, pinned CI scanner and repository-history scan.
+- Stage 1 environment acceptance is GO. Stage 2 is recommended to proceed only after owner approval. Turnstile, remaining Google Cloud service parity, full Wrangler/Miniflare retirement, specialist integration and live/commercial activation remain assigned to later stages; no infrastructure was deployed and no Stage 2 work was started.
+

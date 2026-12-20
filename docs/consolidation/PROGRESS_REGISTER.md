@@ -19,15 +19,16 @@ Last updated: 2026-12-20
 
 ## Stage 1 — Development Environment Stabilisation
 
-- S1-001 complete: Verified Ubuntu 24.04.5 x86_64 remote workspace, Bash shell, repository path, package-registry connectivity, runtime permissions and tool availability.
-- S1-002 partial: Repository pins agree on Node `22.22.0` and pnpm `10.17.1`; CI uses the checked-in Node version. mise is not installed in this runtime, so the verified toolchain remains under `/tmp/proinspect-toolchain` and does not survive workspace recreation.
-- S1-003: `pnpm install --frozen-lockfile` passes without changing the lockfile.
-- S1-004/S1-005 complete: Verified isolated PostgreSQL 17 authentication, connectivity, forward migration application, idempotent migration-runner behavior and transaction rollback.
-- S1-006 complete for current baseline: PostgreSQL phase-2 suite passes 9/9, including 1,814 application queries and SQLite parity fixtures. PostgreSQL transaction suite passes when run on a fresh disposable database. `pnpm test:schema` passes.
-- S1-007 complete: Node typecheck, application build, Google Node bundle loading and unit/regression tests pass. Generated Google bundles contain no `cloudflare:` imports.
-- S1-008 complete: Development environment runbook and Google Cloud-only architecture/progress records updated.
+- S1-001 complete: Verified Ubuntu 24.04.5 x86_64 remote workspace, Bash shell, repository path, package-registry connectivity, runtime permissions and available development tools.
+- S1-002 complete: `.node-version`, `.mise.toml`, `package.json`, the Node Dockerfile and CI agree on Node `22.22.0` and pnpm `10.17.1`. `scripts/dev/activate-toolchain.sh` recreates the exact toolchain in a user-local cache and activates it in a fresh Bash shell without changing system Node `26.13.1`. Verified executables are `/root/.cache/proinspect/toolchains/node-22.22.0-pnpm-10.17.1/node_modules/.bin/node` and `/root/.cache/proinspect/toolchains/node-22.22.0-pnpm-10.17.1/node_modules/.bin/pnpm`.
+- S1-003 complete: `pnpm install --frozen-lockfile` passes without changing `pnpm-lock.yaml`; the Google Cloud package inventory reflects the actual manifest and lockfile.
+- S1-004 complete: Disposable PostgreSQL 17 test environment and safe startup/reset instructions are verified; no production database is used.
+- S1-005 complete: PostgreSQL authentication, loopback connectivity, migration application/idempotency and transaction rollback were verified with synthetic test data.
+- S1-006 complete: PostgreSQL phase-2 tests pass 9/9, including 1,814 application queries and SQLite parity fixtures; transaction tests pass 10/10 on a fresh disposable database. Baseline and forward migration checks pass.
+- S1-007 complete: `pnpm check` passes handbook checks, typecheck, Node regression tests, schema suite and application builds; the Google Node bundle loads without Cloudflare runtime imports.
+- S1-008 complete: Runbook, architecture, dependency inventory, roadmap, change log and progress records describe the verified workflow and later-stage boundaries.
 
-Stage 1 remains at its approval gate because the compatible toolchain is temporary in this workspace. The Google Node bundle and PostgreSQL parity blockers have been resolved. No Stage 2 work has started.
+**Stage 1 development-environment acceptance: GO.** The eight S1 work packages are verified. **Stage 2 recommendation: GO subject to owner approval; Stage 2 has not started.** Dedicated secret scanning is not available in this workspace or current CI and is scheduled as S2-SEC-001. This is a verification limitation, not a claim that the repository has passed a complete security assessment.
 
 ## Google Cloud pivot status
 
@@ -39,7 +40,7 @@ Stage 1 remains at its approval gate because the compatible toolchain is tempora
 - GCP-006/GCP-007: Platform build includes the Node domain bundle; old Worker export gate removed. Phase-2 parity validates the PostgreSQL schema, 1,814 static queries, triggers, SQLite behavior fixtures and synthetic signed booking/payment journey.
 - GCP-008: Former Cloudflare preview/provisioning/migration workflows are disabled in this branch; platform and marketing `deploy` scripts fail closed. Existing Cloudflare live infrastructure and external Git integration were not changed. Wrangler and Miniflare remain for isolated historical tests.
 - GCP-009: Google-only ADR, architecture, development, database and inventory records are updated. Turnstile replacement and remaining Google Cloud resource/processing work are still open.
-- GCP-010: Node bundle, PostgreSQL schema and phase-2 blockers are resolved locally. Persistent Node/pnpm activation is the remaining Stage 1 environment blocker.
+- GCP-010: Node bundle and PostgreSQL schema/phase-2 blockers are resolved and verified. S1-002 now provides a self-recreating user-local Node/pnpm activation path; all Stage 1 environment work packages are complete.
 
 RC-009: reference branch rehearsals complete. Google Cloud additive infrastructure reconciliation is committed on `reconciliation/google-cloud-foundation` and merged into integration. Onboarding and simple booking rehearsals have no content conflicts.
 
@@ -50,7 +51,7 @@ RC-013: specialist feature imports remain isolated pending route/data/security/t
 RC-014: Stripe reconciliation remains test-only and pending master-ledger integration.
 RC-015: business decision register remains open for owner approval.
 
-RC-011 PostgreSQL gap: migrations 0063-0067 are absent from the PostgreSQL foundation. Migration 0063 remains blocked by CON-01; no commercial seed or live activation was added.
+RC-011 PostgreSQL update: structural D1 migrations 0063–0067 are translated as forward-only PostgreSQL migrations 0002–0006 and verified by `--check-forward`. Further migrations after D1 0067, commercial pricing/activation decisions and related seed data remain open; no unapproved commercial values were activated.
 
 ## Source heads
 
@@ -61,8 +62,8 @@ RC-011 PostgreSQL gap: migrations 0063-0067 are absent from the PostgreSQL found
 ## Environment and approval blockers
 
 - OS/runtime: Ubuntu 24.04.5 LTS x86_64 remote ADC workspace, Bash, repository at `/workspaces/proinspect-property-services-app/info-rbp/proinspect-property-services-app`.
-- System Node/npm: `v26.13.1` / `11.20.0`; system pnpm and Corepack absent. A verified Node `v22.22.0` / pnpm `10.17.1` toolchain exists at `/tmp/proinspect-toolchain/node_modules/.bin`, but this is temporary.
-- `.mise.toml`, `.node-version`, `package.json` and the Google foundation workflow pin the required toolchain. mise itself is not installed here; follow `docs/consolidation/DEVELOPMENT_ENVIRONMENT.md` to install/activate it persistently.
+- System Node/npm: `v26.13.1` / `11.20.0`; system pnpm, Corepack and mise are absent. `scripts/dev/activate-toolchain.sh` has been verified from a fresh shell and recreates Node `v22.22.0` and pnpm `10.17.1` under the user cache without changing system Node.
+- `.mise.toml`, `.node-version`, `package.json`, `apps/platform/node/Dockerfile` and CI agree on the pinned toolchain. `pnpm install --frozen-lockfile` and `pnpm check` pass.
 - Docker daemon `29.1.3` is available; Compose and host PostgreSQL client/server tools are absent. PostgreSQL 17 was verified in a loopback-only, no-volume container using synthetic data.
 - Registry access works. Frozen install, typecheck, recursive build, unit/regression tests and `pnpm test:schema` pass.
 - PostgreSQL phase-2 suite passes 9/9, PostgreSQL transaction/concurrency suite passes 10/10 on a fresh database, and migration-runner reapplication returns no work.
@@ -70,6 +71,7 @@ RC-011 PostgreSQL gap: migrations 0063-0067 are absent from the PostgreSQL found
 - Remaining migrations after 0067, commercial approval/activation rules and full service catalogue operational seeding remain separate reconciliation work. Candidate pricing has not been activated.
 - Platform URL: `http://127.0.0.1:5173/`. Marketing URL: `http://127.0.0.1:5174/`. Start the apps separately because both Vite inspect plugins contend for port 9229.
 - Staging config check reports missing deployment secrets and keeps deployment disabled. Formatting check reports existing Prettier differences.
+- No approved dedicated secret-scanning binary or CI secret-scanning workflow is available in this workspace/repository state; the repository settings API reported no enabled status. S2-SEC-001 will assess GitHub-native availability and an approved CI scanner; credential matches must be redacted and the scan must include repository history.
 - `git subtree` is unavailable, so imports used prefix commits plus unrelated-history merge commits.
 - `86421eb` is absent locally.
 - No Google Cloud resource was provisioned or deployed. Turnstile has no approved Google-compatible replacement yet; retain current bot protection and keep production release gated.

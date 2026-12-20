@@ -6,31 +6,41 @@ Updated: 20 December 2026
 
 The repository pins Node.js `22.22.0` in `.node-version` and `.mise.toml`, pnpm `10.17.1` in `.mise.toml` and `package.json`, and requires Node.js `>=22.22.0 <23`. CI uses the Node version file and pnpm's package-manager declaration.
 
-This session runs in a remote Ubuntu 24.04.5 x86_64 workspace using Bash at `/workspaces/proinspect-property-services-app/info-rbp/proinspect-property-services-app`. The system Node is `v26.13.1`; system pnpm and Corepack are unavailable. A verified isolated toolchain is available at `/tmp/proinspect-toolchain/node_modules/.bin` and provides Node `v22.22.0` and pnpm `10.17.1`. That temporary path does not survive workspace recreation and is not shared with a separate local VS Code terminal. No system-level installation was made.
+This session runs in a remote Ubuntu 24.04.5 x86_64 workspace using Bash at `/workspaces/proinspect-property-services-app/info-rbp/proinspect-property-services-app`. The system Node is `v26.13.1` with npm `11.20.0`; system pnpm, Corepack and mise are unavailable. The verified system Node is left untouched.
 
-For regular persistent development, install mise using the instructions for your OS at <https://mise.jdx.dev/getting-started.html>, then from the repository root:
+### Reproducible activation
+
+From a fresh Bash shell at the repository root, source the repository bootstrap:
 
 ```bash
-git switch integration/master-application-consolidation
-mise install
-eval "$(mise activate bash)"
+source scripts/dev/activate-toolchain.sh
+node --version
+pnpm --version
+command -v node
+command -v pnpm
+```
+
+The script checks `.node-version`, `.mise.toml` and `package.json` agree, then uses the host `npm` to install the exact `node@22.22.0`, `node-bin-setup@1.1.4` and `pnpm@10.17.1` packages into the user cache at `${XDG_CACHE_HOME:-$HOME/.cache}/proinspect/toolchains/node-22.22.0-pnpm-10.17.1`. It verifies both executable versions before adding that directory to the current shell's `PATH`. It makes no system/global installation and does not change project dependencies or the lockfile. If the cache is absent or mismatched, sourcing the script recreates it; npm registry access is required.
+
+Verified paths in this workspace are `/root/.cache/proinspect/toolchains/node-22.22.0-pnpm-10.17.1/node_modules/.bin/node` and `/root/.cache/proinspect/toolchains/node-22.22.0-pnpm-10.17.1/node_modules/.bin/pnpm`; they report `v22.22.0` and `10.17.1`. The system Node remains `/usr/local/bin/node` (`v26.13.1`).
+
+If npm reports that the platform-specific Node install script is blocked, the bootstrap fails with an explicit error; it never falls back to system Node 26. Use an approved mise installation instead if local npm policy disallows that script.
+
+To test or use a separate toolchain location:
+
+```bash
+export PROINSPECT_TOOLCHAIN_DIR=/path/to/private/toolchain
+source scripts/dev/activate-toolchain.sh
 node --version
 pnpm --version
 ```
 
-For this remote agent session only, activate the existing verified toolchain:
-
-```bash
-export PATH="/tmp/proinspect-toolchain/node_modules/.bin:$PATH"
-node --version
-pnpm --version
-```
-
-Expected output is Node `v22.22.0` and pnpm `10.17.1`. Do not uninstall a system Node version used by other projects or install a competing global pnpm.
+The host can continue to use Node `v26.13.1`; only shells that source the bootstrap prefer the pinned user-local toolchain. mise remains supported as an alternative because its pins are aligned with the same repository versions. Do not uninstall a system Node version or install a competing global pnpm.
 
 ## Install, build and test
 
 ```bash
+source scripts/dev/activate-toolchain.sh
 pnpm install --frozen-lockfile
 pnpm typecheck
 pnpm build
@@ -97,20 +107,22 @@ The suite creates only synthetic booking/finance test data. After use, stop the 
 docker stop proinspect-gcp-postgres17
 ```
 
-## Verified status and remaining gate
+## Stage 1 verification status
 
-- Frozen pnpm install, typecheck, full application build, Node tests and schema tests passed during Stage 1 verification.
+- From a fresh shell with no temporary toolchain path, the bootstrap recreated and activated Node `v22.22.0` and pnpm `10.17.1` in the user cache.
+- Frozen pnpm install, `pnpm check` (handbook checks, typecheck, Node tests, schema tests and application builds) pass.
 - Generated Google Node bundles parse and contain no `cloudflare:` imports.
 - PostgreSQL 17 phase-2 verification passes all nine tests, including 1,814 application queries, SQLite/PostgreSQL parity fixtures, the Node adapter and a signed synthetic booking/payment journey.
 - PostgreSQL transaction tests exercise booking concurrency, rollback, idempotency, cancellation and settlement. Use a fresh database for each run because the suite creates its schema.
 - `postgres-schema.py --check` verifies the immutable D1-0062 PostgreSQL baseline. `--check-forward` verifies PostgreSQL migrations 0002–0006 against source D1 migrations 0063–0067. Candidate commercial pricing seeds remain inactive.
-- The compatible toolchain in this agent workspace is still temporary. A persistent mise installation or equivalent workspace provisioning is required before Stage 1 can be approved.
+- Stage 1 development-environment criteria are complete; the toolchain is reproducible and self-recreating rather than dependent on `/tmp`.
 - Google Cloud resources are not provisioned. Live payments, production data migration, customer communication and Cloudflare service decommissioning are not authorized. The current Turnstile-compatible bot-protection replacement remains an open production-readiness decision.
+- No approved local secret-scanning executable or CI secret-scanning job was available. This is recorded as Stage 2 security work; no complete security assessment is claimed.
 
 ## Troubleshooting and restart recovery
 
-- If Node reports v26 or pnpm is missing, verify `mise install` and `mise activate bash`; in this remote session only, prepend the temporary toolchain path above.
-- If the temporary toolchain path is absent after a workspace restart, use mise or the CI-provided toolchain; do not install competing global runtimes.
+- If Node reports v26 or pnpm is missing, source `scripts/dev/activate-toolchain.sh` again and check the reported executable paths.
+- If toolchain recreation fails, confirm host `npm` is available and the npm registry is reachable. The bootstrap does not change the system runtime; alternatively install/activate mise using <https://mise.jdx.dev/getting-started.html>.
 - If PostgreSQL is unhealthy, inspect `docker ps -a` and `docker logs proinspect-gcp-postgres17`. The test container has no mounted volume; recreate only the explicitly named disposable databases.
 - The platform and marketing Vite inspector both use port 9229. Start their development servers separately.
 - Wrangler configuration and Worker-based tests are historical references. Do not run legacy deployment workflows or use them as a Stage 1 acceptance gate.

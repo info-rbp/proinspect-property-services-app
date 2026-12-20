@@ -8,7 +8,7 @@ Scope: active master application and its repository tooling; imported source his
 | Dependency / behavior | Classification | Evidence and disposition |
 |---|---|---|
 | `cloudflare:workers`, `cloudflare:sockets` runtime imports | Runtime dependency | No such imports remain in the generated platform Node/Google bundles. Booking scheduler and legacy coordinator no longer extend Durable Object classes. `build-domain.mjs` no longer injects a Worker compatibility stub. |
-| `@cloudflare/vite-plugin` | Development/build tooling | Removed from platform and marketing Vite plugin configuration. The package remains declared pending the wider package/deployment cleanup. |
+| `@cloudflare/vite-plugin` | Obsolete build tooling | Removed from the root manifest, lockfile and platform/marketing Vite configurations. Historical source inventory and a regression assertion are retained; it is not installed. |
 | `@cloudflare/workers-types` | Development/type tooling | Still declared as the global TypeScript type package because shared worker-shaped domain interfaces remain. It is not a runtime dependency in the Google bundle; replacing those shared interfaces is future migration work. |
 | Wrangler | Deployment tooling | Still declared and used by legacy D1 rehearsals, preview/provisioning scripts and Cloudflare workflows. It is not part of the platform production build; `apps/platform` now blocks its old `deploy` script. Disable/retire remaining paths only after their Google equivalents and approvals are verified. |
 | Miniflare | Development/test tooling | Remains used by legacy isolated D1/Worker integration tests. These tests are not evidence of the Google production runtime; equivalent Node/PostgreSQL coverage is being established before retiring them. |
@@ -22,9 +22,11 @@ Scope: active master application and its repository tooling; imported source his
 
 ## Direct dependency classification
 
-The root manifest directly declares `@cloudflare/vite-plugin`, `@cloudflare/workers-types`, `miniflare` and `wrangler` as development dependencies. The Vite plugin is no longer configured in either active application. The type package supports the remaining shared Worker-shaped type definitions. Miniflare and Wrangler are still referenced by legacy isolated tests and scripts. Their locked transitive dependency trees remain because those direct dependencies have not yet been removed; no transitive package is claimed unused until the direct callers are migrated.
+The current root manifest directly declares `@cloudflare/workers-types`, `miniflare` and `wrangler` as development dependencies; `@cloudflare/vite-plugin` is absent from both `package.json` and `pnpm-lock.yaml`. `pnpm why` confirms the type package is used by the shared Worker-shaped type surface and Wrangler's peer requirements. Miniflare is imported by legacy Worker/D1 runtime fixtures, and Wrangler is invoked by isolated D1 rehearsals and retained legacy deployment/provisioning scripts. The lockfile contains the pinned direct packages and Wrangler's Miniflare peer tree, including a Miniflare 5 alpha peer; these remain development-only and are not part of the production Node bundle.
 
-`pnpm-lock.yaml` remains frozen and unchanged by the runtime refactor. No Cloudflare package was removed from the lockfile in this work package.
+The frozen lockfile install is the consistency check for the manifest/lock pair. The consolidation change log records removal of `@cloudflare/vite-plugin` from the manifest and lockfile; it does not claim that the remaining Workers types, Miniflare or Wrangler dependencies have been retired.
+
+The Google Cloud runtime refactor removed `@cloudflare/vite-plugin` from the lockfile while retaining the other direct development dependencies listed above. The Stage 1 toolchain bootstrap and frozen install did not change `package.json` or `pnpm-lock.yaml`.
 
 ## Google Cloud replacement mapping
 
