@@ -7,6 +7,9 @@
 - Rehearsal produced conflicts in `.gitignore`, `apps/platform/worker/scheduler.ts`, `package.json`, `pnpm-lock.yaml`, and `tests/runtime/registered-booking.mjs`.
 - Disposition: no automatic merge. Preserve the reference branch and reconcile selected infrastructure changes after source-level review against the newer master application.
 - Deployment workflow remains guarded; no resources or infrastructure were provisioned.
+- Controlled reconciliation status: compatible Docker, Node adapters, PostgreSQL migration scaffolding, Terraform, migration scripts, migration tests and documentation have been copied onto a dedicated reconciliation branch with no-overwrite semantics.
+- Deferred conflict: `package.json` and `pnpm-lock.yaml` require regeneration under the repository's Node 22/pnpm 10 toolchain; stale lockfile and booking-test changes were not copied.
+- Deferred conflict: `apps/platform/worker/scheduler.ts` requires a reviewed extraction of `reserveBookingRequest` because the Node runtime needs shared booking logic while the newer master file must remain authoritative.
 
 ## Onboarding portal reference
 
