@@ -1,0 +1,1150 @@
+{
+  "source_migrations": [
+    {
+      "migration": "0063_residential_weekly_contracts.sql",
+      "sha256": "1903ade6f535baa1b84414d547e339e7951cb8a433d1cf234a3cc20872427d0e"
+    },
+    {
+      "migration": "0064_direct_inspection_booking_cash_terms.sql",
+      "sha256": "d427f0cd8a13c5bd89d762070671b51efa4428eaa6694d2a1335e44133652994"
+    },
+    {
+      "migration": "0065_residential_service_intents.sql",
+      "sha256": "d1c0b84a5c0edec1ca9ca65c34030971d83eb799ec02a82e3caeaa45ae7d9227"
+    },
+    {
+      "migration": "0066_residential_property_profiles.sql",
+      "sha256": "c4eecb16447b93632f5bba12947f1179a58b892f50dd636b060446f005512e48"
+    },
+    {
+      "migration": "0067_co_living_onboarding.sql",
+      "sha256": "4f37d1c948c7b54594e8c9faca4173eecafec87bf49ee35b2895473ae365c413"
+    }
+  ],
+  "tables": {
+    "residential_subscription_contracts": {
+      "columns": [
+        "billing_link_id",
+        "plan_version",
+        "weekly_ex_gst_cents",
+        "currency",
+        "billing_unit",
+        "initial_term_months",
+        "cancellation_notice_days",
+        "accepted_by",
+        "accepted_at",
+        "starts_at"
+      ],
+      "foreign_keys": [
+        {
+          "parent": "users",
+          "columns": [
+            "accepted_by"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        },
+        {
+          "parent": "stripe_billing_links",
+          "columns": [
+            "billing_link_id"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        }
+      ],
+      "seed_rows": 0
+    },
+    "residential_cancellation_notices": {
+      "columns": [
+        "billing_link_id",
+        "requested_by",
+        "received_at",
+        "earliest_end_at",
+        "reason",
+        "status",
+        "provider_reference",
+        "reviewed_by",
+        "reviewed_at"
+      ],
+      "foreign_keys": [
+        {
+          "parent": "users",
+          "columns": [
+            "reviewed_by"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        },
+        {
+          "parent": "users",
+          "columns": [
+            "requested_by"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        },
+        {
+          "parent": "residential_subscription_contracts",
+          "columns": [
+            "billing_link_id"
+          ],
+          "references": [
+            "billing_link_id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        }
+      ],
+      "seed_rows": 0
+    },
+    "cash_payment_term_requests": {
+      "columns": [
+        "id",
+        "client_id",
+        "term_code",
+        "credit_limit_cents",
+        "reason",
+        "status",
+        "requested_by",
+        "reviewed_by",
+        "review_reference",
+        "created_at",
+        "reviewed_at"
+      ],
+      "foreign_keys": [
+        {
+          "parent": "users",
+          "columns": [
+            "reviewed_by"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        },
+        {
+          "parent": "users",
+          "columns": [
+            "requested_by"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        },
+        {
+          "parent": "clients",
+          "columns": [
+            "client_id"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        }
+      ],
+      "seed_rows": 0
+    },
+    "cash_client_terms": {
+      "columns": [
+        "client_id",
+        "term_code",
+        "credit_limit_cents",
+        "source_request_id",
+        "approved_by",
+        "approved_at"
+      ],
+      "foreign_keys": [
+        {
+          "parent": "users",
+          "columns": [
+            "approved_by"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        },
+        {
+          "parent": "cash_payment_term_requests",
+          "columns": [
+            "source_request_id"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        },
+        {
+          "parent": "clients",
+          "columns": [
+            "client_id"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        }
+      ],
+      "seed_rows": 0
+    },
+    "booking_intake_secrets": {
+      "columns": [
+        "booking_id",
+        "envelope",
+        "updated_at"
+      ],
+      "foreign_keys": [
+        {
+          "parent": "bookings",
+          "columns": [
+            "booking_id"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        }
+      ],
+      "seed_rows": 0
+    },
+    "cash_booking_charges": {
+      "columns": [
+        "booking_id",
+        "payment_id",
+        "client_id",
+        "term_code",
+        "amount_ex_gst_cents",
+        "gst_cents",
+        "status",
+        "completed_at",
+        "period",
+        "invoice_id",
+        "created_at"
+      ],
+      "foreign_keys": [
+        {
+          "parent": "clients",
+          "columns": [
+            "client_id"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        },
+        {
+          "parent": "payments",
+          "columns": [
+            "payment_id"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        },
+        {
+          "parent": "bookings",
+          "columns": [
+            "booking_id"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        }
+      ],
+      "seed_rows": 0
+    },
+    "cash_invoice_batches": {
+      "columns": [
+        "id",
+        "client_id",
+        "term_code",
+        "period",
+        "subtotal_cents",
+        "gst_cents",
+        "total_cents",
+        "status",
+        "issued_at",
+        "due_at",
+        "provider_invoice_id",
+        "prepared_by",
+        "created_at"
+      ],
+      "foreign_keys": [
+        {
+          "parent": "users",
+          "columns": [
+            "prepared_by"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        },
+        {
+          "parent": "clients",
+          "columns": [
+            "client_id"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        }
+      ],
+      "seed_rows": 0
+    },
+    "cash_invoice_items": {
+      "columns": [
+        "booking_id",
+        "invoice_id"
+      ],
+      "foreign_keys": [
+        {
+          "parent": "cash_invoice_batches",
+          "columns": [
+            "invoice_id"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        },
+        {
+          "parent": "cash_booking_charges",
+          "columns": [
+            "booking_id"
+          ],
+          "references": [
+            "booking_id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        }
+      ],
+      "seed_rows": 0
+    },
+    "inspection_price_candidates": {
+      "columns": [
+        "service_id",
+        "source_document",
+        "source_row",
+        "source_label",
+        "candidate_ex_gst_cents",
+        "review_status",
+        "recorded_at"
+      ],
+      "foreign_keys": [
+        {
+          "parent": "services",
+          "columns": [
+            "service_id"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        }
+      ],
+      "seed_rows": 0
+    },
+    "booking_service_addon_intents": {
+      "columns": [
+        "booking_id",
+        "addon_code",
+        "source_fee_candidate_ex_gst_cents",
+        "status",
+        "created_at",
+        "reviewed_by",
+        "reviewed_at"
+      ],
+      "foreign_keys": [
+        {
+          "parent": "users",
+          "columns": [
+            "reviewed_by"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        },
+        {
+          "parent": "bookings",
+          "columns": [
+            "booking_id"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "CASCADE",
+          "deferred": false
+        }
+      ],
+      "seed_rows": 0
+    },
+    "request_service_intakes": {
+      "columns": [
+        "request_id",
+        "service_kind",
+        "encrypted_envelope",
+        "created_at"
+      ],
+      "foreign_keys": [
+        {
+          "parent": "requests",
+          "columns": [
+            "request_id"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "CASCADE",
+          "deferred": false
+        }
+      ],
+      "seed_rows": 0
+    },
+    "residential_property_profiles": {
+      "columns": [
+        "property_id",
+        "bedrooms",
+        "bathrooms",
+        "ensuites",
+        "separate_toilets",
+        "car_spaces",
+        "furnishing",
+        "notes_envelope",
+        "version",
+        "updated_by",
+        "updated_at"
+      ],
+      "foreign_keys": [
+        {
+          "parent": "users",
+          "columns": [
+            "updated_by"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        },
+        {
+          "parent": "properties",
+          "columns": [
+            "property_id"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "CASCADE",
+          "deferred": false
+        }
+      ],
+      "seed_rows": 0
+    },
+    "residential_property_tenancy_snapshots": {
+      "columns": [
+        "id",
+        "property_id",
+        "occupancy_status",
+        "lease_type",
+        "starts_on",
+        "ends_on",
+        "tenants_envelope",
+        "tenant_count",
+        "fingerprint",
+        "is_current",
+        "recorded_by",
+        "recorded_at"
+      ],
+      "foreign_keys": [
+        {
+          "parent": "users",
+          "columns": [
+            "recorded_by"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        },
+        {
+          "parent": "properties",
+          "columns": [
+            "property_id"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "CASCADE",
+          "deferred": false
+        }
+      ],
+      "seed_rows": 0
+    },
+    "co_living_onboarding_projects": {
+      "columns": [
+        "id",
+        "property_id",
+        "client_id",
+        "stage",
+        "status",
+        "objectives",
+        "assigned_to",
+        "version",
+        "created_by",
+        "created_at",
+        "updated_at"
+      ],
+      "foreign_keys": [
+        {
+          "parent": "users",
+          "columns": [
+            "created_by"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        },
+        {
+          "parent": "users",
+          "columns": [
+            "assigned_to"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        },
+        {
+          "parent": "clients",
+          "columns": [
+            "client_id"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "RESTRICT",
+          "deferred": false
+        },
+        {
+          "parent": "properties",
+          "columns": [
+            "property_id"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "RESTRICT",
+          "deferred": false
+        }
+      ],
+      "seed_rows": 0
+    },
+    "co_living_onboarding_assessments": {
+      "columns": [
+        "project_id",
+        "visit_at",
+        "summary",
+        "internal_notes_envelope",
+        "proposed_rooms",
+        "evidence_reference",
+        "status",
+        "updated_by",
+        "reviewed_by",
+        "updated_at",
+        "reviewed_at"
+      ],
+      "foreign_keys": [
+        {
+          "parent": "users",
+          "columns": [
+            "reviewed_by"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        },
+        {
+          "parent": "users",
+          "columns": [
+            "updated_by"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        },
+        {
+          "parent": "co_living_onboarding_projects",
+          "columns": [
+            "project_id"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "RESTRICT",
+          "deferred": false
+        }
+      ],
+      "seed_rows": 0
+    },
+    "co_living_onboarding_proposals": {
+      "columns": [
+        "id",
+        "project_id",
+        "version",
+        "status",
+        "traditional_weekly_cents",
+        "room_weekly_cents",
+        "parking_weekly_cents",
+        "furnishing_budget_cents",
+        "works_budget_cents",
+        "management_fee_bp",
+        "utility_cap_of_fee_bp",
+        "assumptions",
+        "agreement_version",
+        "document_reference",
+        "created_by",
+        "reviewed_by",
+        "created_at",
+        "issued_at"
+      ],
+      "foreign_keys": [
+        {
+          "parent": "users",
+          "columns": [
+            "reviewed_by"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        },
+        {
+          "parent": "users",
+          "columns": [
+            "created_by"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        },
+        {
+          "parent": "co_living_onboarding_projects",
+          "columns": [
+            "project_id"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "RESTRICT",
+          "deferred": false
+        }
+      ],
+      "seed_rows": 0
+    },
+    "co_living_onboarding_decisions": {
+      "columns": [
+        "id",
+        "proposal_id",
+        "project_id",
+        "proposal_version",
+        "decision",
+        "note",
+        "actor_id",
+        "decided_at"
+      ],
+      "foreign_keys": [
+        {
+          "parent": "users",
+          "columns": [
+            "actor_id"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        },
+        {
+          "parent": "co_living_onboarding_projects",
+          "columns": [
+            "project_id"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "RESTRICT",
+          "deferred": false
+        },
+        {
+          "parent": "co_living_onboarding_proposals",
+          "columns": [
+            "proposal_id"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "RESTRICT",
+          "deferred": false
+        }
+      ],
+      "seed_rows": 0
+    },
+    "co_living_onboarding_checks": {
+      "columns": [
+        "project_id",
+        "code",
+        "stage",
+        "status",
+        "evidence_reference",
+        "submitted_by",
+        "reviewed_by",
+        "submitted_at",
+        "reviewed_at"
+      ],
+      "foreign_keys": [
+        {
+          "parent": "users",
+          "columns": [
+            "reviewed_by"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        },
+        {
+          "parent": "users",
+          "columns": [
+            "submitted_by"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        },
+        {
+          "parent": "co_living_onboarding_projects",
+          "columns": [
+            "project_id"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "RESTRICT",
+          "deferred": false
+        }
+      ],
+      "seed_rows": 0
+    },
+    "co_living_onboarding_tasks": {
+      "columns": [
+        "id",
+        "project_id",
+        "stage",
+        "title",
+        "status",
+        "due_at",
+        "owner_visible",
+        "evidence_reference",
+        "created_by",
+        "updated_by",
+        "created_at",
+        "updated_at"
+      ],
+      "foreign_keys": [
+        {
+          "parent": "users",
+          "columns": [
+            "updated_by"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        },
+        {
+          "parent": "users",
+          "columns": [
+            "created_by"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        },
+        {
+          "parent": "co_living_onboarding_projects",
+          "columns": [
+            "project_id"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "RESTRICT",
+          "deferred": false
+        }
+      ],
+      "seed_rows": 0
+    },
+    "co_living_onboarding_items": {
+      "columns": [
+        "id",
+        "project_id",
+        "space_label",
+        "item_name",
+        "supplier",
+        "quantity",
+        "unit_cost_cents",
+        "actual_total_cents",
+        "status",
+        "receipt_reference",
+        "warranty_reference",
+        "updated_by",
+        "created_at",
+        "updated_at"
+      ],
+      "foreign_keys": [
+        {
+          "parent": "users",
+          "columns": [
+            "updated_by"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        },
+        {
+          "parent": "co_living_onboarding_projects",
+          "columns": [
+            "project_id"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "RESTRICT",
+          "deferred": false
+        }
+      ],
+      "seed_rows": 0
+    },
+    "co_living_onboarding_variations": {
+      "columns": [
+        "id",
+        "project_id",
+        "description",
+        "extra_budget_cents",
+        "status",
+        "requested_by",
+        "decided_by",
+        "created_at",
+        "decided_at"
+      ],
+      "foreign_keys": [
+        {
+          "parent": "users",
+          "columns": [
+            "decided_by"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        },
+        {
+          "parent": "users",
+          "columns": [
+            "requested_by"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        },
+        {
+          "parent": "co_living_onboarding_projects",
+          "columns": [
+            "project_id"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "RESTRICT",
+          "deferred": false
+        }
+      ],
+      "seed_rows": 0
+    },
+    "co_living_onboarding_events": {
+      "columns": [
+        "id",
+        "project_id",
+        "actor_id",
+        "action",
+        "detail",
+        "request_key",
+        "created_at"
+      ],
+      "foreign_keys": [
+        {
+          "parent": "users",
+          "columns": [
+            "actor_id"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        },
+        {
+          "parent": "co_living_onboarding_projects",
+          "columns": [
+            "project_id"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "RESTRICT",
+          "deferred": false
+        }
+      ],
+      "seed_rows": 0
+    },
+    "co_living_onboarding_listing_links": {
+      "columns": [
+        "id",
+        "project_id",
+        "listing_id",
+        "evidence_reference",
+        "linked_by",
+        "created_at"
+      ],
+      "foreign_keys": [
+        {
+          "parent": "users",
+          "columns": [
+            "linked_by"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        },
+        {
+          "parent": "leasing_listings",
+          "columns": [
+            "listing_id"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "RESTRICT",
+          "deferred": false
+        },
+        {
+          "parent": "co_living_onboarding_projects",
+          "columns": [
+            "project_id"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "RESTRICT",
+          "deferred": false
+        }
+      ],
+      "seed_rows": 0
+    }
+  },
+  "indexes": {
+    "cash_terms_one_pending": {
+      "unique": true,
+      "partial": true
+    },
+    "cash_charges_status": {
+      "unique": false,
+      "partial": false
+    },
+    "request_service_intakes_kind": {
+      "unique": false,
+      "partial": false
+    },
+    "residential_tenancy_one_current": {
+      "unique": true,
+      "partial": true
+    },
+    "residential_tenancy_property_history": {
+      "unique": false,
+      "partial": false
+    },
+    "co_living_onboarding_one_active": {
+      "unique": true,
+      "partial": true
+    },
+    "co_living_onboarding_client": {
+      "unique": false,
+      "partial": false
+    },
+    "co_living_onboarding_one_issued": {
+      "unique": true,
+      "partial": true
+    },
+    "co_living_onboarding_tasks_by_project": {
+      "unique": false,
+      "partial": false
+    },
+    "co_living_onboarding_items_by_project": {
+      "unique": false,
+      "partial": false
+    },
+    "co_living_onboarding_variations_by_project": {
+      "unique": false,
+      "partial": false
+    },
+    "co_living_onboarding_event_request": {
+      "unique": true,
+      "partial": true
+    },
+    "co_living_onboarding_events_by_project": {
+      "unique": false,
+      "partial": false
+    },
+    "co_living_onboarding_listing_by_project": {
+      "unique": false,
+      "partial": false
+    }
+  },
+  "triggers": {
+    "residential_contract_identity_immutable": "pi_fwd_0063_residential_contract_identity_immut_17497a48",
+    "residential_contract_start_immutable": "pi_fwd_0063_residential_contract_start_immutabl_52be9a67",
+    "residential_contract_no_delete": "pi_fwd_0063_residential_contract_no_delete_53cc98c3",
+    "residential_notice_receipt_immutable": "pi_fwd_0063_residential_notice_receipt_immutabl_59c75de7",
+    "residential_notice_no_delete": "pi_fwd_0063_residential_notice_no_delete_54f47f9c",
+    "co_living_onboarding_residential": "pi_fwd_0067_co_living_onboarding_residential_c1cd46e2",
+    "co_living_onboarding_assessment_independent": "pi_fwd_0067_co_living_onboarding_assessment_ind_a1c25b81",
+    "co_living_onboarding_proposal_immutable": "pi_fwd_0067_co_living_onboarding_proposal_immut_b916a72e",
+    "co_living_onboarding_proposal_review": "pi_fwd_0067_co_living_onboarding_proposal_revie_1192a546",
+    "co_living_onboarding_decision_immutable": "pi_fwd_0067_co_living_onboarding_decision_immut_af81b213",
+    "co_living_onboarding_decision_no_delete": "pi_fwd_0067_co_living_onboarding_decision_no_de_2c2be30f",
+    "co_living_onboarding_check_independent": "pi_fwd_0067_co_living_onboarding_check_independ_315cab7a",
+    "co_living_onboarding_variation_immutable": "pi_fwd_0067_co_living_onboarding_variation_immu_65c222be",
+    "co_living_onboarding_event_immutable": "pi_fwd_0067_co_living_onboarding_event_immutabl_d94ccf09",
+    "co_living_onboarding_event_no_delete": "pi_fwd_0067_co_living_onboarding_event_no_delet_c55426ec",
+    "co_living_onboarding_item_budget_guard": "pi_fwd_0067_co_living_onboarding_item_budget_gu_eabcbc9a",
+    "co_living_onboarding_decision_matches_proposal": "pi_fwd_0067_co_living_onboarding_decision_match_16b25580"
+  },
+  "seed_rows": {
+    "services": 16
+  }
+}

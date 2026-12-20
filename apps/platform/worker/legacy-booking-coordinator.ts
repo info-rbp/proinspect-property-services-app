@@ -1,19 +1,12 @@
-import { DurableObject } from 'cloudflare:workers';
-import type { Env } from '../../../packages/database/types';
-
 /**
- * Compatibility export for the EXISTING proinspect-platform Worker.
- * The original cf-v1 migration created the SQLite-backed BookingCoordinator
- * namespace. Cloudflare will reject a replacement script that removes the
- * class while Durable Objects belonging to that namespace still exist.
+ * Historical coordinator endpoint retained as an explicit unavailable response.
+ * The old D1-backed booking contract is intentionally not forwarded to the
+ * current PostgreSQL scheduler or exposed as a second booking engine.
  *
  * BookingCoordinator and BookingScheduler have different booking contracts.
- * Never rename/delete the old namespace or forward old requests into the new
- * scheduler: doing so could corrupt bookings or destroy historical storage.
- * No new application code routes requests to this compatibility class.
- * Retire it only after an explicit migration/retention review.
+ * No new application code routes requests to this historical class.
  */
-export class BookingCoordinator extends DurableObject<Env> {
+export class BookingCoordinator {
   async fetch(_request: Request): Promise<Response> {
     return Response.json(
       {

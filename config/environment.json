@@ -5,7 +5,7 @@
       "targets": [
         "ci"
       ],
-      "group": "deploy"
+      "group": "legacy-cloudflare"
     },
     "DATA_ENCRYPTION_KEY": {
       "targets": [
@@ -154,7 +154,7 @@
       "targets": [
         "ci"
       ],
-      "group": "deploy"
+      "group": "legacy-cloudflare"
     },
     "EMAIL_FROM": {
       "targets": [

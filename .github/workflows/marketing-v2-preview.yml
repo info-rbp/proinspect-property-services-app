@@ -10,7 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   preview:
-    if: github.repository == 'info-rbp/proinspect' && github.ref == 'refs/heads/main'
+    if: ${{ false }} # Disabled by ADR-0002; the Cloudflare preview is not a target deployment.
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:

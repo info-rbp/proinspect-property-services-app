@@ -9,6 +9,7 @@ import sqlite3
 ROOT = Path(__file__).resolve().parents[2]
 TARGET = ROOT / "database/postgres"
 IDENTIFIER = r'[a-zA-Z_][a-zA-Z_0-9]*'
+POSTGRES_BASELINE_THROUGH = '0062'
 
 
 def sha(text):
@@ -127,7 +128,7 @@ def trigger_sql(name, physical, sql, query_checks):
     return f'-- {name}\nCREATE FUNCTION pi_compat.{name}() RETURNS trigger LANGUAGE plpgsql AS $$\n#variable_conflict use_column\nBEGIN\n{body_text}\nEND $$;\nCREATE TRIGGER {physical} {timing} {event} ON {table}\n  FOR EACH ROW EXECUTE FUNCTION pi_compat.{name}();'
 
 
-def compile_schema():
+def source_database(through=None):
     db = sqlite3.connect(':memory:')
     clock = sqlite3.connect(':memory:')
     def source_strftime(fmt, value, *modifiers):
@@ -135,11 +136,21 @@ def compile_schema():
         return clock.execute('SELECT strftime(' + ','.join('?' * len(args)) + ')', args).fetchone()[0]
     db.create_function('strftime', -1, source_strftime)
     db.create_function('current_timestamp', 0, lambda: '2100-11-23 14:21:32')
-    sources = []
     for path in sorted((ROOT / 'database/migrations').glob('*.sql')):
+        if through is not None and path.stem[:4] > through:
+            break
         sql = path.read_text()
         db.executescript(sql)
-        sources.append({'migration': path.name, 'sha256': sha(sql)})
+    return db
+
+
+def compile_schema(through=None):
+    db = source_database(through)
+    paths = [
+        path for path in sorted((ROOT / 'database/migrations').glob('*.sql'))
+        if through is None or path.stem[:4] <= through
+    ]
+    sources = [{'migration': path.name, 'sha256': sha(path.read_text())} for path in paths]
     catalog = db.execute("SELECT type,name,tbl_name,sql FROM sqlite_schema WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY rowid").fetchall()
     tables = [(n,s) for t,n,_,s in catalog if t == 'table']
     indexes = [(n,s) for t,n,_,s in catalog if t == 'index']
@@ -187,12 +198,177 @@ def compile_schema():
     return '\n\n'.join(sections) + '\n', json.dumps(manifest, indent=2) + '\n', '\n'.join(checks)
 
 
+def compile_forward_migrations():
+    db = source_database(POSTGRES_BASELINE_THROUGH)
+    result = {}
+    catalog = {'source_migrations': [], 'tables': {}, 'indexes': {}, 'triggers': {}, 'seed_rows': {}}
+
+    def objects():
+        return {
+            name: (kind, table, sql)
+            for kind, name, table, sql in db.execute(
+                "SELECT type,name,tbl_name,sql FROM sqlite_schema "
+                "WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%'"
+            )
+        }
+
+    def service_rows():
+        return {
+            row[0]: row
+            for row in db.execute('SELECT * FROM services')
+        }
+
+    before_objects = objects()
+    before_services = service_rows()
+    for path in sorted((ROOT / 'database/migrations').glob('*.sql')):
+        if path.stem[:4] <= POSTGRES_BASELINE_THROUGH:
+            continue
+        migration_sql = path.read_text()
+        db.executescript(migration_sql)
+        catalog['source_migrations'].append({'migration': path.name, 'sha256': sha(migration_sql)})
+        after_objects = objects()
+        changed = [
+            name for name, old in before_objects.items()
+            if name in after_objects and after_objects[name] != old
+        ]
+        if changed:
+            raise ValueError(f'{path.name} changes existing source objects: {changed}')
+        added = {
+            name: value for name, value in after_objects.items()
+            if name not in before_objects
+        }
+        tables = [(name, sql) for name, (kind, _, sql) in added.items() if kind == 'table']
+        indexes = [(name, sql) for name, (kind, _, sql) in added.items() if kind == 'index']
+        triggers = [(name, sql) for name, (kind, _, sql) in added.items() if kind == 'trigger']
+        sections = [
+            f'-- Forward-only PostgreSQL translation of {path.name}.',
+            f'-- Source SHA-256: {sha(migration_sql)}',
+        ]
+        constraints = []
+        for name, sql in tables:
+            columns = [column[1] for column in db.execute(f'PRAGMA table_info({name})')]
+            sections.append(create_table(name, sql, columns))
+            groups = {}
+            for fid, _, parent, col, dest, update, delete, _ in db.execute(
+                f'PRAGMA foreign_key_list({name})'
+            ):
+                group = groups.setdefault(
+                    fid, {'parent':parent, 'columns':[], 'references':[], 'update':update, 'delete':delete}
+                )
+                group['columns'].append(col)
+                group['references'].append(dest)
+            for group in groups.values():
+                deferred = bool(re.search(
+                    r'\b' + group['columns'][0] + r'\s+\w+\s+REFERENCES\s+\w+\([^)]+\)\s+DEFERRABLE INITIALLY DEFERRED',
+                    sql, re.I,
+                ))
+                suffix = ' DEFERRABLE INITIALLY DEFERRED' if deferred else ''
+                constraints.append(
+                    f"ALTER TABLE {name} ADD FOREIGN KEY ({','.join(group['columns'])}) "
+                    f"REFERENCES {group['parent']} ({','.join(group['references'])}) "
+                    f"ON UPDATE {group['update']} ON DELETE {group['delete']}{suffix};"
+                )
+                group['deferred'] = deferred
+            catalog['tables'][name] = {
+                'columns': columns,
+                'foreign_keys': list(groups.values()),
+                'seed_rows': 0,
+            }
+        sections.extend(expr(sql) + ';' for _, sql in indexes)
+        for name, sql in indexes:
+            catalog['indexes'][name] = {
+                'unique': bool(re.match(r'CREATE UNIQUE', sql, re.I)),
+                'partial': bool(re.search(r'\bWHERE\b', sql, re.I)),
+            }
+
+        after_services = service_rows()
+        service_changes = {
+            key: row for key, row in after_services.items()
+            if key not in before_services
+        }
+        changed_services = {
+            key for key in before_services.keys() & after_services.keys()
+            if before_services[key] != after_services[key]
+        }
+        deleted_services = before_services.keys() - after_services.keys()
+        if changed_services or deleted_services:
+            raise ValueError(f'{path.name} changes or deletes existing service catalogue records')
+        if service_changes:
+            columns = [column[1] for column in db.execute('PRAGMA table_info(services)')]
+            for row in service_changes.values():
+                record = dict(zip(columns, row))
+                if record['price_ex_gst_cents'] is not None or record['booking_mode'] != 'request':
+                    raise ValueError(f'{path.name} contains a service seed that could activate pricing')
+            values = []
+            for row in service_changes.values():
+                literals = ','.join(db.execute('SELECT quote(?)', (value,)).fetchone()[0] for value in row)
+                values.append('(' + literals + ')')
+            sections.append(
+                f"INSERT INTO services ({','.join(columns)}) VALUES\n  "
+                + ',\n  '.join(values)
+                + ' ON CONFLICT(id) DO NOTHING;'
+            )
+            catalog['seed_rows']['services'] = catalog['seed_rows'].get('services', 0) + len(service_changes)
+
+        for name, (_, _, sql) in added.items():
+            if name not in {table for table, _ in tables}:
+                continue
+            count = db.execute(f'SELECT count(*) FROM "{name}"').fetchone()[0]
+            if count:
+                raise ValueError(f'{path.name} seeds new table {name}; review before translating data')
+            catalog['tables'][name]['seed_rows'] = count
+        sections.extend(constraints)
+        checks = []
+        for name, sql in triggers:
+            suffix = hashlib.sha256(name.encode()).hexdigest()[:8]
+            physical = f"pi_fwd_{path.stem[:4]}_{name[:35]}_{suffix}"[:63]
+            sections.append(trigger_sql(name, physical, sql, checks))
+            catalog['triggers'][name] = physical
+        target_name = f"{int(path.stem[:4]) - 61:04d}_{path.stem[5:]}.sql"
+        result[target_name] = '\n\n'.join(sections) + '\n'
+        before_objects = after_objects
+        before_services = after_services
+    return result, json.dumps(catalog, indent=2) + '\n'
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check', action='store_true')
+    parser.add_argument('--check-forward', action='store_true')
+    parser.add_argument('--write-forward', action='store_true', help='Create missing forward migrations without overwriting existing files')
     parser.add_argument('--trigger-checks', action='store_true', help='Print PostgreSQL PREPARE statements for every trigger expression')
     args = parser.parse_args()
-    sql, manifest, checks = compile_schema()
+    if args.check_forward or args.write_forward:
+        generated, catalog = compile_forward_migrations()
+        existing = {
+            path.name for path in (TARGET / 'migrations').glob('*.sql')
+            if path.name != '0001_platform.sql'
+        }
+        expected = set(generated)
+        if args.check_forward:
+            if existing != expected:
+                raise SystemExit(f'PostgreSQL forward migration set differs: expected {sorted(expected)}, found {sorted(existing)}')
+            for name, content in generated.items():
+                if (TARGET / 'migrations' / name).read_text() != content:
+                    raise SystemExit(f'{name} differs from source D1 migration')
+            if (TARGET / 'forward-catalog.json').read_text() != catalog:
+                raise SystemExit('forward-catalog.json differs from source D1 migrations')
+        else:
+            for name, content in generated.items():
+                target = TARGET / 'migrations' / name
+                if target.exists():
+                    if target.read_text() != content:
+                        raise SystemExit(f'Refusing to overwrite existing forward migration {name}')
+                else:
+                    target.write_text(content)
+            catalog_path = TARGET / 'forward-catalog.json'
+            if catalog_path.exists():
+                if catalog_path.read_text() != catalog:
+                    raise SystemExit('Refusing to overwrite existing forward-catalog.json')
+            else:
+                catalog_path.write_text(catalog)
+        raise SystemExit(0)
+    sql, manifest, checks = compile_schema(POSTGRES_BASELINE_THROUGH if args.check else None)
     if args.trigger_checks:
         print(checks)
         raise SystemExit(0)

@@ -9,7 +9,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verify-preview:
-    if: github.repository == 'info-rbp/proinspect'
+    if: ${{ false }} # Disabled by ADR-0002; do not deploy the former Cloudflare preview.
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

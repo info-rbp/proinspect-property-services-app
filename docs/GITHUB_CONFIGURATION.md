@@ -1,3 +1,7 @@
+# Historical Cloudflare configuration reference — superseded
+
+> The instructions below describe a retired target and must not be used to configure or deploy the application. Google Cloud is the exclusive target; use Secret Manager/workload identity after approved nonproduction setup. Existing Cloudflare resources remain untouched. See [ADR-0002](architecture/ADR-0002-google-cloud-only.md) and the [dependency inventory](consolidation/CLOUDFLARE_TO_GOOGLE_CLOUD_INVENTORY.md).
+
 # Cloudflare production configuration (direct Git deployment)
 
 **No GitHub Actions deployment workflow is used.** GitHub `main` triggers Cloudflare Workers Builds for `proinspect-platform`. Existing GitHub API tokens may stay in GitHub, but Cloudflare's Git integration does not automatically load them as Worker secrets. The build uses Cloudflare's own connected build token.

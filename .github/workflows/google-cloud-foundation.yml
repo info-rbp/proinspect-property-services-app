@@ -59,6 +59,7 @@ jobs:
         run: |
           createdb -U postgres -h 127.0.0.1 --template=template0 --locale=C --encoding=UTF8 proinspect_phase2
           python3 scripts/migration/postgres-schema.py --check
+          python3 scripts/migration/postgres-schema.py --check-forward
           node --test tests/migration/phase2.test.mjs
       - uses: hashicorp/setup-terraform@v3
         with: { terraform_version: '1.15.8' }

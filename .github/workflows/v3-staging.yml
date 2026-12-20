@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   stage:
-    if: github.repository == 'info-rbp/proinspect' && github.ref == 'refs/heads/version-3-enhancements'
+    if: ${{ false }} # Disabled by ADR-0002; do not provision or deploy a Cloudflare staging Worker.
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:

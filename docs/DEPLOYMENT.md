@@ -1,3 +1,7 @@
+# Historical Cloudflare deployment reference — superseded
+
+> **Do not execute the Cloudflare deployment, provisioning, DNS, binding or secret commands below.** ADR-0002 makes Google Cloud the exclusive target. This file is retained as historical evidence only. Existing live Cloudflare infrastructure and external Git integration must remain untouched until a separate decommissioning decision. The Google release path is guarded and has not been authorized.
+
 # Deploy ProInspect directly with Cloudflare Workers Builds
 
 ## One deployment path

@@ -17,7 +17,12 @@ const source = await readFile(revisionFile, 'utf8').then(value => value.trim()).
 if (!/^[0-9a-f]{40}$/.test(source ?? '')) throw Error('An exact BUILD_SHA is required');
 const clientRoot = await realpath(fileURLToPath(new URL('../build/client', import.meta.url)));
 const pages = new Set(['/about', '/how-it-works', '/why-proinspect']);
-const unavailable = new Proxy({}, { get() { throw Error('Operational bindings unavailable in foundation proof'); } });
+const unavailable = new Proxy({APP_ENV:'dev', APP_ORIGIN:'http://localhost'}, {
+  get(target, key) {
+    if (Object.hasOwn(target, key)) return target[key];
+    throw Error('Operational binding unavailable in foundation proof');
+  },
+});
 const handler = createRequestListener({ build, mode: 'production', getLoadContext(request) {
   const context = new RouterContextProvider();
   context.set(build.entry.module.runtimeContext, {

@@ -1,12 +1,14 @@
 # Development Environment
 
-## Required versions
+Updated: 20 December 2026
 
-The repository pins Node.js `22.22.0` in `.node-version` and `.mise.toml`, pnpm `10.17.1` in `.mise.toml` and `package.json`, and requires Node.js `>=22.22.0 <23`. The Google Cloud foundation workflow and Node proof image use the same Node release.
+## Supported toolchain and current workspace
 
-## Install and activate the toolchain
+The repository pins Node.js `22.22.0` in `.node-version` and `.mise.toml`, pnpm `10.17.1` in `.mise.toml` and `package.json`, and requires Node.js `>=22.22.0 <23`. CI uses the Node version file and pnpm's package-manager declaration.
 
-Install mise using the instructions for your operating system at <https://mise.jdx.dev/getting-started.html>. From the repository root, install the pinned runtimes and activate mise in the current Bash session:
+This session runs in a remote Ubuntu 24.04.5 x86_64 workspace using Bash at `/workspaces/proinspect-property-services-app/info-rbp/proinspect-property-services-app`. The system Node is `v26.13.1`; system pnpm and Corepack are unavailable. A verified isolated toolchain is available at `/tmp/proinspect-toolchain/node_modules/.bin` and provides Node `v22.22.0` and pnpm `10.17.1`. That temporary path does not survive workspace recreation and is not shared with a separate local VS Code terminal. No system-level installation was made.
+
+For regular persistent development, install mise using the instructions for your OS at <https://mise.jdx.dev/getting-started.html>, then from the repository root:
 
 ```bash
 git switch integration/master-application-consolidation
@@ -16,17 +18,17 @@ node --version
 pnpm --version
 ```
 
-Expected versions are `v22.22.0` and `10.17.1`. To activate mise automatically in future Bash sessions, add `eval "$(mise activate bash)"` to `~/.bashrc` once, then open a new terminal. Do not uninstall a system Node.js version used by other projects.
-
-For the already-provisioned temporary agent toolchain only, activate it with:
+For this remote agent session only, activate the existing verified toolchain:
 
 ```bash
 export PATH="/tmp/proinspect-toolchain/node_modules/.bin:$PATH"
+node --version
+pnpm --version
 ```
 
-That temporary path is not a workspace-persistent installation; use mise for workspace restarts and regular development.
+Expected output is Node `v22.22.0` and pnpm `10.17.1`. Do not uninstall a system Node version used by other projects or install a competing global pnpm.
 
-## Install dependencies and run the applications
+## Install, build and test
 
 ```bash
 pnpm install --frozen-lockfile
@@ -34,81 +36,81 @@ pnpm typecheck
 pnpm build
 pnpm test
 pnpm test:schema
-pnpm dev
 ```
 
-The platform runs at `http://127.0.0.1:5173/`. Start the public marketing application separately with `pnpm dev:marketing`; it runs at `http://127.0.0.1:5174/`.
+The platform build creates the standard React Router application and Google Node domain bundle. `pnpm dev` serves the platform at `http://127.0.0.1:5173/`; `pnpm dev:marketing` separately serves marketing at `http://127.0.0.1:5174/`.
 
-## Isolated PostgreSQL 17 tests
+## Disposable PostgreSQL 17 verification
 
-Docker Compose is not required. The following test-only container has no mounted volume, binds only to loopback, and uses synthetic credentials and fixtures. It must not be pointed at production or any shared database.
+Docker 29.1.3 is available in the current workspace. Docker Compose and host `psql` are not installed; use the isolated PostgreSQL 17 container and its own client. The container has no mounted volume, binds only to loopback and uses synthetic credentials/data. Never point it at production or a shared database.
 
-Start PostgreSQL 17:
+Start the local-only server:
 
 ```bash
 docker run --rm --detach \
-  --name proinspect-postgres17-stage1 \
+  --name proinspect-gcp-postgres17 \
   --publish 127.0.0.1:54329:5432 \
   --env POSTGRES_USER=postgres \
   --env POSTGRES_PASSWORD=synthetic-local-only \
-  --env POSTGRES_DB=proinspect_spike \
+  --env POSTGRES_DB=proinspect_phase2_verify \
   --env POSTGRES_INITDB_ARGS='--locale=C --encoding=UTF8' \
-  --health-cmd='pg_isready -U postgres -d proinspect_spike' \
+  --health-cmd='pg_isready -U postgres -d proinspect_phase2_verify' \
   --health-interval=2s --health-timeout=3s --health-retries=20 \
   postgres:17
 ```
 
-Wait for readiness and verify the server:
+Wait for health and confirm the server version:
 
 ```bash
-docker exec proinspect-postgres17-stage1 pg_isready -U postgres -d proinspect_spike
-docker exec proinspect-postgres17-stage1 psql -U postgres -d proinspect_spike -Atc 'SELECT version()'
+docker exec proinspect-gcp-postgres17 pg_isready -U postgres -d proinspect_phase2_verify
+docker exec proinspect-gcp-postgres17 psql -U postgres -d proinspect_phase2_verify -Atc 'SELECT version()'
 ```
 
-Run the PostgreSQL transaction tests against the isolated database:
+Build the Node artifacts, then verify both immutable migration inputs and the complete PostgreSQL adapter/schema parity:
 
 ```bash
-SPIKE_DATABASE_URL='postgresql://postgres:synthetic-local-only@127.0.0.1:54329/proinspect_spike' \
-  node --test tests/migration/postgres.test.mjs
-```
-
-For the foundation parity suite, create its explicitly allow-listed disposable database:
-
-```bash
-docker exec proinspect-postgres17-stage1 createdb -U postgres \
-  --template=template0 --locale=C --encoding=UTF8 proinspect_phase2_verify
+pnpm --filter @proinspect/platform build
+python3 scripts/migration/postgres-schema.py --check
+python3 scripts/migration/postgres-schema.py --check-forward
 PHASE2_DATABASE_URL='postgresql://postgres:synthetic-local-only@127.0.0.1:54329/proinspect_phase2_verify' \
   node --test tests/migration/phase2.test.mjs
 ```
 
-The phase-2 test requires the Node adapter artifacts first:
+The phase-2 test requires an allow-listed disposable database name and may be rerun after a successful complete run. To recreate it after an interrupted run, confirm the container name and explicitly recreate only that test database:
 
 ```bash
-PROINSPECT_RUNTIME=node-proof pnpm --dir apps/platform exec react-router build
-node scripts/migration/build-domain.mjs
+docker exec proinspect-gcp-postgres17 dropdb -U postgres --if-exists proinspect_phase2_verify
+docker exec proinspect-gcp-postgres17 createdb -U postgres --template=template0 --locale=C --encoding=UTF8 proinspect_phase2_verify
 ```
 
-When finished, stop the container. `--rm` removes it and its database files:
+The transaction suite creates its own schema and must use a fresh database for every run:
 
 ```bash
-docker stop proinspect-postgres17-stage1
+docker exec proinspect-gcp-postgres17 createdb -U postgres --template=template0 --locale=C --encoding=UTF8 proinspect_spike_stage1
+SPIKE_DATABASE_URL='postgresql://postgres:synthetic-local-only@127.0.0.1:54329/proinspect_spike_stage1' \
+  node --test tests/migration/postgres.test.mjs
 ```
 
-On a host with PostgreSQL server tools installed, `python3 scripts/migration/postgres-local.py` runs the disposable loopback-cluster transaction suite without Docker. Its `--full` option additionally invokes the complete application/schema migration coverage.
+The suite creates only synthetic booking/finance test data. After use, stop the named container; `--rm` removes its database files:
 
-## Current verification and known blockers
+```bash
+docker stop proinspect-gcp-postgres17
+```
 
-- `pnpm install --frozen-lockfile`, `pnpm typecheck`, `pnpm build`, `pnpm test`, and `pnpm test:schema` pass in the isolated Node 22/pnpm 10 environment.
-- PostgreSQL 17 transaction tests pass against the disposable loopback container. The migration runner applies `0001_platform.sql`, records its checksum, returns no work on a second invocation, and rolls back a synthetic transaction.
-- `tests/migration/phase2.test.mjs` currently fails before its tests run because the generated Worker server bundle imports `cloudflare:workers`, which Node's default ESM loader cannot load. `tests/migration/node-proof.test.mjs` also cannot complete against that bundle.
-- `python3 scripts/migration/postgres-schema.py --check` reports that `database/postgres/migrations/0001_platform.sql` differs from the generated source. Do not regenerate or rewrite the checked-in baseline as part of environment setup; resolve that schema reconciliation separately.
-- PostgreSQL migrations 0063–0067 remain outstanding as recorded in `DATABASE_RECONCILIATION.md`. Do not activate commercial seed data or alter applied migration history.
-- The temporary test container is not a persistent service. Recreate it with the commands above after a workspace restart.
+## Verified status and remaining gate
+
+- Frozen pnpm install, typecheck, full application build, Node tests and schema tests passed during Stage 1 verification.
+- Generated Google Node bundles parse and contain no `cloudflare:` imports.
+- PostgreSQL 17 phase-2 verification passes all nine tests, including 1,814 application queries, SQLite/PostgreSQL parity fixtures, the Node adapter and a signed synthetic booking/payment journey.
+- PostgreSQL transaction tests exercise booking concurrency, rollback, idempotency, cancellation and settlement. Use a fresh database for each run because the suite creates its schema.
+- `postgres-schema.py --check` verifies the immutable D1-0062 PostgreSQL baseline. `--check-forward` verifies PostgreSQL migrations 0002–0006 against source D1 migrations 0063–0067. Candidate commercial pricing seeds remain inactive.
+- The compatible toolchain in this agent workspace is still temporary. A persistent mise installation or equivalent workspace provisioning is required before Stage 1 can be approved.
+- Google Cloud resources are not provisioned. Live payments, production data migration, customer communication and Cloudflare service decommissioning are not authorized. The current Turnstile-compatible bot-protection replacement remains an open production-readiness decision.
 
 ## Troubleshooting and restart recovery
 
-- If Node reports v26 or pnpm is missing, verify that mise is installed, run `mise install`, and activate it in the current shell. Use `mise current` to see which configuration is active.
-- If the temporary agent toolchain path no longer exists after a workspace restart, use mise; do not install competing global pnpm versions.
-- The Vite inspector uses port 9229 in both apps. Start platform and marketing separately, or stop the first server before starting the other.
-- If PostgreSQL is not healthy, inspect `docker ps -a` and container logs. The test container has no mounted volume; stopping it removes all data. Recreate only the two disposable test databases using the commands above.
-- The PostgreSQL phase-2 test currently stops at Node's unsupported `cloudflare:` module import. The schema generator check currently reports a checked-in baseline mismatch; neither issue is repaired by changing the test database.
+- If Node reports v26 or pnpm is missing, verify `mise install` and `mise activate bash`; in this remote session only, prepend the temporary toolchain path above.
+- If the temporary toolchain path is absent after a workspace restart, use mise or the CI-provided toolchain; do not install competing global runtimes.
+- If PostgreSQL is unhealthy, inspect `docker ps -a` and `docker logs proinspect-gcp-postgres17`. The test container has no mounted volume; recreate only the explicitly named disposable databases.
+- The platform and marketing Vite inspector both use port 9229. Start their development servers separately.
+- Wrangler configuration and Worker-based tests are historical references. Do not run legacy deployment workflows or use them as a Stage 1 acceptance gate.

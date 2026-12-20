@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   provision:
-    if: github.repository == 'info-rbp/proinspect' && github.ref == 'refs/heads/main'
+    if: ${{ false }} # Disabled by ADR-0002; do not provision or modify a Cloudflare D1 database.
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:

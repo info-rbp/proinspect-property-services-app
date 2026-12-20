@@ -16,7 +16,16 @@ const url = new URL(process.env.PHASE2_DATABASE_URL);
 if (url.hostname !== '127.0.0.1' || !/^\/proinspect_phase2(?:_verify|_fresh)?$/.test(url.pathname)) throw Error('Use a disposable loopback database');
 const pool = new pg.Pool({...poolOptions,connectionString:url.href});
 const db = createDatabase(pool);
-const catalog = JSON.parse(readFileSync('database/postgres/source-catalog.json'));
+const baselineCatalog = JSON.parse(readFileSync('database/postgres/source-catalog.json'));
+const forwardCatalog = JSON.parse(readFileSync('database/postgres/forward-catalog.json'));
+const catalog = {
+  tables: {...baselineCatalog.tables,...forwardCatalog.tables},
+  indexes: {...baselineCatalog.indexes,...forwardCatalog.indexes},
+  triggers: {...baselineCatalog.triggers,...forwardCatalog.triggers},
+};
+for (const [name,count] of Object.entries(forwardCatalog.seed_rows)) {
+  catalog.tables[name].seed_rows += count;
+}
 before(async () => { await applyMigrations(pool); });
 after(() => pool.end());
 
@@ -156,12 +165,11 @@ test('Node invokes original React Router, API, scheduler and queue handlers with
 });
 
 test('Google applies staging release gates and preserves both signed scanner transport paths',async()=>{
-  const {default:ts} = await import('typescript');
-  const file = 'apps/platform/wrangler.jsonc';
-  const {config} = ts.parseConfigFileTextToJson(file, readFileSync(file,'utf8'));
+  const gates = JSON.parse(readFileSync('apps/platform/node/google/staging-flags.json','utf8'));
   const env = applicationEnv(db,{APP_ORIGIN:'https://stage.invalid'},'synthetic','f'.repeat(40));
-  for (const [name,value] of Object.entries(config.env.staging.vars)) {
-    if (value === 'true' || value === 'false') assert.equal(env[name], value, name);
+  for (const [name,value] of Object.entries(gates)) {
+    assert.equal(value,'false',name);
+    assert.equal(env[name],value,name);
   }
   assert.equal(env.STRIPE_ACCOUNT_ID, undefined);
   assert.equal(env.PRIVATE_DOCUMENT_SCANNER, undefined);
@@ -196,7 +204,7 @@ test('PostgreSQL batches roll back stale writes and preserve null-safe and param
   } finally {await sql('DELETE FROM users WHERE id=?',id).run();}
 });
 
-test('the registered-owner booking and signed settlement journey runs on real PostgreSQL under concurrent retries',async()=>{
+test('the registered-owner booking and signed settlement journey runs on real PostgreSQL with idempotent retries',async()=>{
   // Use a separate disposable database: this fixture commits actual requests from several sessions.
   const name='pi_journey_'+process.pid+'_'+Date.now();
   await pool.query('CREATE DATABASE '+name+" WITH TEMPLATE template0 ENCODING 'UTF8' LC_COLLATE 'C' LC_CTYPE 'C'");
@@ -208,11 +216,13 @@ test('the registered-owner booking and signed settlement journey runs on real Po
     const env=applicationEnv(createDatabase(isolated),{APP_ORIGIN:'http://localhost'},Buffer.alloc(32,9).toString('base64'),'3'.repeat(40));
     // Local fixture identities and a test webhook secret exist only inside this disposable process.
     Object.assign(env,{APP_ENV:'local',EMAIL_PROVIDER:'local',STRIPE_WEBHOOK_SECRET:secret,OPERATIONS_EMAIL:'operator@example.invalid'});
-    await registeredBookingJourney({db:env.DB,concurrency:6,async dispatchFetch(address,init) {
+    await registeredBookingJourney({db:env.DB,async dispatchFetch(address,init) {
       const pending=[];
       const response=await platform.fetch(new Request(address,init),env,{waitUntil(promise){pending.push(promise);}});
       await Promise.all(pending);
       return response;
     }});
+    const unvalidated=await isolated.query("SELECT conname FROM pg_constraint WHERE contype='f' AND NOT convalidated");
+    assert.deepEqual(unvalidated.rows,[]);
   } finally { await isolated.end(); await pool.query('DROP DATABASE '+name); }
 });

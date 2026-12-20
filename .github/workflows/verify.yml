@@ -41,6 +41,17 @@ jobs:
   local-regression:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: synthetic-local-only
+          POSTGRES_DB: proinspect_spike
+          POSTGRES_INITDB_ARGS: --locale=C --encoding=UTF8
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
         with:
@@ -48,7 +59,7 @@ jobs:
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
+          node-version-file: .node-version
       - name: Install locked dependencies
         run: pnpm install --frozen-lockfile
       - name: Capture exact source and repository-only acceptance status
@@ -62,20 +73,16 @@ jobs:
         run: node --test tests/production-release.test.mjs
       - name: Typecheck, domain tests, SQL invariants and both builds
         run: pnpm check
-      - name: Exercise actual Worker, D1, R2 and scheduling APIs
-        run: pnpm test:integration
-      - name: Wrangler upload dry-run for both applications
+      - name: Verify the Google Node.js runtime and immutable schema artifacts
+        env:
+          PGPASSWORD: synthetic-local-only
         run: |
-          pnpm --dir apps/marketing exec wrangler deploy --dry-run
-          pnpm --dir apps/platform exec wrangler deploy --dry-run
-      - name: Rehearse 0054 in a clean local Cloudflare D1 database
-        run: pnpm test:pr01-d1
-      - name: Rehearse additive commercial 0055 and isolated backup recovery
-        run: pnpm test:commercial-d1
-      - name: Rehearse co-living 0059 on isolated local D1 and verify pre-migration recovery
-        run: pnpm test:coliving-d1
-      - name: Verify existing staging preview isolation
-        run: node --test tests/staging-preview.test.mjs
+          python3 scripts/migration/postgres-schema.py --check
+          python3 scripts/migration/postgres-schema.py --check-forward
+          node --experimental-strip-types --test tests/migration/node-proof.test.mjs tests/migration/encryption.test.ts
+          SPIKE_DATABASE_URL=postgresql://postgres:synthetic-local-only@127.0.0.1:5432/proinspect_spike node --test tests/migration/postgres.test.mjs
+          createdb -U postgres -h 127.0.0.1 --template=template0 --locale=C --encoding=UTF8 proinspect_phase2
+          PHASE2_DATABASE_URL=postgresql://postgres:synthetic-local-only@127.0.0.1:5432/proinspect_phase2 node --test tests/migration/phase2.test.mjs
       - name: Prepare isolated browser test data
         run: |
           pnpm local:init --test-fixtures
@@ -116,7 +123,7 @@ jobs:
           test "$SCANNER_RESULT" = success
           test "$REGRESSION_RESULT" = success
   staging-preview:
-    if: github.repository == 'info-rbp/proinspect' && ((github.event_name == 'workflow_dispatch' && contains(fromJSON('["refs/heads/feat/pr01-account-driven-client-portal","refs/heads/feat/public-site-services-refresh","refs/heads/feat/public-content-final-alignment","refs/heads/feat/residential-application-readiness","refs/heads/feat/commercial-dynamic-application","refs/heads/feat/managed-property-application-routing","refs/heads/feat/private-managed-document-scanning","refs/heads/fix/managed-rental-application-availability","refs/heads/feat/temporary-rental-document-delivery","refs/heads/integrate/public-offering-portals-20261116","refs/heads/feat/auth-onboarding-portal-routing"]'), github.ref)) || (github.event_name == 'pull_request' && contains(fromJSON('["feat/pr01-account-driven-client-portal","feat/public-site-services-refresh","feat/public-content-final-alignment","feat/residential-application-readiness","feat/commercial-dynamic-application","feat/managed-property-application-routing","feat/private-managed-document-scanning","fix/managed-rental-application-availability","feat/temporary-rental-document-delivery","integrate/public-offering-portals-20261116","feat/auth-onboarding-portal-routing"]'), github.event.pull_request.head.ref) && github.event.pull_request.head.repo.full_name == github.repository))
+    if: ${{ false }} # Disabled by ADR-0002; the former Cloudflare preview is not a target.
     runs-on: ubuntu-latest
     timeout-minutes: 15
     concurrency:

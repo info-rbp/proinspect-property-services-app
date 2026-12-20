@@ -9,13 +9,18 @@ import unittest
 
 SCENARIOS = []
 current = None
+FORWARD_MIGRATIONS = {
+    path.read_text()
+    for path in Path('database/migrations').glob('[0-9][0-9][0-9][0-9]_*.sql')
+    if int(path.name[:4]) > 62
+}
 class RecordingConnection(sqlite3.Connection):
     ready = False
     def executescript(self, sql):
         result = super().executescript(sql)
         if 'CREATE TRIGGER invoice_credit_immutable' in sql:
             self.ready = True
-        elif self.ready and current is not None:
+        elif self.ready and current is not None and sql not in FORWARD_MIGRATIONS:
             raise ValueError('Unrecorded fixture script')
         return result
     def backup(self, other, **kwargs):

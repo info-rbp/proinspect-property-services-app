@@ -6,7 +6,6 @@ import { PCR_LAUNCH_SERVICE } from '../../../packages/marketing/pcr-campaign';
 import { guestSchedulerOperation } from './features/guest-scheduler.server';
 import { changeBooking } from './features/bookings.server';
 import { nextMonthDate, guard, clearGuard, projection } from '../../../packages/operations/core';
-import { DurableObject } from 'cloudflare:workers';
 import type { Env } from '../../../packages/database/types';
 import { assert, AppError, statement, now, uid } from '../../../packages/database/types';
 import type { Principal, Service } from '../../../packages/domain/index';
@@ -126,7 +125,9 @@ export async function availability(env: Env, serviceId: string, date: string, in
     message: filtered.length ? '' : 'No appointments are available for this date.',
   };
 }
-export class BookingScheduler extends DurableObject<Env> {
+export class BookingScheduler {
+  constructor(private readonly env: Env) {}
+
   private tail: Promise<unknown> = Promise.resolve();
   async fetch(request: Request) {
     const task = this.tail.then(() => this.reserve(request));
@@ -522,7 +523,5 @@ export class BookingScheduler extends DurableObject<Env> {
 }
 
 export async function reserveBookingRequest(env: Env, request: Request) {
-  const scheduler = Object.create(BookingScheduler.prototype) as BookingScheduler;
-  Object.defineProperty(scheduler, 'env', { value: env, enumerable: true });
-  return scheduler.reserve(request);
+  return new BookingScheduler(env).reserve(request);
 }
