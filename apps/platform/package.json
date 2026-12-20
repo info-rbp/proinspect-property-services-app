@@ -3,9 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vite --host 127.0.0.1 --port 5173",
+    "dev": "vite --host 0.0.0.0 --port 3000",
     "build": "node ../../scripts/deploy/prepare-direct.mjs && node ../../scripts/deploy/optimise-rebuild-images.mjs && react-router build && node ../../scripts/deploy/assert-worker-exports.mjs",
-    "preview": "vite preview --port 5173",
+    "preview": "vite preview --host 0.0.0.0 --port 3000",
     "deploy": "wrangler deploy"
   }
 }

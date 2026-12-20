@@ -2,14 +2,13 @@
   "name": "proinspect",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@10.17.1",
   "engines": {
     "node": ">=22.22.0 <23"
   },
   "scripts": {
-    "dev": "pnpm --filter @proinspect/platform dev",
-    "dev:marketing": "pnpm --filter @proinspect/marketing dev",
-    "build": "pnpm -r build",
+    "dev": "node scripts/dev.mjs",
+    "dev:marketing": "npm run dev --workspace=@proinspect/marketing",
+    "build": "npm run build --workspace=@proinspect/platform",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-strip-types --test tests/*.test.ts && node --experimental-strip-types --test tests/booking-cash-terms.test.mjs && node --test tests/portal-acceptance-gate.test.mjs && node --test tests/portal-execution.test.mjs && node --test tests/portal-launch-evidence.test.mjs && node --test tests/handbook-register.test.mjs && node --test tests/handbook-release-readiness.test.mjs && node --test tests/stage6-market-launch-gate.test.mjs",
     "test:schema": "python3 tests/cash-terms-schema.test.py && python3 tests/residential-service-intents-schema.test.py && python3 tests/schema.test.py && python3 tests/reporting-schema.test.py && python3 tests/release-upgrade.test.py && python3 tests/agency-schema.test.py && python3 tests/connect-sandbox-schema.test.py && python3 tests/contractor-payment-models-schema.test.py && python3 tests/rent-routing-schema.test.py && python3 tests/v4-schema.test.py && python3 tests/final-sprint-schema.test.py && python3 tests/pcr-discount-schema.test.py && python3 tests/commercial-schema.test.py && python3 tests/finance-delivery-schema.test.py && python3 tests/handbook-migration-rehearsal.test.py && python3 tests/stage1-free-account-schema.test.py && python3 tests/client-service-interests-schema.test.py && python3 tests/managed-intake-schema.test.py && python3 tests/private-scanner-schema.test.py && python3 tests/temporary-rental-schema.test.py && python3 tests/co-living-schema.test.py && python3 tests/resident-scope-schema.test.py && python3 tests/new-workflow-schema.test.py",
@@ -18,7 +17,7 @@
     "test:browser": "playwright test",
     "local:init": "node --experimental-strip-types scripts/local-init.mjs",
     "catalogue:sql": "node --experimental-strip-types scripts/catalogue-sql.mjs",
-    "check": "pnpm handbook:check && pnpm typecheck && pnpm test && pnpm test:schema && pnpm build",
+    "check": "npm run handbook:check && npm run typecheck && npm test && npm run test:schema && npm run build",
     "format": "prettier --write . --ignore-unknown",
     "format:check": "prettier --check . --ignore-unknown",
     "config:list": "node scripts/configuration.mjs",
@@ -27,7 +26,8 @@
     "handbook:release": "node scripts/handbook-release-readiness.mjs",
     "test:commercial-d1": "node scripts/release/commercial-isolated-d1.mjs",
     "test:coliving-d1": "node scripts/release/co-living-isolated-d1.mjs",
-    "test:marketing-v2": "playwright test --config playwright.marketing-v2.config.ts"
+    "test:marketing-v2": "playwright test --config playwright.marketing-v2.config.ts",
+    "build:all": "npm run build --workspaces --if-present"
   },
   "dependencies": {
     "jose": "6.2.18",
@@ -54,5 +54,14 @@
     "typescript": "5.9.3",
     "vite": "7.3.7",
     "wrangler": "4.147.0"
-  }
+  },
+  "workspaces": [
+    "apps/platform",
+    "apps/marketing",
+    "apps/private-document-scanner"
+  ],
+  "trustedDependencies": [
+    "esbuild",
+    "workerd"
+  ]
 }

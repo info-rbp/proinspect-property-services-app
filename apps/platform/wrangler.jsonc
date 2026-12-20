@@ -22,9 +22,9 @@
   },
   "vars": {
     "APP_ENV": "local",
-    "APP_ORIGIN": "http://localhost:5173",
+    "APP_ORIGIN": "http://localhost:3000",
     "EMAIL_PROVIDER": "local",
-    "MARKETING_ORIGIN": "http://localhost:5173",
+    "MARKETING_ORIGIN": "http://localhost:3000",
     "GUEST_BOOKINGS_ENABLED": "true",
     "COMMERCIAL_APPLICATIONS_ENABLED": "false",
     "COMMERCIAL_APPLICATION_SCANNER_ENABLED": "false",
