@@ -58,7 +58,7 @@ export const PORTAL_MENU_PROFILES: Record<WorkspaceKind, MenuProfile> = {
 export const MORE_TOOL_GROUPS: readonly { label: string; paths: readonly string[] }[] = [
   {
     label: 'Operations', paths: [
-      'community','amenities','co-living','records','bookings','booking-changes','work-orders','requests','inspections','portfolio','outsourcing',
+      'portal-journeys','community','amenities','co-living','records','bookings','booking-changes','work-orders','requests','inspections','portfolio','outsourcing',
       'tenancies','resident-invitations','commercial-occupancies','occupant-premises','occupant-requests',
       'council-appointments','schemes','facilities','building-communications','leasing','open-home-checkins',
       'rental-applications','guest-orders','v4-service-requests','maintenance-delivery','asset-compliance',

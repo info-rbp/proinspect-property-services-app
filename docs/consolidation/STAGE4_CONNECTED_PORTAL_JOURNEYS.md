@@ -32,7 +32,7 @@ This increment connects the existing production-candidate master routes for resi
 
 ## Checks and scope
 
-Run `pnpm check` and `pnpm test:inventory` on this PR. The source inventory is refreshed for the new route and unit suite. CI pass is required to verify the TypeScript build and data/route contract.
+Run `npm run typecheck`, `npm test` and `npm run build` on the main-target PR. The source inventory is refreshed for the new route and unit suite. CI pass is required to verify the TypeScript build and data/route contract.
 
 **Still to complete before claiming full Stage 4 acceptance:** execute authenticated customer/tenant/staff browser journeys, confirm the existing feature-flagged tenancy-handover release and tenant invitations in a nonproduction PostgreSQL environment, reconcile remaining detailed specialist UI/validation gaps, exercise real document-access boundaries, and verify Stripe test-mode and notification callbacks on end-to-end journeys. This increment does not assert those operations have been executed or accepted.
 

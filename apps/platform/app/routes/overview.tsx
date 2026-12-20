@@ -35,6 +35,7 @@ function StaffToday({ data, reports }: { data: WorkspaceData; reports: StaffRepo
   return <>
     <PageHeading eyebrow="Operations / Today" title="Today's work" description="Priority actions, upcoming bookings and the work that needs a decision.">
       <Link className="button" to={base+'/bookings'}>View schedule</Link>
+      <Link className="button secondary" to={base+'/portal-journeys'}>Connected workflows</Link>
     </PageHeading>
     <section className="grid-4 portal-summary" aria-label="Staff work summary">
       <Link className="portal-summary-link" to={base+'/bookings'}><Metric label="Bookings due" value={dueBookings.length} detail="Scheduled for today" /></Link>
