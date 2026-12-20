@@ -94,6 +94,7 @@ CON-01 (subscription frequency), CON-03 (Co-Living/RoomShare) and DEF-01–DEF-1
 - [x] Mapped public site, customer roles, staff, finance, applications, documents, integrations and infrastructure to named candidate test files.
 - [x] Recorded negative-access and release-gate assertions and priority.
 - [x] Added a deterministic source inventory regeneration/drift check.
-- [ ] Confirm CI check is successful at the new inventory commit (required before S2-001 acceptance is recorded as verified).
+- [x] Standalone source inventory CI check passed on the S2-001 PR source snapshot ([successful run](https://github.com/info-rbp/proinspect-property-services-app/actions/runs/50612835978)).
+- [ ] Merge approved inventory PR into the integration branch (owner/reviewer gate; not a test execution claim).
 
 **S2-001 is an inventory deliverable; it does not satisfy S2-002 through S2-010 or S2-SEC-001.** Test execution evidence must be tied to the exact commit and actual environment.
