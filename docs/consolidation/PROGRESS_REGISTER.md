@@ -14,9 +14,14 @@ Last updated: 2026-12-20
 
 ## Current package
 
-RC-009: reference branch rehearse complete. Google Cloud foundation has content conflicts in `.gitignore`, `apps/platform/worker/scheduler.ts`, `package.json`, `pnpm-lock.yaml`, and `tests/runtime/registered-booking.mjs`; onboarding and simple booking rehearsals have no content conflicts. Controlled source-level reconciliation remains.
+RC-009: reference branch rehearsals complete. Google Cloud additive infrastructure reconciliation is committed on `reconciliation/google-cloud-foundation` and merged into integration. Onboarding and simple booking rehearsals have no content conflicts.
 
-RC-010 through RC-015: controlled Google Cloud, database, authentication and Stripe reconciliation remain.
+RC-010: compatible Google Cloud artifacts reconciled; package/lock and scheduler conflicts remain controlled.
+RC-011: database reconciliation plan documented against migrations 0063-0067 and PostgreSQL scaffolding.
+RC-012: authentication and relationship-authorisation reconciliation plan documented.
+RC-013: specialist feature imports remain isolated pending route/data/security/test integration.
+RC-014: Stripe reconciliation remains test-only and pending master-ledger integration.
+RC-015: business decision register remains open for owner approval.
 
 ## Source heads
 
