@@ -43,3 +43,20 @@ test('client selections do not change existing financial or booking mutations',(
  const routes=read('apps/platform/app/routes.ts');
  assert.match(routes,/route\('book\/:serviceId\?', 'routes\/book\.tsx'\)/);
 });
+
+test('/client presents exactly two sign-in choices and preserves distinct authorised destinations', () => {
+ const page = read('apps/platform/app/routes/client-entry.tsx');
+ assert.equal([...page.matchAll(/title: '(Client|Tenant) Sign In'/g)].length, 2);
+ assert.match(page, /title: 'Client Sign In'/);
+ assert.match(page, /title: 'Tenant Sign In'/);
+ assert.match(page, /returnTo: '\/workspaces'/);
+ assert.match(page, /returnTo: '\/start\?flow=ONB-INV-CORE'/);
+ assert.match(page, /encodeURIComponent\(option\.returnTo\)/);
+ assert.match(page, /canRegister: false/);
+ assert.match(page, /option\.canRegister &&/);
+ assert.match(page, /if \(user\) throw redirect\('\/start'\)/);
+ for (const removed of ['Residential Landlords', 'Residential Property Managers',
+    'Tenants and Co-Living Residents', 'Existing Commercial and Strata Clients']) {
+   assert.ok(!page.includes(removed), 'Duplicate entry card retained: ' + removed);
+ }
+});
