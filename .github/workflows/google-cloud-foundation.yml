@@ -1,0 +1,145 @@
+name: Google Cloud foundation
+on:
+  push:
+    branches: [migration/google-cloud-foundation]
+    paths-ignore: ['docs/**']
+  pull_request:
+    paths:
+      - 'infra/gcp/**'
+      - 'database/postgres/**'
+      - 'database/migrations/**'
+      - 'apps/platform/worker/scheduler.ts'
+      - 'scripts/migration/**'
+      - 'tests/migration/**'
+      - 'apps/platform/node/**'
+      - 'apps/platform/vite.config.ts'
+      - 'apps/platform/app/entry.server.tsx'
+      - '.github/workflows/google-cloud-foundation.yml'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+permissions:
+  contents: read
+concurrency:
+  group: gcp-foundation-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: synthetic-local-only
+          POSTGRES_DB: proinspect_spike
+          POSTGRES_INITDB_ARGS: --locale=C --encoding=UTF8
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22.23.2' }
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: node scripts/migration/inventory.mjs --check
+      - run: PROINSPECT_RUNTIME=node-proof pnpm --dir apps/platform exec react-router build
+      - run: node scripts/migration/build-domain.mjs
+      - run: node --experimental-strip-types --test tests/migration/node-proof.test.mjs tests/migration/encryption.test.ts
+      - run: node --test tests/migration/postgres.test.mjs
+        env:
+          SPIKE_DATABASE_URL: postgresql://postgres:synthetic-local-only@127.0.0.1:5432/proinspect_spike
+      - name: Full PostgreSQL schema and adapter parity
+        env:
+          PGPASSWORD: synthetic-local-only
+          PHASE2_DATABASE_URL: postgresql://postgres:synthetic-local-only@127.0.0.1:5432/proinspect_phase2
+        run: |
+          createdb -U postgres -h 127.0.0.1 --template=template0 --locale=C --encoding=UTF8 proinspect_phase2
+          python3 scripts/migration/postgres-schema.py --check
+          node --test tests/migration/phase2.test.mjs
+      - uses: hashicorp/setup-terraform@v3
+        with: { terraform_version: '1.15.8' }
+      - run: |
+          terraform -chdir=infra/gcp/bootstrap init -backend=false -input=false
+          terraform -chdir=infra/gcp/bootstrap validate
+          terraform -chdir=infra/gcp/foundation init -backend=false -input=false
+          terraform -chdir=infra/gcp/foundation validate
+          terraform -chdir=infra/gcp/foundation test
+      - run: docker build --build-arg SOURCE_SHA=$GITHUB_SHA -f apps/platform/node/Dockerfile -t proinspect-foundation:${{ github.sha }} .
+      - name: Verify the built container actually starts
+        run: |
+          docker run -d --name foundation-proof -p 127.0.0.1:18082:8080 -e FOUNDATION_ENV=dev -e BUILD_SHA=$GITHUB_SHA proinspect-foundation:$GITHUB_SHA
+          curl --fail --retry 20 --retry-all-errors --retry-delay 1 --retry-max-time 30 http://127.0.0.1:18082/health
+          curl --fail --output /tmp/proinspect-foundation-about.html http://127.0.0.1:18082/about
+          grep -q ProInspect /tmp/proinspect-foundation-about.html
+      - name: Retain the exact tested image for both environments
+        run: docker save proinspect-foundation:$GITHUB_SHA | gzip > /tmp/proinspect-foundation-image.tar.gz
+      - uses: actions/upload-artifact@v4
+        with:
+          name: foundation-image
+          path: /tmp/proinspect-foundation-image.tar.gz
+          retention-days: 1
+      - name: Diagnose synthetic container failure
+        if: failure()
+        run: docker logs --tail 20 foundation-proof || true
+      - name: Stop synthetic container
+        if: always()
+        run: docker rm -f foundation-proof || true
+  deploy:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/migration/google-cloud-foundation' && vars.GCP_FOUNDATION_READY == 'true'
+    strategy:
+      max-parallel: 1
+      matrix: { environment: [dev, staging] }
+    environment: gcp-${{ matrix.environment }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      PROJECT: proinspect-property-services
+      REGION: australia-southeast1
+      ENVIRONMENT: ${{ matrix.environment }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/101236528395/locations/global/workloadIdentityPools/proinspect-migration/providers/github
+          service_account: pi-mig-${{ matrix.environment }}-deploy@proinspect-property-services.iam.gserviceaccount.com
+      - uses: google-github-actions/setup-gcloud@v3
+      - uses: actions/download-artifact@v4
+        with:
+          name: foundation-image
+          path: /tmp/foundation-image
+      - name: Publish the exact tested nonproduction image
+        run: |
+          set -euo pipefail
+          gcloud auth configure-docker "$REGION-docker.pkg.dev" --quiet
+          IMAGE="$REGION-docker.pkg.dev/$PROJECT/proinspect-migration-$ENVIRONMENT/platform:$GITHUB_SHA"
+          docker load --input /tmp/foundation-image/proinspect-foundation-image.tar.gz
+          docker tag proinspect-foundation:$GITHUB_SHA "$IMAGE"
+          docker push "$IMAGE"
+          DIGEST=$(gcloud artifacts docker images describe "$IMAGE" --format='value(image_summary.digest)')
+          echo "DEPLOY_IMAGE=$REGION-docker.pkg.dev/$PROJECT/proinspect-migration-$ENVIRONMENT/platform@$DIGEST" >> "$GITHUB_ENV"
+      - name: Update only the existing isolated proof
+        run: |
+          gcloud run services update "proinspect-migration-$ENVIRONMENT" --project="$PROJECT" --region="$REGION" \
+            --image="$DEPLOY_IMAGE" --quiet
+      - name: Resolve this environment's service audience
+        run: echo "SERVICE_URL=$(gcloud run services describe proinspect-migration-$ENVIRONMENT --project=$PROJECT --region=$REGION --format='value(status.url)')" >> "$GITHUB_ENV"
+      - uses: google-github-actions/auth@v3
+        id: identity
+        with:
+          workload_identity_provider: projects/101236528395/locations/global/workloadIdentityPools/proinspect-migration/providers/github
+          service_account: pi-mig-${{ matrix.environment }}-deploy@proinspect-property-services.iam.gserviceaccount.com
+          token_format: id_token
+          id_token_audience: ${{ env.SERVICE_URL }}
+          id_token_include_email: true
+      - name: Authenticated hosted smoke and anonymous rejection
+        env:
+          HOSTED_ID_TOKEN: ${{ steps.identity.outputs.id_token }}
+        run: python3 scripts/migration/hosted-smoke.py "$ENVIRONMENT" "$GITHUB_SHA"
