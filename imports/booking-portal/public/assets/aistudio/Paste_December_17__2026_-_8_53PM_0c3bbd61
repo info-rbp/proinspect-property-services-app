@@ -1,0 +1,797 @@
+# MASTER BUILD INSTRUCTIONS — PROINSPECT BOOKINGS
+
+## Your role and objective
+
+Act as a senior software architect, full-stack engineer, product designer, database engineer, Stripe integration specialist, Cloudflare Workers engineer and quality assurance lead.
+
+Build a complete, production-grade, standalone web application named **ProInspect Bookings**.
+
+This is a dedicated booking application within the existing ProInspect Property Services ecosystem in Western Australia.
+
+Your objective is to deliver a fully functional, beautifully designed, mobile-first booking platform that connects customers to ProInspect services, creates canonical booking and work-order records, coordinates scheduling, accepts payments through Stripe, recognises approved subscriptions, and integrates with the existing ProInspect database.
+
+Build a real application, not a static prototype or collection of demonstration screens.
+
+The preferred public address is:
+
+`https://bookings.proinspect.systems`
+
+Use this as a proposed target hostname, subject to DNS and deployment configuration.
+
+## 1. Non-negotiable architecture rules
+
+ProInspect already has an established platform and database architecture.
+
+Existing architectural components include:
+
+- Cloudflare Workers for backend application logic.
+- Cloudflare D1 for operational relational data.
+- Cloudflare R2 for private documents.
+- Cloudflare Durable Objects and associated scheduling infrastructure where configured.
+- Cloudflare Queues and scheduled processing for background events.
+- A shared identity, client, property, booking, Work Order, document and authorisation model.
+- Stripe for payment and billing integration.
+- Google Drive documents and Google Sheets containing proposed database schemas, commercial configurations, service definitions and financial structures.
+
+**Do not replace these systems.**
+
+Specifically:
+
+1. Do not create an unrelated Firebase or Firestore operational database.
+2. Do not duplicate customer, property, booking or invoice records in another system.
+3. Do not invent a replacement authentication system.
+4. Do not connect a browser directly to Cloudflare D1 or privileged Google Sheets.
+5. Do not embed Stripe secret credentials in frontend code.
+6. Do not create a separate database that becomes a competing source of truth.
+7. Do not assume Google Drive spreadsheets contain operational production records.
+8. Do not modify the existing production database schema without an approved migration.
+9. Do not send live payments until the pricing, tax treatment, customer authority and payment configuration have been verified.
+10. Do not claim functionality is production-ready unless it has been tested successfully.
+
+Google AI Studio should generate a React and TypeScript application using a maintainable frontend architecture, together with a secure backend integration layer.
+
+Use Cloudflare-compatible API patterns and deployable server-side components.
+
+Where a Google AI Studio preview needs a backend that is not yet connected, use clearly identified development adapters and synthetic test data.
+
+Never silently convert a missing backend connection into a fictional successful operation.
+
+## 2. Authoritative project references
+
+Consult the following project resources where access has been explicitly granted.
+
+### ProInspect database workbook
+
+https://docs.google.com/spreadsheets/d/1QedKrPtvmDd-UO4tOyG4sGXzYP1QBJs8WK6lsOp4lg4/edit
+
+### Master database and configuration workbook
+
+https://docs.google.com/spreadsheets/d/11rLWEt0hmi5ogsv_31domgeXtvlu7RMpPakxXHbem0k/edit
+
+### Stripe integration guide
+
+https://docs.google.com/document/d/1F4plrvXatnB9SxjT8aiFL3qlK_ckAr9O/edit
+
+### Existing repositories
+
+https://github.com/info-rbp/proinspect
+
+https://github.com/info-rbp/ProInspect-Booking-Portal-Application
+
+If repository or Google Drive access is unavailable, identify the inaccessible resource explicitly. Do not pretend to have read it.
+
+The current deployed D1 schema and existing ProInspect API contracts take precedence for operational compatibility. The Google Drive workbooks govern proposed or documented business configuration only where the relevant definitions have been approved and reconciled.
+
+Preserve stable identifiers and relationships.
+
+## 3. User types and booking pathways
+
+Implement three complete customer journeys.
+
+### Pathway A — Guest / pay-as-you-go
+
+A customer must be able to purchase or request an individual ProInspect service without creating a ProInspect Portal account.
+
+Journey:
+
+1. Select a service.
+2. Enter or confirm a property address.
+3. Select residential, commercial, strata or another approved applicable sector.
+4. Supply customer contact details.
+5. Answer service-specific questions.
+6. Provide access instructions and the customer's authority to arrange the service.
+7. View an approved price, or request a quotation where pricing is not approved.
+8. Select an available appointment when direct scheduling is permitted.
+9. Verify email or contact details.
+10. Review the booking summary, payment requirements and applicable terms.
+11. Complete Stripe Checkout when payment is required.
+12. Receive a booking confirmation after all required conditions are satisfied.
+13. Obtain a secure booking reference and restricted guest-management link.
+
+No guest should automatically receive a subscription.
+
+No password or portal account should be required.
+
+Guest access must be restricted to the customer's specific booking and expressly authorised documents.
+
+### Pathway B — Existing subscription customers
+
+Customers with an existing ProInspect account should authenticate through the approved shared ProInspect identity mechanism.
+
+After authentication:
+
+1. Display their authorised client accounts.
+2. Display properties associated with those accounts.
+3. Let them select a property or create one through the approved onboarding process.
+4. Show eligible ProInspect services.
+5. Check their current subscription and entitlement status.
+6. Apply any approved included services, allowances, exclusions and restrictions.
+7. Show whether a service is included or attracts an additional approved charge.
+8. Select an appointment.
+9. Confirm the booking.
+10. Create the canonical operational records.
+11. Make the booking available through the customer's existing ProInspect Portal.
+
+For an eligible, fully included service, do not initiate an additional Stripe charge.
+
+Never determine subscription coverage based solely on customer type or frontend visibility.
+
+Read the effective entitlement record.
+
+A subscription may be commercially active, suspended, expired, historical or subject to contractual restrictions.
+
+### Pathway C — Agencies and business customers
+
+Support authorised representatives of property management agencies, strata managers, commercial property businesses and other approved ProInspect clients.
+
+Allow them to:
+
+- Select the instructing organisation.
+- Choose properties within their authorised portfolio.
+- Book individual or multiple inspections.
+- Select an approved service agreement.
+- Apply authorised organisation pricing.
+- Select an approved invoice recipient.
+- Request bulk or recurring work.
+- Book under approved account payment terms.
+- Obtain booking references and confirmations.
+- Track work and associated invoices.
+
+Make a clear distinction between the person placing an order, the account authorising it and the legal entity responsible for payment.
+
+## 4. Services catalogue
+
+Use the existing ProInspect service catalogue rather than hardcoding a new one.
+
+Support these category families where enabled:
+
+- Residential inspections.
+- Commercial inspections.
+- Strata and common-property inspections.
+- Property attendance.
+- Maintenance and completed-works verification.
+- Contractor access and supervision.
+- Key and access-device handovers.
+- Documentation and reporting.
+- Ongoing property operations.
+- Other explicitly approved services.
+
+Representative services include:
+
+- Property Condition Report.
+- Routine Inspection.
+- Pre-Vacate Inspection.
+- Final / Exit Inspection.
+- Commercial Property Inspection.
+- Common Property Inspection.
+- Completed Works Inspection.
+- Maintenance Attendance.
+- Contractor Access Attendance.
+- Property Meeting Attendance.
+
+For each enabled service, retrieve the applicable requirements, scope, duration, booking rules, sector eligibility, deliverables and approved commercial treatment.
+
+Do not assume the sample service list is the complete catalogue.
+
+## 5. Real database mapping
+
+Implement a typed repository/API layer that respects the existing ProInspect data model.
+
+The Google Drive database workbooks contain relevant entities including:
+
+**Services and pricing**
+
+Services, Service_Categories, Service_Groups, Service_Prices, Service_Availability, Service_Requirements, Service_Deliverables.
+
+**Customers and property**
+
+Users, Clients, Client_Memberships, Properties, Property_Ownership, Property_Management, Property_Arrangements, Property_Access.
+
+**Subscriptions**
+
+Subscription_Products, Subscription_Prices, Client_Subscriptions, Subscription_Entitlements, Allowance_Rules, Service_Exclusions.
+
+**Booking and scheduling**
+
+Service_Orders, Service_Order_Lines, Bookings, Guest_Bookings, Booking_Participants, Booking_History, Availability, Reservation_Holds, Recurring_Service_Plans.
+
+**Staff operations**
+
+Work_Orders, Work_Order_Tasks, Staff_Assignments, Attendance_Records.
+
+**Financial operations**
+
+Billing_Accounts, Billable_Events, Invoices, Invoice_Lines, Payments, Payment_Allocations, Credits, Refunds, Stripe_Customers, Stripe_Products_Prices, Stripe_Subscriptions, Stripe_Events, Payouts, Reconciliation.
+
+**Communications**
+
+Notifications, Email_Queue, Delivery_Events, Reminder_Rules, Scheduled_Tasks, Integration_Events.
+
+These names originate in the logical database workbooks. Do not assume that every name already exists as a physical production D1 table.
+
+Use the repository's real schema and API names where they differ.
+
+Preserve original D1 IDs.
+
+Do not use spreadsheet row numbers as database identifiers.
+
+## 6. Booking engine
+
+Implement a reliable booking state machine.
+
+Suggested states, subject to reconciliation with the existing API:
+
+DRAFT → AWAITING_VERIFICATION → AWAITING_QUOTE / AWAITING_PAYMENT / AWAITING_APPROVAL → CONFIRMED → SCHEDULED → IN_PROGRESS → COMPLETED.
+
+Also support CANCELLED, EXPIRED, RESCHEDULED and FAILED where applicable.
+
+Do not use a single status field to conflate payment, scheduling and operational completion.
+
+Implement the following controls:
+
+- Server-side availability validation.
+- Appointment capacity checks.
+- Temporary reservation holds.
+- Hold expiry.
+- Transactional confirmation.
+- Idempotency keys.
+- Concurrent booking protection.
+- Duplicate-submission prevention.
+- Appointment duration and buffer configuration.
+- Appointment cancellation and rescheduling.
+- Audit history.
+- Staff allocation.
+- Timezone-aware date handling.
+- Booking conflict recovery.
+- Retry-safe booking creation.
+
+Use the timezone `Australia/Perth`.
+
+Store timestamps in a consistent canonical format, preferably UTC, and display them in Perth time.
+
+Never consider an appointment confirmed solely because a browser has displayed a success screen.
+
+## 7. Google Calendar integration
+
+Use the existing ProInspect scheduling infrastructure as the authoritative booking engine.
+
+Where the Google Calendar integration is enabled and verified:
+
+- Read permitted Free/Busy availability.
+- Avoid conflicting appointments.
+- Synchronise confirmed appointments to the configured operational calendar.
+- Update appointments when rescheduled.
+- Cancel or amend events when bookings change.
+- Record provider event identifiers.
+- Handle API failures without corrupting booking records.
+- Retry failed synchronisation.
+- Display synchronisation status to authorised staff.
+
+Do not use Google Calendar as a replacement for the canonical booking database.
+
+Never assume that a successful Google OAuth connection means event creation and bidirectional synchronisation are already operational.
+
+## 8. Stripe payment architecture
+
+Use Stripe as the financial payment service, while retaining ProInspect as the authority for booked services, commercial agreements, legal payers and operational fulfilment.
+
+Implement secure server-side Stripe integration supporting:
+
+- Stripe Checkout.
+- Stripe Customer mapping.
+- One-off service payments.
+- Stripe Billing for approved subscription products.
+- Stripe Invoicing.
+- Stripe Customer Portal sessions.
+- Deposits and staged payments where commercially authorised.
+- Refunds and approved financial adjustments.
+- Webhook processing.
+- Reconciliation and finance reporting.
+
+### Stripe secrets
+
+Use secure backend environment variables:
+
+`STRIPE_SECRET_KEY`
+
+`STRIPE_WEBHOOK_SECRET`
+
+`STRIPE_PUBLISHABLE_KEY` where required by the chosen frontend payment integration.
+
+`STRIPE_ACCOUNT_ID` only if required by the verified account configuration.
+
+Keep test and live configurations separate.
+
+Do not invent real credentials.
+
+Never expose Stripe secret keys or webhook signing secrets to client-side code, application logs or repository files.
+
+### Price verification
+
+Every charge must use an effective, approved pricing record.
+
+Calculate or retrieve the final payable amount on the server.
+
+For one-off services, verify:
+
+- Service identifier.
+- Commercial availability.
+- Applicable price or accepted quotation.
+- Charging unit.
+- Quantity.
+- Applicable GST classification.
+- Approved surcharges or discounts.
+- Currency.
+- Legal billing entity.
+- Customer acceptance.
+- Total amount.
+
+Store monetary values in integer cents.
+
+Use AUD as the default currency.
+
+Do not activate any price that the Google Drive database marks Pending approval or Blocked.
+
+### Stripe Checkout workflow
+
+1. Create the ProInspect service order.
+2. Identify the legal payer and approved amount.
+3. Reserve an appointment temporarily when appropriate.
+4. Create a Stripe Checkout Session on the server.
+5. Persist the Stripe session reference against the pending order.
+6. Redirect the customer to Stripe's secure payment interface.
+7. Process the verified Stripe webhook.
+8. Confirm the required payment state.
+9. Revalidate the booking hold or safely obtain a new appointment.
+10. Confirm the booking using the canonical ProInspect backend.
+11. Create the Work Order.
+12. Queue the booking confirmation.
+13. Display the verified booking result.
+
+If payment completes but the reserved appointment has expired, provide a safe recovery process, such as rebooking or an authorised refund.
+
+Never lose the payment or create two bookings.
+
+### Webhook handling
+
+Implement a dedicated Stripe webhook endpoint.
+
+Verify the Stripe signature using the raw HTTP request body.
+
+Store and deduplicate provider event IDs.
+
+Handle relevant events such as:
+
+- checkout.session.completed.
+- checkout.session.async_payment_succeeded.
+- checkout.session.async_payment_failed.
+- payment_intent.processing.
+- payment_intent.succeeded.
+- payment_intent.payment_failed.
+- invoice.paid.
+- invoice.payment_failed.
+- customer.subscription.created.
+- customer.subscription.updated.
+- customer.subscription.deleted.
+- charge.refunded, where relevant.
+
+Select the actual event set based on the Stripe payment methods and products enabled.
+
+Do not rely on webhook delivery order.
+
+Fetch current provider state where required.
+
+Only release paid bookings when the selected payment method and contractually required settlement status justify it.
+
+Provide a retryable reconciliation process.
+
+### Stripe Customer Portal
+
+Allow authorised customers to manage appropriate billing information through a secure Stripe-hosted Customer Portal session.
+
+Create the session server-side after checking ProInspect billing permissions.
+
+Use secure return URLs.
+
+Never embed the hosted Customer Portal in an iframe.
+
+Do not allow Stripe portal actions to override ProInspect tenancy, property or operational permissions.
+
+### Financial boundaries
+
+Do not activate residential rent collection, tenancy-bond collection, trust accounting, landlord payouts, Stripe Connect fund transfers or referral commission payouts as part of the booking application.
+
+Those are separate regulated or commercially sensitive workflows requiring explicit approval.
+
+## 9. Quotations
+
+Some services cannot be booked immediately at a fixed price.
+
+Implement a quotation pathway:
+
+1. Customer selects a service.
+2. Customer submits property and scope details.
+3. A quotation request is recorded.
+4. ProInspect staff review the request.
+5. Staff issue a versioned quotation.
+6. Customer accepts or declines it.
+7. The approved amount becomes the transaction's pricing authority.
+8. The customer pays or follows approved account terms.
+9. A booking is created or confirmed according to scheduling rules.
+
+A quotation request must never be falsely labelled a confirmed booking.
+
+Show clear status messages throughout this process.
+
+## 10. Customer interface and UX
+
+Create a premium, professional application with a consistent ProInspect visual identity.
+
+Use the existing ProInspect design system where available.
+
+The overall style should be:
+
+- Modern and restrained.
+- Professional and property-focused.
+- Primarily white and warm-neutral surfaces.
+- Slate typography.
+- Teal primary actions.
+- High-contrast text.
+- Clear icons and section headings.
+- Generous spacing.
+- Fully responsive layouts.
+- Simple, accessible form controls.
+- Consistent cards, buttons, alerts and tables.
+
+Avoid generic SaaS dashboard aesthetics, excessive gradients, unnecessary animation and dense administrative forms.
+
+### Main booking page
+
+Display:
+
+**Book a ProInspect Service**
+
+Supporting text:
+
+"Arrange professional property inspections and property services across Western Australia."
+
+Provide customer-entry choices:
+
+**Book a One-Off Service**
+
+Book without creating an account.
+
+**Existing ProInspect Customer**
+
+Sign in and book services for your authorised properties.
+
+**Business / Portfolio Booking**
+
+Arrange services for an authorised property portfolio or organisation.
+
+### Booking wizard
+
+Create a clear stepped booking experience:
+
+1. Service
+2. Property
+3. Your details
+4. Appointment
+5. Review and payment
+6. Confirmation
+
+Each step should display progress, preserve entered information and validate fields without unnecessarily restarting the journey.
+
+### Service-specific booking links
+
+Support preselection using URL parameters or approved route patterns.
+
+For example:
+
+`/book?service=PRO-RES-01-001`
+
+The customer's selected service must survive sign-in, property onboarding and checkout.
+
+### Confirmation screen
+
+Display:
+
+- Booking reference.
+- Service name.
+- Property address.
+- Appointment time.
+- Customer name.
+- Payment status.
+- Confirmation status.
+- Relevant preparation instructions.
+- Booking-management action.
+- Appropriate portal or guest-access link.
+
+Do not display raw Stripe session IDs or private backend identifiers.
+
+## 11. Customer booking management
+
+Allow guests to use secure, expiring, single-purpose links to:
+
+- View booking details.
+- Request rescheduling.
+- Cancel according to approved terms.
+- View payment receipts where authorised.
+- Download reports explicitly issued to them.
+- Contact ProInspect about their booking.
+
+Authenticated customers should manage these functions within their existing ProInspect workspaces.
+
+Implement token hashing, expiry, revocation and appropriate rate limiting.
+
+Do not grant guests general Client Portal membership.
+
+## 12. Staff administration
+
+Build a secured operational booking interface for authorised ProInspect staff.
+
+Required functions:
+
+- Booking dashboard.
+- Calendar view.
+- Upcoming appointments.
+- Pending payment review.
+- Awaiting quotation review.
+- Booking search and filters.
+- Appointment assignment.
+- Availability and capacity configuration.
+- Rescheduling and cancellation controls.
+- Guest booking administration.
+- Customer and property association.
+- Stripe payment status.
+- Refund request review.
+- Failed webhook and synchronisation monitoring.
+- Notification delivery status.
+- Audit trail access.
+
+Ensure all actions are validated by backend permissions.
+
+Do not create a second independent Staff Work Order system.
+
+## 13. Work Order integration
+
+Every confirmed booking that requires service fulfilment must create or reference the correct canonical Work Order.
+
+Connect the booking to:
+
+- Customer or guest purchaser.
+- Authorised client relationship, where applicable.
+- Property.
+- Service.
+- Appointment.
+- Assigned staff.
+- Payment or subscription entitlement.
+- Service scope.
+- Access arrangements.
+- Reporting requirements.
+
+The existing ProInspect Staff Portal should receive and manage the operational work.
+
+Inspection reports must remain linked to the existing ProInspect property, booking, Work Order and document-permission system.
+
+## 14. Communications and automation
+
+Integrate with the existing ProInspect notification and outbox infrastructure.
+
+Support:
+
+- Email verification.
+- Booking confirmation.
+- Payment confirmation.
+- Appointment reminders.
+- Rescheduling notices.
+- Cancellation notices.
+- Failed-payment notifications.
+- Quotation acceptance notices.
+- Report-availability notifications.
+- Staff booking alerts.
+
+Use approved transactional email providers through server-side adapters.
+
+Implement retry protection and delivery tracking.
+
+Keep marketing consent separate from transactional notices.
+
+Do not expose confidential property access details in ordinary emails.
+
+## 15. Security and compliance
+
+Implement:
+
+- HTTPS-only connections.
+- Server-side authorisation.
+- Role and relationship-based access control.
+- Session security.
+- CSRF protection where applicable.
+- Secure cookies.
+- XSS prevention.
+- Input validation.
+- Request throttling.
+- Abuse protection and Turnstile where configured.
+- Stripe signature verification.
+- Encrypted sensitive information.
+- Least-privilege service credentials.
+- Data minimisation.
+- Audit events.
+- Access logging without exposing secrets.
+- Restricted document access.
+- Appropriate data retention.
+- WCAG 2.2 AA accessibility targets.
+
+Use approved Australian privacy and service documentation.
+
+The booking process must identify appropriate authority to arrange property access.
+
+A ProInspect appointment confirmation must not be represented as satisfying statutory notice-of-entry requirements.
+
+Never invent acceptance of contractual or privacy terms.
+
+Record the actual accepted document version and timestamp.
+
+## 16. Technical implementation requirements
+
+Use:
+
+- React.
+- TypeScript.
+- A maintainable component architecture.
+- Zod or equivalent runtime validation.
+- Accessible UI components.
+- Typed API contracts.
+- Environment-specific configuration.
+- Automated tests.
+- Production-compatible build tooling.
+
+Use an appropriate styling system, with design tokens aligned to the ProInspect brand.
+
+Structure the application into clear domains:
+
+- Service Catalogue.
+- Authentication Handoff.
+- Customer and Property Selection.
+- Guest Booking.
+- Subscription Eligibility.
+- Booking Wizard.
+- Scheduling.
+- Quotations.
+- Payments.
+- Stripe Integration.
+- Booking Management.
+- Staff Administration.
+- Notifications.
+- Shared UI.
+- API Client and Integration Layer.
+
+Do not access privileged databases directly from browser components.
+
+Build adapters around the existing ProInspect APIs, and implement missing server endpoints only where safely needed.
+
+If integration requires changes to the main ProInspect repository, clearly identify the required changes and provide implementation-ready code without silently assuming they are deployed.
+
+## 17. Required tests
+
+Develop and run automated tests covering:
+
+1. Guest selects a fixed-price service.
+2. Guest verifies email.
+3. Guest completes Stripe test Checkout.
+4. Verified webhook confirms payment.
+5. Booking and Work Order are created once.
+6. Repeated webhook does not duplicate a booking.
+7. Failed payment does not confirm a paid booking.
+8. Expired reservation is safely recovered.
+9. Two customers cannot reserve the same capacity.
+10. Subscription customer books an included service without additional payment.
+11. Suspended subscription cannot use an invalid entitlement.
+12. Agency user cannot access another agency's properties.
+13. Guest cannot access unrelated reports.
+14. Cancellation follows the approved policy.
+15. Rescheduling updates the canonical booking and calendar integration.
+16. Approved quoted price is honoured.
+17. Unapproved or blocked prices cannot be charged.
+18. Stripe refund updates the appropriate records.
+19. Notification retries do not intentionally duplicate confirmations.
+20. Mobile booking works at narrow viewport sizes.
+21. Keyboard and screen-reader navigation is usable.
+22. Backend failures produce clear, recoverable errors.
+23. Test-mode Stripe credentials cannot be mixed with live-mode records.
+24. The app cannot claim production readiness using mocked integrations.
+25. Service-specific booking handoffs preserve customer intent.
+
+Test each important workflow from initial service selection through to Staff Work Order creation.
+
+## 18. Deployment and configuration
+
+Prepare the application for isolated deployment without affecting existing production services.
+
+Include:
+
+- Environment variable templates.
+- Cloudflare-compatible backend configuration.
+- Secure Stripe secret configuration.
+- Test and production environment separation.
+- Build instructions.
+- Database migration requirements.
+- API interface documentation.
+- DNS and custom-domain instructions.
+- Webhook endpoint configuration.
+- Deployment verification scripts.
+- Operational health checks.
+- Rollback guidance.
+
+Use an isolated development or staging environment.
+
+Do not deploy directly to production or merge into the main branch automatically.
+
+## 19. Completion criteria
+
+The application is complete only when:
+
+- The UI is functional and responsive.
+- Service catalogue data is loaded from the correct source.
+- Customer and property relationships are preserved.
+- Guest bookings work without portal registration.
+- Subscription bookings respect real entitlements.
+- Staff can manage operational appointments.
+- Stripe test payments work end-to-end.
+- Webhooks are authenticated and idempotent.
+- Booking records connect to canonical Work Orders.
+- Reports remain connected to authorised ProInspect workspaces.
+- Security tests pass.
+- All important booking journeys are tested.
+- No unapproved commercial rule has been activated.
+- Outstanding production credentials and approvals are explicitly identified.
+
+## 20. Execution instruction
+
+Begin immediately.
+
+First, inspect available project files, integrations and repository contracts.
+
+Then generate the application, its components, backend adapters, validation schemas, Stripe integration, tests and deployment configuration.
+
+Do not stop after writing a plan or creating wireframes.
+
+Build the complete functioning application in the current development environment.
+
+Where integration credentials or access are unavailable, implement the real code paths using documented interfaces and mark those connections as unverified.
+
+Do not invent successful external connections.
+
+Resolve build errors and failing tests before presenting the deliverable.
+
+Finish with a factual implementation report distinguishing:
+
+- Implemented and tested functionality.
+- Functionality tested with mocks.
+- Live integrations successfully verified.
+- Features requiring configuration.
+- Features blocked by approvals.
+- Remaining acceptance tests.
+
+**The final deliverable must be a coherent, deployable ProInspect Bookings application that integrates with the existing ProInspect platform instead of replacing or fragmenting it.**

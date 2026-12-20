@@ -1,0 +1,372 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Non-PII ProInspect authenticated workspace identity record.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the profile owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name shown inside the client workspace.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "description": "Workspace role; self-registration is locked to CUSTOMER.",
+          "enum": ["CUSTOMER", "AGENCY_USER", "STAFF", "ADMIN"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the profile was last updated."
+        }
+      },
+      "required": ["ownerUid", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII document for authenticated users (email, phone, preferred suburb).",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID matching the parent user document.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified contact email address.",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "phone": {
+          "type": "string",
+          "description": "Optional Australian contact phone number.",
+          "maxLength": 32,
+          "pattern": "^[0-9+() -]+$"
+        },
+        "preferredSuburb": {
+          "type": "string",
+          "description": "Optional default WA suburb for property bookings.",
+          "maxLength": 80
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when private info was last updated."
+        }
+      },
+      "required": ["ownerUid", "email", "phone", "preferredSuburb", "updatedAt"]
+    },
+    "SavedProperty": {
+      "title": "SavedProperty",
+      "description": "Western Australian property saved by an authenticated ProInspect user.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the property owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "addressLine1": {
+          "type": "string",
+          "description": "Street address in Western Australia.",
+          "minLength": 5,
+          "maxLength": 160
+        },
+        "suburb": {
+          "type": "string",
+          "description": "Western Australian suburb name.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "state": {
+          "type": "string",
+          "description": "State code, fixed to WA.",
+          "enum": ["WA"]
+        },
+        "postcode": {
+          "type": "string",
+          "description": "4-digit Western Australian postcode (6xxx).",
+          "minLength": 4,
+          "maxLength": 4,
+          "pattern": "^6[0-9]{3}$"
+        },
+        "sector": {
+          "type": "string",
+          "description": "Property sector classification.",
+          "enum": ["RESIDENTIAL", "COMMERCIAL", "STRATA"]
+        },
+        "bedrooms": {
+          "type": "integer",
+          "description": "Number of bedrooms (0-50)."
+        },
+        "bathrooms": {
+          "type": "integer",
+          "description": "Number of bathrooms (0-50)."
+        },
+        "parking": {
+          "type": "integer",
+          "description": "Number of parking spaces (0-100)."
+        },
+        "propertyNotes": {
+          "type": "string",
+          "description": "General non-secret property preparation notes.",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when saved."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last modified."
+        }
+      },
+      "required": [
+        "ownerUid",
+        "addressLine1",
+        "suburb",
+        "state",
+        "postcode",
+        "sector",
+        "bedrooms",
+        "bathrooms",
+        "parking",
+        "propertyNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudBookingRecord": {
+      "title": "CloudBookingRecord",
+      "description": "Cross-device synced ProInspect booking summary owned by the authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerUid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the booking creator.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "bookingReference": {
+          "type": "string",
+          "description": "Canonical ProInspect booking reference.",
+          "minLength": 4,
+          "maxLength": 40,
+          "pattern": "^[A-Z0-9-]+$"
+        },
+        "serviceCode": {
+          "type": "string",
+          "description": "Canonical ProInspect service code.",
+          "minLength": 4,
+          "maxLength": 40,
+          "pattern": "^[A-Z0-9-]+$"
+        },
+        "serviceName": {
+          "type": "string",
+          "description": "Human-readable ProInspect service title.",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "sector": {
+          "type": "string",
+          "description": "Property sector for pricing & rules.",
+          "enum": ["RESIDENTIAL", "COMMERCIAL", "STRATA"]
+        },
+        "propertyAddress": {
+          "type": "string",
+          "description": "Formatted WA property address.",
+          "minLength": 5,
+          "maxLength": 200
+        },
+        "suburb": {
+          "type": "string",
+          "description": "WA suburb.",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "postcode": {
+          "type": "string",
+          "description": "4-digit WA postcode.",
+          "minLength": 4,
+          "maxLength": 4,
+          "pattern": "^6[0-9]{3}$"
+        },
+        "pathway": {
+          "type": "string",
+          "description": "Booking pathway used.",
+          "enum": ["GUEST", "SUBSCRIPTION", "AGENCY"]
+        },
+        "bookingStatus": {
+          "type": "string",
+          "description": "Lifecycle status of the booking.",
+          "enum": [
+            "DRAFT",
+            "AWAITING_VERIFICATION",
+            "AWAITING_QUOTE",
+            "AWAITING_PAYMENT",
+            "AWAITING_APPROVAL",
+            "CONFIRMED",
+            "SCHEDULED",
+            "IN_PROGRESS",
+            "COMPLETED",
+            "CANCELLED",
+            "EXPIRED",
+            "RESCHEDULED",
+            "FAILED"
+          ]
+        },
+        "paymentStatus": {
+          "type": "string",
+          "description": "Payment state of the booking.",
+          "enum": [
+            "NOT_REQUIRED",
+            "INCLUDED_IN_SUBSCRIPTION",
+            "UNPAID",
+            "PENDING",
+            "PAID",
+            "ACCOUNT_TERMS",
+            "PARTIALLY_REFUNDED",
+            "REFUNDED",
+            "FAILED"
+          ]
+        },
+        "schedulingStatus": {
+          "type": "string",
+          "description": "Scheduling status of the booking.",
+          "enum": [
+            "UNSCHEDULED",
+            "HELD",
+            "SCHEDULED",
+            "RESCHEDULED",
+            "CANCELLED",
+            "EXPIRED",
+            "COMPLETED"
+          ]
+        },
+        "scheduledStartUtc": {
+          "type": "string",
+          "description": "Optional ISO-8601 UTC start timestamp.",
+          "maxLength": 40
+        },
+        "scheduledEndUtc": {
+          "type": "string",
+          "description": "Optional ISO-8601 UTC end timestamp.",
+          "maxLength": 40
+        },
+        "totalCents": {
+          "type": "integer",
+          "description": "Total amount in AUD cents."
+        },
+        "currency": {
+          "type": "string",
+          "description": "Currency code, fixed to AUD.",
+          "enum": ["AUD"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when updated."
+        }
+      },
+      "required": [
+        "ownerUid",
+        "bookingReference",
+        "serviceCode",
+        "serviceName",
+        "sector",
+        "propertyAddress",
+        "suburb",
+        "postcode",
+        "pathway",
+        "bookingStatus",
+        "paymentStatus",
+        "schedulingStatus",
+        "scheduledStartUtc",
+        "scheduledEndUtc",
+        "totalCents",
+        "currency",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminMembership": {
+      "title": "AdminMembership",
+      "description": "Trusted database-backed admin roster entry.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the admin.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified email address of the admin.",
+          "minLength": 5,
+          "maxLength": 160,
+          "pattern": "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$"
+        },
+        "grantedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin access was granted."
+        }
+      },
+      "required": ["uid", "email", "grantedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Authenticated user display identity and locked role."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Split-collection isolated PII document (/users/{userId}/private/info)."
+    },
+    "/users/{userId}/properties/{propertyId}": {
+      "schema": { "$ref": "#/entities/SavedProperty" },
+      "description": "Saved Western Australian properties scoped under the owning user."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/CloudBookingRecord" },
+      "description": "Cloud-synced booking history records strictly readable/writable by ownerUid or verified admin."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminMembership" },
+      "description": "Trusted admin role registry controllable only by the bootstrapped verified admin."
+    }
+  }
+}

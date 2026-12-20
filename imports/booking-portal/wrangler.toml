@@ -1,0 +1,43 @@
+name = "proinspect-bookings"
+main = "worker/index.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+APP_URL = "https://bookings.proinspect.systems"
+APP_STRIPE_MODE = "test"
+DEFAULT_TIMEZONE = "Australia/Perth"
+DEFAULT_CURRENCY = "AUD"
+
+# Staging isolated environment
+[env.staging]
+name = "proinspect-bookings-staging"
+routes = [
+  { pattern = "staging-bookings.proinspect.systems", custom_domain = true }
+]
+
+[env.staging.vars]
+APP_URL = "https://staging-bookings.proinspect.systems"
+APP_STRIPE_MODE = "test"
+
+# Production isolated environment (deploy only after approvals and live credential verification)
+[env.production]
+name = "proinspect-bookings-production"
+routes = [
+  { pattern = "bookings.proinspect.systems", custom_domain = true }
+]
+
+[env.production.vars]
+APP_URL = "https://bookings.proinspect.systems"
+APP_STRIPE_MODE = "live"
+
+# Bind existing ProInspect D1 & R2 resources (fill IDs from Cloudflare dashboard; never commit secrets)
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "proinspect-operational-d1"
+# database_id = "<PROINSPECT_D1_DATABASE_ID>"
+# migrations_dir = "migrations"
+#
+# [[r2_buckets]]
+# binding = "REPORTS_BUCKET"
+# bucket_name = "proinspect-private-documents"
