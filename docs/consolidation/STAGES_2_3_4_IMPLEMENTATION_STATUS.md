@@ -42,3 +42,7 @@
 ## Subsequent S2-001 inventory work
 
 A separate S2-001 review branch adds `docs/qa/S2-001_SOURCE_INVENTORY.json`, `docs/qa/S2-001_COVERAGE_MATRIX.md`, a deterministic regeneration/check script and standalone CI source-drift validation. It includes 33 customer/public/staff/shared infrastructure test families. The standalone S2-001 inventory integrity workflow passed (run 50612835978). The catalogue establishes the *scope of testing* only; it is not evidence that application cases pass. S2-002 onward and security testing remain outstanding.
+
+## S2-002 independent automated-check evidence
+
+[S2-002 run 50613236187](https://github.com/info-rbp/proinspect-property-services-app/actions/runs/50613236187) completed successfully for exact code SHA `c2cc3f5435502eb0338b7944f3e92c88f440570a`. Frozen install, typecheck, handbook/inventory, Node and schema tests, platform/marketing builds, Google Node proof, Cloud Storage document contract and disposable PostgreSQL 17 suites passed (**10/10 booking/finance transactions; 9/9 phase-2 parity**). Source archive checkout skips LFS hydration for historical unresolvable media, which remains a separate release asset problem. Playwright, security and specialist integration gates remain incomplete.
