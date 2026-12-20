@@ -133,7 +133,7 @@ export class BookingScheduler extends DurableObject<Env> {
     this.tail = task.catch(() => undefined);
     return task;
   }
-  private async reserve(request: Request) {
+  async reserve(request: Request) {
     try {
       if(new URL(request.url).pathname==='/guest'){
         // Await inside this boundary so AppError remains a safe HTTP response across the DO call.
@@ -519,4 +519,10 @@ export class BookingScheduler extends DurableObject<Env> {
       throw error;
     }
   }
+}
+
+export async function reserveBookingRequest(env: Env, request: Request) {
+  const scheduler = Object.create(BookingScheduler.prototype) as BookingScheduler;
+  Object.defineProperty(scheduler, 'env', { value: env, enumerable: true });
+  return scheduler.reserve(request);
 }

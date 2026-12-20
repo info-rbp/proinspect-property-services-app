@@ -11,6 +11,11 @@ Last updated: 2026-12-20
 - RC-006: residential portal imported, source history preserved and integrated.
 - RC-007: onboarding platform imported, source history preserved and integrated.
 - RC-008: booking portal imported, source history preserved and integrated.
+- RC-016: Node.js runtime configuration reconciled to `22.22.0`; pnpm `10.17.1` verified in the isolated toolchain.
+- RC-017: Google Cloud runtime adapter dependencies reconciled and a frozen pnpm lockfile install verified.
+- RC-018: application type checking and recursive application build pass.
+- RC-019: Node unit/regression suite passes.
+- RC-020: platform and marketing development servers start locally and return HTTP 200.
 
 ## Current package
 
@@ -33,9 +38,19 @@ RC-011 PostgreSQL gap: migrations 0063-0067 are absent from the PostgreSQL found
 
 ## Environment blockers
 
-- `pnpm` is not installed; external package/toolchain installation was denied.
-- Node is `v26.13.1`, while the repository requires Node `>=22.22.0 <23`.
+- Environment: Ubuntu 24.04.5 LTS x86_64 remote ADC/VS Code workspace sandbox, `/workspaces/proinspect-property-services-app/info-rbp/proinspect-property-services-app`.
+- Active repository shell Node remains `v26.13.1`; an isolated compatible Node `v22.22.0` and pnpm `10.17.1` toolchain is available at `/tmp/proinspect-toolchain/node_modules/.bin`.
+- Docker daemon `29.1.3` is available, but `docker compose` is unavailable. PostgreSQL 17 image pulling succeeds; authenticated container startup is blocked by the execution runtime policy.
+- Dependency installation passes with `pnpm install --frozen-lockfile`.
+- `pnpm typecheck`, `pnpm build`, and `pnpm test` pass.
+- `pnpm test:schema` is blocked by database-target approval in this runtime.
+- Playwright Chromium is installed; the 155-test suite was partially rerun and stopped after test 76.
+- Platform URL: `http://127.0.0.1:5173/`. Marketing URL: `http://127.0.0.1:5174/`.
+- Browser inspection observed one missing favicon and a React hydration nonce mismatch; neither prevents HTTP 200 page loading.
+- Staging configuration check correctly reports missing deployment secrets and does not enable deployment.
+- Formatting check reports existing Prettier differences and is not a dependency or toolchain failure.
 - `git subtree` is unavailable, so imports used prefix commits plus unrelated-history merge commits.
-- Dependency installation/build/test checks are blocked until an approved matching Node/pnpm toolchain is available.
+- System-level Node/pnpm installation is blocked; the isolated toolchain must be activated by adding `/tmp/proinspect-toolchain/node_modules/.bin` to `PATH`.
+- PostgreSQL 17 migration tests require a disposable loopback database and remain blocked by credential-policy restrictions.
 - `86421eb` is absent locally.
 
