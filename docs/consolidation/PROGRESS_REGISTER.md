@@ -28,7 +28,7 @@ Last updated: 2026-12-20
 - S1-007 complete: `pnpm check` passes handbook checks, typecheck, Node regression tests, schema suite and application builds; the Google Node bundle loads without Cloudflare runtime imports.
 - S1-008 complete: Runbook, architecture, dependency inventory, roadmap, change log and progress records describe the verified workflow and later-stage boundaries.
 
-**Stage 1 development-environment acceptance: GO.** The eight S1 work packages are verified. **Stage 2 recommendation: GO subject to owner approval; Stage 2 has not started.** Dedicated secret scanning is not available in this workspace or current CI and is scheduled as S2-SEC-001. This is a verification limitation, not a claim that the repository has passed a complete security assessment.
+**Stage 1 development-environment acceptance: GO.** The eight S1 work packages are verified. **Stage 2 recommendation at Stage 1 signoff: GO subject to owner approval.** S2-001 source inventory work began after signoff; it does not constitute Stage 2 test acceptance. Dedicated secret scanning was not available at Stage 1 signoff; later Stage 2 secret-scanning workflows must be validated independently. This is a verification limitation, not a claim that the repository has passed a complete security assessment.
 
 ## Google Cloud pivot status
 
@@ -77,3 +77,10 @@ RC-011 PostgreSQL update: structural D1 migrations 0063–0067 are translated as
 - No Google Cloud resource was provisioned or deployed. Turnstile has no approved Google-compatible replacement yet; retain current bot protection and keep production release gated.
 - Cloudflare direct Git integration outside this repository was not changed. Existing live Cloudflare services remain untouched pending an explicit decommissioning decision.
 
+
+## Stage 2 — S2-001 application test inventory
+
+- S2-001 source and scenario inventory committed on `feature/s2-001-test-coverage-inventory-20261220`, subject to PR/CI acceptance. `docs/qa/S2-001_SOURCE_INVENTORY.json` records 187 platform route records, 243 marketing route records, 190 API handler pattern/family records and 201 test-source files (not 201 executed tests).
+- `docs/qa/S2-001_COVERAGE_MATRIX.md` maps 33 public/customer/staff/integration/infrastructure scenario families to actual candidate test sources and required security/negative-access assertions. These are candidate evidence only.
+- `scripts/qa/s2-001-inventory.mjs` and the dedicated GitHub Actions integrity workflow detect stale route/API/test catalogues without executing customer flows or needing the missing LFS media object.
+- **S2-001 test inventory is assembled; CI integrity result and owner review are required to close the work package.** S2-002 through S2-010 and S2-SEC-001 test execution/security acceptance remain outstanding.
