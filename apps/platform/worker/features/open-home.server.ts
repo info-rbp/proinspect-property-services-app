@@ -1,4 +1,5 @@
 import { statement, assert, now, uid, type Env } from '../../../../packages/database/types';
+import { verifyPublicFormBot } from './bot-guard.server';
 import { digest, seal, unseal } from '../../../../packages/auth/crypto';
 import { isLocal } from '../../../../packages/auth/server';
 import { operationsWrite } from '../../../../packages/authorization/server';
@@ -32,15 +33,14 @@ async function throttle(env:Env,name:string,max:number){
 }
 async function verifyTurnstile(env:Env,request:Request,token:string|undefined,requestKey:string){
  if(isLocal(request,env))return;
- assert(env.MARKETING_TURNSTILE_SECRET_KEY&&token,503,'CHECK_IN_SECURITY_UNAVAILABLE','Public check-in is temporarily unavailable.');
- const response=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{
-  method:'POST',body:new URLSearchParams({secret:env.MARKETING_TURNSTILE_SECRET_KEY,response:token!,idempotency_key:requestKey}),
-  signal:AbortSignal.timeout(10000)});
- const result=await response.json() as {success?:boolean;hostname?:string;action?:string};
- const hosts=[env.APP_ORIGIN,env.MARKETING_ORIGIN].filter(Boolean).map(v=>new URL(v!).hostname);
- assert(response.ok&&result.success===true&&result.action==='open_home_check_in'&&
-  Boolean(result.hostname&&hosts.includes(result.hostname)),
-  403,'CHECK_IN_SECURITY_FAILED','Security verification expired. Try again.');
+ const allowedHostnames=[env.APP_ORIGIN,env.MARKETING_ORIGIN].filter(Boolean).map(v=>new URL(v!).hostname);
+ await verifyPublicFormBot(env,token,'open_home_check_in',{
+  marketing:true,
+  idempotencyKey:requestKey,
+  allowedHostnames,
+  errorCode:'CHECK_IN_SECURITY_FAILED',
+  unavailableCode:'CHECK_IN_SECURITY_UNAVAILABLE',
+ });
 }
 export async function recordOpenHomeCheckIn(env:Env,request:Request,args:{input:unknown;turnstile?:string;clientKey:string}){
  assert(env.DATA_ENCRYPTION_KEY&&args.clientKey,503,'CHECK_IN_UNAVAILABLE','Check-in is temporarily unavailable.');

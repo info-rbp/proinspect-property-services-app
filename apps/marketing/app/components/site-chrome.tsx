@@ -133,13 +133,26 @@ export function MarketingHeader({ appOrigin = '' }: { appOrigin?: string; previe
             </Link>
             <div className="mkt-header-actions">
               {standalone ? (
-                <a className="button mkt-header-book pi-website-account" href="/client">
-                  Sign In / Sign Up
-                </a>
+                <>
+                  <Link className="pi-header-signin" to="/book">
+                    Book Now
+                  </Link>
+                  <a className="button mkt-header-book pi-website-account" href="/client">
+                    My ProInspect
+                  </a>
+                </>
               ) : (
-                <Link className="button mkt-header-book" to="/contact">
-                  Contact Us
-                </Link>
+                <>
+                  <Link className="pi-header-signin" to="/client">
+                    My ProInspect
+                  </Link>
+                  <Link className="pi-header-signin" to="/book">
+                    Book Now
+                  </Link>
+                  <Link className="button mkt-header-book" to="/contact">
+                    Contact Us
+                  </Link>
+                </>
               )}
             </div>
           </div>
@@ -158,7 +171,21 @@ export function MarketingHeader({ appOrigin = '' }: { appOrigin?: string; previe
                 <span aria-hidden="true">☰</span>
                 <span>Menu</span>
               </summary>
-              <nav aria-label="Mobile site navigation">{items('mobile')}</nav>
+              <nav aria-label="Mobile site navigation">
+                <div className="pi-nav-group pi-mobile-quick-actions">
+                  <div className="pi-nav-top">
+                    <Link to="/book" onClick={() => { if (mobileMenu.current) mobileMenu.current.open = false; }}>
+                      Book Now
+                    </Link>
+                  </div>
+                  <div className="pi-nav-top">
+                    <Link to="/client" onClick={() => { if (mobileMenu.current) mobileMenu.current.open = false; }}>
+                      My ProInspect
+                    </Link>
+                  </div>
+                </div>
+                {items('mobile')}
+              </nav>
             </details>
           </div>
         </header>
@@ -188,8 +215,7 @@ export function MarketingFooter(_props: { appOrigin?: string } = {}) {
         </div>
         <div className="mkt-footer-bottom pi-footer-legal">
           <span>
-            © {new Date().getFullYear()} ProInspect Property Services Pty Ltd · ABN 52 703 550 609 ·
-            ACN 703 550 609
+            © 2026 ProInspect Property Services Pty Ltd · ABN 52 703 550 609 · ACN 703 550 609
           </span>
         </div>
       </div>

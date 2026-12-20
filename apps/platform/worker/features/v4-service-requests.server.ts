@@ -1,4 +1,5 @@
 import { legalStatements } from './legal-acceptance.server';
+import { verifyPublicFormBot } from './bot-guard.server';
 import { requireReleaseApproval } from './release-governance.server';
 import { z } from 'zod';
 import type { Env } from '../../../../packages/database/types';
@@ -42,12 +43,10 @@ async function limiter(env:Env,label:string,max=10){
 }
 async function turnstile(request:Request,env:Env,token:string|undefined){
  if(isLocal(request,env))return;
- assert(env.TURNSTILE_SECRET_KEY&&token,503,'SECURITY_UNAVAILABLE','The security check is unavailable.');
- const response=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{
-  method:'POST',body:new URLSearchParams({secret:env.TURNSTILE_SECRET_KEY,response:token}),signal:AbortSignal.timeout(10000)});
- const result=await response.json() as {success?:boolean;hostname?:string;action?:string};
- assert(result.success&&result.hostname===new URL(env.APP_ORIGIN).hostname&&result.action==='guest_booking',
-  403,'BOT_CHECK_FAILED','Complete the security check again.');
+ await verifyPublicFormBot(env,token,'guest_booking',{
+  errorCode:'BOT_CHECK_FAILED',
+  unavailableCode:'SECURITY_UNAVAILABLE',
+ });
 }
 async function issueLink(env:Env,requestId:string,purpose:'verify'|'manage'|'quote',expiresMs:number){
  const token=randomToken();

@@ -7,6 +7,7 @@ import { enquirySchema, ENQUIRY_STATES, canTransitionEnquiry, verifyEnquiry, typ
 import { mailEvent } from '../../../../packages/notifications/server';
 import { activity, guard, clearGuard, version, recordId, reference, replay, receipt } from '../../../../packages/operations/core';
 import type { Principal, Workspace } from '../../../../packages/domain/index';
+import { verifyPublicFormBot } from './bot-guard.server';
 
 async function limit(env:Env,bucket:string,max:number) {
  const time=now(),hash=await digest(`${env.DATA_ENCRYPTION_KEY}:enquiry:${bucket}`);
@@ -32,11 +33,11 @@ export async function receiveEnquiry(env:Env,request:Request) {
  await limit(env,`source:${payload.clientKey}`,10);
  await limit(env,`email:${d.email}`,5);
  if(!isLocal(request,env)) {
-  assert(env.MARKETING_TURNSTILE_SECRET_KEY&&payload.turnstile,503,'ENQUIRY_SECURITY_REQUIRED','Complete the security check before sending.');
-  const response=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{
-   method:'POST',body:new URLSearchParams({secret:env.MARKETING_TURNSTILE_SECRET_KEY,response:payload.turnstile,idempotency_key:d.requestKey}),signal:AbortSignal.timeout(10000)});
-  const result=await response.json() as {success:boolean;hostname?:string;action?:string};
-  assert(response.ok&&result.success&&result.hostname===new URL(expected).hostname&&result.action==='enquiry',403,'ENQUIRY_SECURITY_FAILED','The security check expired. Please try again.');
+  await verifyPublicFormBot(env, payload.turnstile, 'enquiry', {
+   marketing: true,
+   idempotencyKey: d.requestKey,
+   expectedHostname: new URL(expected).hostname,
+  });
  }
  if(d.serviceId)assert(await statement(env.DB,'SELECT id FROM services WHERE id=? AND active=1',d.serviceId).first(),422,'SERVICE_UNAVAILABLE','Choose an available service.');
  const id=uid('enq'),ref=`ENQ-${crypto.randomUUID().replaceAll('-','').slice(0,12).toUpperCase()}`,time=now(),eventId=uid('eqe');

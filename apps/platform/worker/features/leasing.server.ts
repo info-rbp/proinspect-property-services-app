@@ -1,4 +1,5 @@
 import { requireResidentialSector } from './residential-policy.server';
+import { verifyPublicFormBot } from './bot-guard.server';
 import { issueRecipientChallenge,approveRentalListing,managedRentalListingApproved } from './rental-governance.server';
 import { withManagedIntakePolicy,managedIntakeRelease,managedDetailsOnlyListing,managedApplicationListing,propertyManagementTag } from './managed-rental-intake.server';
 import { applicationSettingsSchema } from '../../../../packages/marketing/form18';
@@ -62,10 +63,12 @@ async function event(env:Env,leadId:string,kind:string,details:unknown) {
 }
 async function checkTurnstile(env:Env,request:Request,token:string|undefined,key:string) {
  if(isLocal(request,env))return;
- assert(env.MARKETING_TURNSTILE_SECRET_KEY&&token,503,'SECURITY_UNAVAILABLE','Inspection registration is currently unavailable.');
- const r=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body:new URLSearchParams({secret:env.MARKETING_TURNSTILE_SECRET_KEY,response:token,idempotency_key:key}),signal:AbortSignal.timeout(10000)});
- const d=await r.json() as {success:boolean;hostname?:string;action?:string};
- assert(r.ok&&d.success&&d.hostname===new URL(env.APP_ORIGIN).hostname&&d.action==='leasing',403,'SECURITY_CHECK_FAILED','Security check expired. Please retry.');
+ await verifyPublicFormBot(env,token,'leasing',{
+  marketing:true,
+  idempotencyKey:key,
+  errorCode:'SECURITY_CHECK_FAILED',
+  unavailableCode:'SECURITY_UNAVAILABLE',
+ });
 }
 export async function createLead(env:Env,request:Request,source:{input:unknown;turnstile?:string;clientKey:string}) {
  assert(env.DATA_ENCRYPTION_KEY&&source.clientKey,503,'LEASING_UNAVAILABLE','Registration is temporarily unavailable.');

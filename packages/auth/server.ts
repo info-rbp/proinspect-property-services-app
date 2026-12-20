@@ -4,6 +4,7 @@ import { digest, randomToken } from './crypto';
 import { safeReturnTo, type Principal } from '../domain/index';
 import { signInSchema, email as emailSchema } from '../validation/index';
 import { mailEvent } from '../notifications/server';
+import { verifyBotToken, type BotProtectionEnv } from '../security/bot-protection';
 
 export function isLocal(request: Request, env: Env) {
   return (
@@ -83,24 +84,31 @@ export async function beginSignIn(request: Request, env: Env, input: unknown) {
     'Sign-in is not configured yet.',
   );
   if (!isLocal(request, env)) {
-    assert(
-      env.TURNSTILE_SECRET_KEY && data.turnstile,
-      503,
-      'TURNSTILE_REQUIRED',
-      'Complete the security check to continue.',
-    );
+    const extended = env as Env & BotProtectionEnv;
     await rateLimit(env, `ip:${request.headers.get('CF-Connecting-IP') ?? 'unknown'}`, 20);
-    const check = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-      method: 'POST',
-      body: new URLSearchParams({ secret: env.TURNSTILE_SECRET_KEY, response: data.turnstile }),
-      signal: AbortSignal.timeout(10000),
-    });
-    const verified = (await check.json()) as { success: boolean; hostname?: string };
+    const botResult = await verifyBotToken(
+      {
+        APP_ENV: env.APP_ENV,
+        GCP_PROJECT_ID: extended.GCP_PROJECT_ID,
+        RECAPTCHA_ENTERPRISE_SITE_KEY: extended.RECAPTCHA_ENTERPRISE_SITE_KEY,
+        RECAPTCHA_ENTERPRISE_API_KEY: extended.RECAPTCHA_ENTERPRISE_API_KEY,
+        RECAPTCHA_MIN_SCORE: extended.RECAPTCHA_MIN_SCORE,
+        TURNSTILE_SITE_KEY: env.TURNSTILE_SITE_KEY,
+        TURNSTILE_SECRET_KEY: env.TURNSTILE_SECRET_KEY,
+      },
+      data.turnstile,
+      'signin',
+      { allowedHostnames: env.APP_ORIGIN ? [new URL(env.APP_ORIGIN).hostname] : undefined },
+    );
+    const unavailable =
+      botResult.reason === 'RECAPTCHA_NOT_CONFIGURED' || botResult.reason === 'TURNSTILE_NOT_CONFIGURED';
     assert(
-      verified.success && verified.hostname === new URL(env.APP_ORIGIN).hostname,
-      403,
-      'SECURITY_CHECK_FAILED',
-      'The security check has expired. Please try again.',
+      botResult.ok,
+      unavailable ? 503 : 403,
+      unavailable ? 'TURNSTILE_REQUIRED' : 'SECURITY_CHECK_FAILED',
+      unavailable
+        ? 'Complete the security check to continue.'
+        : 'The security check has expired. Please try again.',
     );
     assert(
       env.EMAIL_PROVIDER === 'resend' && env.RESEND_API_KEY && env.EMAIL_FROM,

@@ -39,10 +39,11 @@ export async function verifyBotToken(
   env: BotProtectionEnv,
   token: string | undefined,
   expectedAction: string,
-  options?: { fetchImpl?: typeof fetch; idempotencyKey?: string },
+  options?: { fetchImpl?: typeof fetch; idempotencyKey?: string; allowedHostnames?: string[] },
 ): Promise<BotVerificationResult> {
   const fetcher = options?.fetchImpl ?? fetch;
   const resolved = resolveBotProtection(env);
+  const allowedHosts = options?.allowedHostnames?.filter(Boolean).map((h) => h.toLowerCase());
 
   if (resolved.provider === 'local_disabled') {
     return { ok: true, provider: 'local_disabled', score: 1 };
@@ -74,7 +75,7 @@ export async function verifyBotToken(
       return { ok: false, provider: 'recaptcha_enterprise', reason: `ASSESSMENT_HTTP_${res.status}` };
     }
     const body = (await res.json()) as {
-      tokenProperties?: { valid?: boolean; action?: string; invalidReason?: string };
+      tokenProperties?: { valid?: boolean; action?: string; hostname?: string; invalidReason?: string };
       riskAnalysis?: { score?: number };
     };
     if (!body.tokenProperties?.valid) {
@@ -86,6 +87,13 @@ export async function verifyBotToken(
     }
     if (body.tokenProperties.action && body.tokenProperties.action !== expectedAction) {
       return { ok: false, provider: 'recaptcha_enterprise', reason: 'ACTION_MISMATCH' };
+    }
+    if (
+      allowedHosts?.length &&
+      body.tokenProperties.hostname &&
+      !allowedHosts.includes(body.tokenProperties.hostname.toLowerCase())
+    ) {
+      return { ok: false, provider: 'recaptcha_enterprise', reason: 'HOSTNAME_MISMATCH' };
     }
     const score = typeof body.riskAnalysis?.score === 'number' ? body.riskAnalysis.score : 0;
     if (score < minScore) {
@@ -108,10 +116,13 @@ export async function verifyBotToken(
   if (!res.ok) {
     return { ok: false, provider: 'turnstile_legacy', reason: `SITEVERIFY_HTTP_${res.status}` };
   }
-  const data = (await res.json()) as { success?: boolean; action?: string };
+  const data = (await res.json()) as { success?: boolean; action?: string; hostname?: string };
   if (!data.success) return { ok: false, provider: 'turnstile_legacy', reason: 'VERIFICATION_FAILED' };
   if (data.action && data.action !== expectedAction) {
     return { ok: false, provider: 'turnstile_legacy', reason: 'ACTION_MISMATCH' };
+  }
+  if (allowedHosts?.length && (!data.hostname || !allowedHosts.includes(data.hostname.toLowerCase()))) {
+    return { ok: false, provider: 'turnstile_legacy', reason: 'HOSTNAME_MISMATCH' };
   }
   return { ok: true, provider: 'turnstile_legacy' };
 }

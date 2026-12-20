@@ -1,4 +1,5 @@
 import { requireResidentialSector } from './residential-policy.server';
+import { verifyPublicFormBot } from './bot-guard.server';
 import { z } from 'zod';
 import { propertyManagementTag } from './managed-rental-intake.server';
 import { assert, statement, now, uid, type Env } from '../../../../packages/database/types';
@@ -311,31 +312,11 @@ export async function commercialLimit(env: Env, scope: string, max = 5) {
 }
 export async function commercialBotCheck(env: Env, request: Request, token?: string) {
   if (isLocal(request, env)) return;
-  assert(
-    env.MARKETING_TURNSTILE_SECRET_KEY && token,
-    503,
-    'COMMERCIAL_SECURITY_UNAVAILABLE',
-    'Security verification unavailable.',
-  );
-  const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-    method: 'POST',
-    body: new URLSearchParams({ secret: env.MARKETING_TURNSTILE_SECRET_KEY, response: token }),
-    signal: AbortSignal.timeout(10000),
+  await verifyPublicFormBot(env, token, 'commercial_application', {
+    marketing: true,
+    errorCode: 'COMMERCIAL_SECURITY_CHECK',
+    unavailableCode: 'COMMERCIAL_SECURITY_UNAVAILABLE',
   });
-  const result = (await response.json()) as {
-    success?: boolean;
-    hostname?: string;
-    action?: string;
-  };
-  assert(
-    response.ok &&
-      result.success &&
-      result.hostname === new URL(env.APP_ORIGIN).hostname &&
-      result.action === 'commercial_application',
-    403,
-    'COMMERCIAL_SECURITY_CHECK',
-    'Repeat the security check.',
-  );
 }
 export const commercialEmailHash = (env: Env, email: string) =>
   digest(env.DATA_ENCRYPTION_KEY + ':commercial-email:' + email.trim().toLowerCase());

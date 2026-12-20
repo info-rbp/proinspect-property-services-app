@@ -1,4 +1,5 @@
 import {eligiblePcrDiscount} from './pcr-discounts.server';
+import {verifyPublicFormBot} from './bot-guard.server';
 import {requireReleaseApproval} from './release-governance.server';
 import {PCR_LAUNCH_SERVICE,pcrCustomerPrice,pcrAppointmentPrice} from '../../../../packages/marketing/pcr-campaign';
 import {resolveGuestPrice} from './service-pricing.server';
@@ -28,10 +29,10 @@ async function limit(env:Env,part:string,max:number){
 }
 async function bot(request:Request,env:Env,token?:string){
  if(isLocal(request,env))return;
- assert(env.TURNSTILE_SECRET_KEY && token,503,'SECURITY_UNAVAILABLE','Security verification unavailable.');
- const response=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{method:'POST',body:new URLSearchParams({secret:env.TURNSTILE_SECRET_KEY,response:token}),signal:AbortSignal.timeout(10000)});
- const result=await response.json() as {success?:boolean;hostname?:string;action?:string};
- assert(result.success && result.hostname===new URL(env.APP_ORIGIN).hostname && result.action==='guest_booking',403,'SECURITY_CHECK_FAILED','Complete the security check again.');
+ await verifyPublicFormBot(env,token,'guest_booking',{
+  errorCode:'SECURITY_CHECK_FAILED',
+  unavailableCode:'SECURITY_UNAVAILABLE',
+ });
 }
 async function link(env:Env,orderId:string,purpose:'verify'|'manage'|'quote'|'report',docId?:string){
  const token=randomToken(),hash=await digest(token);

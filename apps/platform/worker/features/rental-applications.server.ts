@@ -1,4 +1,5 @@
 import {temporaryDocumentList,uploadTemporaryDocument,removeTemporaryDocument,purgeTemporaryApplication} from './rental-temporary-documents.server';
+import {verifyPublicFormBot} from './bot-guard.server';
 import { withManagedIntakePolicy,managedIntakeRelease,managedApplicationListing,isManagedApplication,isScannedManagedApplication,isTemporaryManagedApplication } from './managed-rental-intake.server';
 import { PUBLIC_COMPANY } from '../../../../packages/marketing/public-facts';
 import {verifyPrivateScanResponse} from '../../../../packages/marketing/private-scan';
@@ -38,13 +39,11 @@ async function limit(env:Env,scope:string,max:number){
 }
 async function turnstile(env:Env,request:Request,token?:string){
  if(isLocal(request,env))return;
- assert(env.MARKETING_TURNSTILE_SECRET_KEY&&token,503,'RENTAL_SECURITY','The security check is not configured.');
- const res=await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify',{
-  method:'POST',body:new URLSearchParams({secret:env.MARKETING_TURNSTILE_SECRET_KEY,response:token}),signal:AbortSignal.timeout(10000)
+ await verifyPublicFormBot(env,token,'rental_application',{
+  marketing:true,
+  errorCode:'RENTAL_SECURITY_CHECK',
+  unavailableCode:'RENTAL_SECURITY',
  });
- const result=await res.json() as {success:boolean;hostname?:string;action?:string};
- assert(res.ok&&result.success&&result.hostname===new URL(env.APP_ORIGIN).hostname&&result.action==='rental_application',
-  403,'RENTAL_SECURITY_CHECK','Security verification has expired. Please try again.');
 }
 async function listing(env:Env,id:string){
  const r=await statement(env.DB,'SELECT id,kind,slug,title,display_address,suburb,postcode,agent_name,agent_role,status,application_mode,application_url,tenancy_database_notice_mode,tenancy_database_notice_json,application_recipient_email,rental_approval_state,rental_recipient_verified_at,rental_approved_notice_version FROM leasing_listings WHERE id=?',id).first<RentalListing>();
