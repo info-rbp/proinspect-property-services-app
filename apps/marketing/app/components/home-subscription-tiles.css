@@ -1,0 +1,199 @@
+/* Homepage subscription preview cards. Pricing remains on the dedicated plan pages. */
+.pi-home-subscriptions {
+  --subscription-teal: #086c70;
+  --subscription-navy: #142b3c;
+  --subscription-muted: #526468;
+  --subscription-surface: #fafaf7;
+  --subscription-border: #dde2da;
+  background: #fff;
+}
+
+.pi-home-subscriptions .pi-subscription-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 2rem;
+  margin-bottom: 2.25rem;
+}
+
+.pi-home-subscriptions .pi-subscription-section-copy { max-width: 650px; }
+.pi-home-subscriptions .pi-subscription-section-copy h2 {
+  color: var(--subscription-navy);
+  font-size: clamp(2rem, 4vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -.035em;
+  margin: .75rem 0 1.25rem;
+}
+
+.pi-home-subscriptions .pi-subscription-section-intro {
+  color: var(--subscription-muted);
+  font-size: 1rem;
+  line-height: 1.75;
+  max-width: 580px;
+  margin: 0;
+}
+
+.pi-home-subscriptions .pi-subscription-view-all {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .875rem;
+  flex-shrink: 0;
+}
+
+.pi-home-subscriptions .pi-home-subscription-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  align-items: stretch;
+}
+
+.pi-home-subscriptions .pi-subscription-tile {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 1rem;
+  background: var(--subscription-surface);
+  border: 1px solid var(--subscription-border);
+  border-radius: 28px;
+  transition: border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.pi-home-subscriptions .pi-subscription-tile:hover {
+  border-color: #9bb9b4;
+  box-shadow: 0 8px 24px rgb(20 43 60 / 5%);
+}
+
+.pi-home-subscriptions .pi-subscription-tile-image {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #e5ebe6;
+}
+
+.pi-home-subscriptions .pi-subscription-tile-image .pi-brand-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 450ms ease;
+}
+
+.pi-home-subscriptions .pi-subscription-tile:hover .pi-subscription-tile-image .pi-brand-image {
+  transform: scale(1.035);
+}
+
+.pi-home-subscriptions .pi-subscription-tile-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 1.5rem .75rem .75rem;
+}
+
+.pi-home-subscriptions .pi-subscription-audience {
+  margin: 0 0 .75rem;
+  color: var(--subscription-muted);
+  font-size: .75rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+}
+
+.pi-home-subscriptions .pi-subscription-tile-content h3 {
+  margin: 0 0 .75rem;
+  color: var(--subscription-navy);
+  font-size: clamp(1.5rem, 2.4vw, 1.875rem);
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -.025em;
+}
+
+.pi-home-subscriptions .pi-subscription-description {
+  color: var(--subscription-muted);
+  font-size: 1rem;
+  line-height: 1.75;
+  max-width: 48ch;
+  margin: 0;
+}
+
+.pi-home-subscriptions .pi-subscription-tile-footer {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: auto;
+  padding-top: 2rem;
+}
+
+.pi-home-subscriptions .pi-subscription-tile-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 6px 6px 6px 20px;
+  border: 1px solid var(--subscription-border);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--subscription-navy);
+  font-size: .875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 200ms ease, border-color 200ms ease, color 200ms ease;
+}
+
+.pi-home-subscriptions .pi-subscription-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--subscription-teal);
+  color: #fff;
+  transition: background 200ms ease;
+}
+
+.pi-home-subscriptions .pi-subscription-tile-link:hover {
+  background: var(--subscription-teal);
+  border-color: var(--subscription-teal);
+  color: #fff;
+}
+
+.pi-home-subscriptions .pi-subscription-tile-link:hover .pi-subscription-arrow {
+  background: rgb(255 255 255 / 18%);
+}
+
+.pi-home-subscriptions .pi-subscription-tile-link:focus-visible,
+.pi-home-subscriptions .pi-subscription-view-all:focus-visible {
+  outline: 3px solid var(--subscription-teal);
+  outline-offset: 4px;
+}
+
+@media (max-width: 900px) {
+  .pi-home-subscriptions .pi-subscription-section-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .pi-home-subscriptions .pi-home-subscription-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+  .pi-home-subscriptions .pi-subscription-tile { padding: .75rem; border-radius: 24px; }
+  .pi-home-subscriptions .pi-subscription-tile-image { border-radius: 15px; }
+  .pi-home-subscriptions .pi-subscription-tile-content { padding: 1.25rem .5rem .5rem; }
+  .pi-home-subscriptions .pi-subscription-tile-footer { padding-top: 1.5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pi-home-subscriptions .pi-subscription-tile,
+  .pi-home-subscriptions .pi-subscription-tile-image .pi-brand-image,
+  .pi-home-subscriptions .pi-subscription-tile-link,
+  .pi-home-subscriptions .pi-subscription-arrow { transition: none; }
+  .pi-home-subscriptions .pi-subscription-tile:hover .pi-subscription-tile-image .pi-brand-image {
+    transform: none;
+  }
+}
