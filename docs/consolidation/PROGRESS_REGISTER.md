@@ -80,7 +80,7 @@ RC-011 PostgreSQL update: structural D1 migrations 0063–0067 are translated as
 
 ## Stage 2 — S2-001 application test inventory
 
-- S2-001 source and scenario inventory committed on `feature/s2-001-test-coverage-inventory-20261220`, subject to PR/CI acceptance. `docs/qa/S2-001_SOURCE_INVENTORY.json` records 187 platform route records, 243 marketing route records, 190 API handler pattern/family records and 201 test-source files (not 201 executed tests).
+- S2-001 source and scenario inventory committed on `feature/s2-001-test-coverage-inventory-20261220`, with an independently successful source inventory CI check; PR merge is pending. `docs/qa/S2-001_SOURCE_INVENTORY.json` records 187 platform route records, 243 marketing route records, 190 API handler pattern/family records and 201 test-source files (not 201 executed tests).
 - `docs/qa/S2-001_COVERAGE_MATRIX.md` maps 33 public/customer/staff/integration/infrastructure scenario families to actual candidate test sources and required security/negative-access assertions. These are candidate evidence only.
 - `scripts/qa/s2-001-inventory.mjs` and the dedicated GitHub Actions integrity workflow detect stale route/API/test catalogues without executing customer flows or needing the missing LFS media object.
-- **S2-001 test inventory is assembled; CI integrity result and owner review are required to close the work package.** S2-002 through S2-010 and S2-SEC-001 test execution/security acceptance remain outstanding.
+- **S2-001 source inventory generation and CI verification: COMPLETE on the review branch (run 50612835978).** Owner review/merge is pending; no application tests are deemed passed by inventory verification. S2-002 through S2-010 and S2-SEC-001 test execution/security acceptance remain outstanding.
