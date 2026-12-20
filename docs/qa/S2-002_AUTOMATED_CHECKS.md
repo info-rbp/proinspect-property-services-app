@@ -54,3 +54,16 @@ The independent S2-002 automated-checks workflow does not need to hydrate this h
 Record the **exact successful GitHub Actions run URL**, test-source SHA, database tests' actual pass/fail counts, failing actions if any and any skipped suites. Do not mark S2-002 complete if its independent application-and-PostgreSQL job is skipped, cancelled or red. CI runs from other commits, including historical Stage 1 evidence, do not substitute for the tested S2-002 commit.
 
 No files containing production credentials, private applicant records or actual payment transactions are required.
+
+## First passing S2-002 acceptance run
+
+- **Result:** SUCCESS on exact source SHA `c2cc3f5435502eb0338b7944f3e92c88f440570a`.
+- **GitHub Actions:** [S2-002 run 50613236187](https://github.com/info-rbp/proinspect-property-services-app/actions/runs/50613236187).
+- **Frozen install and `pnpm check`:** passed. Handbook, QA inventory, TypeScript, Node/domain tests, Python schema and both application builds passed.
+- **PostgreSQL booking/finance transaction tests:** **10/10 passed**, 0 failed and 0 skipped.
+- **PostgreSQL phase-2 parity:** **9/9 passed**, 0 failed and 0 skipped; **1,814** SQL statements prepared and **58** SQLite parity scenarios (825 operations) checked.
+- **Standard Node proof:** **2/2 passed**; Google Storage generation/metadata contract **1/1 passed**.
+- **Immutable baseline and forward migration comparisons:** passed.
+- **Unrelated acceptance:** Playwright/browser, access review, PR secret scanning, missing historical LFS media and hosted Google Cloud verification remain separately gated.
+
+This is source-SHA-bound evidence. Documentation-only follow-up commits receive a new exact-source check before merge.
