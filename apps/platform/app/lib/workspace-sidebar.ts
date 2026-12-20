@@ -1,5 +1,6 @@
 import { RETIRED_WORKSPACES } from '../../../../packages/domain/residential-policy.ts';
 import { getNavigationProfile } from '../../../../packages/domain/portal-navigation.ts';
+import { portalJourneyEntry } from '../../../../packages/operations/portal-journeys.ts';
 import type { WorkspaceData } from './workspace';
 
 export type SidebarNavItem = readonly [path: string, label: string, icon: string];
@@ -69,6 +70,7 @@ function buildRawCandidates(
   const candidates: readonly NavCandidate[] = [
     [true, ['', 'Overview', '']],
     [true, ['records', 'Browse all records', '']],
+    [Boolean(portalJourneyEntry(w, user.staffRole)), ['portal-journeys', 'Connected journeys', '']],
     [management || staff, ['properties', management ? 'My properties' : 'Properties', '']],
     [
       w.kind === 'landlord' || staffAdmin,
