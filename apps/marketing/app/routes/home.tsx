@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { BrandImage, type BrandImageKey } from '../components/brand-image';
 import { EditorialHero } from '../components/editorial';
 import { seo } from '../lib/seo';
-import { WebsitePlanCards } from '../components/website-plans';
+import { HomeSubscriptionTiles } from '../components/home-subscription-tiles';
 
 export const meta = () => seo(
   'Property Solutions. Built Around You. — Western Australia',
@@ -52,7 +52,7 @@ export default function Home() {
       secondary={{ label: 'Explore Our Services', to: '#home-residential' }}/>
     <section id="home-introduction" className="mkt-section pi-editorial-section"><div className="site-container"><div className="pi-introduction"><div><p className="eyebrow">About ProInspect</p><h2>A better approach to property services.</h2></div><div><p>ProInspect brings together practical property services, accommodation solutions and connected technology for landlords, property investors, homeowners and property management firms. Choose individual services or ongoing support tailored to your property.</p><Link className="pi-inline-link" to="/about">Learn how ProInspect works</Link></div></div><HomePathways/></div></section>
     {serviceBanners.map((item,index)=><HomeServiceBanner key={item.id} item={item} index={index}/>)}
-    <section id="home-subscriptions" className="mkt-section pi-editorial-section pi-neutral"><div className="site-container"><p className="eyebrow">ProInspect Subscriptions</p><h2>Comprehensive support. Predictable pricing.</h2><p>Explore fixed monthly property and accommodation subscriptions. Compare the scope and responsibilities before you decide.</p><WebsitePlanCards/><Link className="button" to="/subscriptions">Explore Our Subscriptions</Link></div></section>
+    <HomeSubscriptionTiles/>
     <section id="proinspect-approach" className="mkt-section pi-editorial-section pi-deep"><div className="site-container pi-residential-feature"><div className="pi-residential-feature-image"><BrandImage name="innovation" alt="Contemporary property with shaded glazing, timber screens and native landscaping" objectPosition="center 45%"/></div><div className="pi-residential-feature-content"><p className="eyebrow">Innovation with purpose</p><h2>Innovative property solutions. Connected by design.</h2><p>Flexible services, clear prices, practical expertise and connected property records support the people behind each property.</p><Link className="pi-inline-link" to="/about">Read about our connected approach</Link></div></div></section>
     <CustomerCommitment/>
  <section className="mkt-final-cta"><div className="site-container mkt-cta-inner">
