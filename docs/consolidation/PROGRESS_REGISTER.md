@@ -23,6 +23,8 @@ RC-013: specialist feature imports remain isolated pending route/data/security/t
 RC-014: Stripe reconciliation remains test-only and pending master-ledger integration.
 RC-015: business decision register remains open for owner approval.
 
+RC-011 PostgreSQL gap: migrations 0063-0067 are absent from the PostgreSQL foundation. Migration 0063 remains blocked by CON-01; no commercial seed or live activation was added.
+
 ## Source heads
 
 - Residential: `57e0bf938083ffac0d52804df8dbd69d2e1091ed`

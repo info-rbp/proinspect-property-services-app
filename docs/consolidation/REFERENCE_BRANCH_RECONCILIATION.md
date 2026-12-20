@@ -17,6 +17,7 @@
 - Integration-to-reference divergence: 55 commits behind, 1 commit ahead.
 - Rehearsal: clean.
 - Disposition: unique commit `c3d92e9f61979c4c51556f069e426e0e4d545d80` requires source-level review before any change is copied into the integrated master onboarding module.
+- Disposition: the commit adds a staging onboarding Worker, test and Wrangler foundation; it is not adopted as a second production onboarding runtime. Equivalent journeys remain under the master `/onboarding` route and shared domain packages.
 
 ## Simple booking enhancement reference
 
@@ -24,3 +25,4 @@
 - Integration-to-reference divergence: 87 commits behind, 1 commit ahead.
 - Rehearsal: clean.
 - Disposition: unique commit `c7c91b4c86c94fb7aa40ab12f5a4443c27c11df3` requires source-level review; no blind merge was performed.
+- Disposition: the commit is a scope/sitemap document, not an implementation. It requires no uncontrolled merge and must be reconciled against master `/guest/*`, `/book/:serviceId` and workspace booking routes.

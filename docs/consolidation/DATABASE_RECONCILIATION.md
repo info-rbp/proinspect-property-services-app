@@ -19,7 +19,8 @@
 
 ## Outstanding verification
 
-- PostgreSQL parity for master migrations 0063-0067.
+- PostgreSQL parity for master migrations 0063-0067 is unresolved. The foundation does not contain the 0063-0067 tables in `database/postgres/migrations/0001_platform.sql`; a new migration will be required after commercial decision and toolchain review.
+- Migration 0063 is blocked from PostgreSQL activation by CON-01 until owner approval establishes the weekly/monthly commercial rule.
 - Migration 0068+ reconciliation for specialist-imported fields.
 - Synthetic foreign-key, financial invariant, audit and application-handover tests.
 - Live D1/Firestore/Sheets data inventories before any future cutover.
