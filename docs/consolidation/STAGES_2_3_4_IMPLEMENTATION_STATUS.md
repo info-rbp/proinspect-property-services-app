@@ -38,3 +38,7 @@
 3. Design and implement trusted Google Cloud public intake/bot protection and internal Cloud Run identity boundaries; verify negative access tests.
 4. Complete Storage, Tasks, Scheduler, Cloud SQL recovery and infrastructure tests using authorised nonproduction environments.
 5. Integrate specialist portal journeys incrementally, one master-route/master-ledger feature at a time, with synthetic cross-portal browser and authorisation evidence.
+
+## Subsequent S2-001 inventory work
+
+A separate S2-001 review branch adds `docs/qa/S2-001_SOURCE_INVENTORY.json`, `docs/qa/S2-001_COVERAGE_MATRIX.md`, a deterministic regeneration/check script and standalone CI source-drift validation. It includes 33 customer/public/staff/shared infrastructure test families. The catalogue establishes the *scope of testing* only; it is not evidence that cases pass. S2-002 onward and security testing remain outstanding.
