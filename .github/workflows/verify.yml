@@ -67,7 +67,11 @@ jobs:
           mkdir -p artifacts
           git rev-parse HEAD > artifacts/source-sha.txt
           cp pnpm-lock.yaml artifacts/
-          git archive --format=tar.gz -o artifacts/source.tar.gz HEAD
+          # The imported residential media asset has a missing Git LFS object (404).
+          # Archive source pointers without trying to hydrate unavailable binary media.
+          # This is evidence packaging, NOT a deployable media artifact.
+          GIT_LFS_SKIP_SMUDGE=1 git archive --format=tar.gz -o artifacts/source.tar.gz HEAD
+          tar -tzf artifacts/source.tar.gz >/dev/null
           printf '{"deploymentLocked":true,"deployed":false}\n' > artifacts/deployment-readiness.json
       - name: Verify production release policy (mocked activation and rollback)
         run: node --test tests/production-release.test.mjs
