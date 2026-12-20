@@ -1,4 +1,4 @@
-FROM node:22.23.2-bookworm-slim AS build
+FROM node:22.22.0-bookworm-slim AS build
 WORKDIR /app
 RUN npm install --global pnpm@10.17.1
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
@@ -12,7 +12,7 @@ COPY tsconfig.json ./
 COPY scripts/migration/build-domain.mjs scripts/migration/build-domain.mjs
 RUN PROINSPECT_RUNTIME=node-proof pnpm --dir apps/platform exec react-router build && node scripts/migration/build-domain.mjs
 
-FROM node:22.23.2-bookworm-slim
+FROM node:22.22.0-bookworm-slim
 WORKDIR /app
 ARG SOURCE_SHA
 RUN test "$(printf %s "$SOURCE_SHA" | wc -c)" -eq 40 && printf %s "$SOURCE_SHA" > /app/REVISION

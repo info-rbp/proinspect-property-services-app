@@ -16,4 +16,7 @@
 - Added the Google booking adapter export used by the Node/PostgreSQL domain entry.
 - Verified Node 22.22.0/pnpm 10.17.1 dependency installation, frozen lockfile installation, type checking and application build.
 - Verified unit tests and local platform/marketing HTTP startup.
+- Stage 1: documented mise activation and the disposable PostgreSQL test lifecycle; aligned the PostgreSQL CI workflow and Node proof image to `.node-version`.
+- Stage 1: verified PostgreSQL 17.12 loopback connectivity, 10 transaction tests, baseline migration apply/idempotency and rollback; schema and Node regression suites pass.
+- Stage 1 remains gated: the PostgreSQL phase-2 test cannot load the generated bundle's `cloudflare:` import, and the PostgreSQL generator check identifies a checked-in baseline mismatch. No migration history or generated baseline was rewritten.
 
