@@ -18,7 +18,7 @@
     "test:browser": "playwright test",
     "local:init": "node --experimental-strip-types scripts/local-init.mjs",
     "catalogue:sql": "node --experimental-strip-types scripts/catalogue-sql.mjs",
-    "check": "pnpm handbook:check && pnpm typecheck && pnpm test && pnpm test:schema && pnpm build",
+    "check": "pnpm handbook:check && pnpm test:inventory && pnpm typecheck && pnpm test && pnpm test:schema && pnpm build",
     "format": "prettier --write . --ignore-unknown",
     "format:check": "prettier --check . --ignore-unknown",
     "config:list": "node scripts/configuration.mjs",
@@ -27,7 +27,9 @@
     "handbook:release": "node scripts/handbook-release-readiness.mjs",
     "test:commercial-d1": "node scripts/release/commercial-isolated-d1.mjs",
     "test:coliving-d1": "node scripts/release/co-living-isolated-d1.mjs",
-    "test:marketing-v2": "playwright test --config playwright.marketing-v2.config.ts"
+    "test:marketing-v2": "playwright test --config playwright.marketing-v2.config.ts",
+    "test:inventory": "node scripts/qa/s2-001-inventory.mjs --check",
+    "inventory:refresh": "node scripts/qa/s2-001-inventory.mjs --write"
   },
   "dependencies": {
     "@google-cloud/cloud-sql-connector": "1.13.0",

@@ -18,7 +18,7 @@
 
 The PostgreSQL baseline mismatch is resolved: the immutable `0001_platform.sql` and source catalog represent D1 history through migration 0062. The checker had compared those baseline files against later D1 migrations. The checker now verifies the 0062 baseline separately and checks PostgreSQL forward migrations 0002–0006 against D1 migrations 0063–0067. Applied migration 0001 and its checksum are preserved.
 
-**Stage 1 acceptance: GO.** The bootstrap recreates the pinned toolchain under the user cache from a fresh Bash shell, and the required installation, check, build, schema and PostgreSQL evidence is verified. Stage 2 has not started; work there requires owner approval.
+**Stage 1 acceptance: GO.** The bootstrap recreates the pinned toolchain under the user cache from a fresh Bash shell, and the required installation, check, build, schema and PostgreSQL evidence is verified. At Stage 1 signoff, Stage 2 had not started; subsequently S2-001 source inventory work was initiated under a separate review branch.
 
 Stage 1 acceptance criteria:
 
@@ -30,7 +30,7 @@ Stage 1 acceptance criteria:
 
 The application/code, database and reproducible toolchain criteria pass in this workspace. The Stage 1 records distinguish verified behavior from later security and infrastructure work.
 
-## Stage 2 — Security verification work package (not started)
+## Stage 2 — Application testing inventory and security
 
 - **S2-SEC-001 — Establish approved secret scanning in CI:** first verify GitHub-native secret-scanning entitlement/settings and repository permissions. If unavailable, select an approved scanner, pin its CI action or tool version, check dependency advisories before adding tooling, scan pull-request changes and repository history, and ensure findings are redacted from logs/artifacts. Establish a reviewed false-positive baseline without suppressing real credentials. Do not start this package without owner approval.
 
@@ -75,3 +75,10 @@ Stage 3 completion criteria:
 - RC-015: business decision register remains open for owner approval.
 
 See [Progress Register](PROGRESS_REGISTER.md), [Database Reconciliation](DATABASE_RECONCILIATION.md), and [Cloudflare-to-Google Cloud Inventory](CLOUDFLARE_TO_GOOGLE_CLOUD_INVENTORY.md).
+
+### S2-001 — Complete application test inventory
+
+- Source-derived route/API/test catalogue: [S2-001_SOURCE_INVENTORY.json](../qa/S2-001_SOURCE_INVENTORY.json).
+- Scenario coverage and negative-access matrix: [S2-001_COVERAGE_MATRIX.md](../qa/S2-001_COVERAGE_MATRIX.md).
+- Route, API handler, test file and dynamic sitemap drift check: `pnpm test:inventory` (regenerate intentionally with `pnpm inventory:refresh`).
+- Inventory counts are *source artefacts*, not passing tests or proven line/branch coverage. The independent S2-001 CI inventory integrity check passed (run 50612835978). Review/merge remains an owner gate; browser, database, security and hosted testing are required in S2-002 through S2-010.
