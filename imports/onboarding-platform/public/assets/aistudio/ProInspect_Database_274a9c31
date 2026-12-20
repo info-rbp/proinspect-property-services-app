@@ -1,0 +1,14 @@
+Topic,Guidance
+Purpose,One logical relational database and configuration workbook for the three portals and the public website.
+Status,"Development schema and documented configuration only. No production D1 records, R2 files, credentials or customer data have been imported."
+Start here,"Database_Index lists every register; Data_Dictionary specifies each column, its type, keys, and validation."
+Source,"Residential Property Services - Source of Truth File.docx (73-page version; Sections 2, 3, 8 and outstanding decisions)."
+Commercial approval,"All activation controls are blocked or disabled. Source entitlement text is preserved; no fee, scope or allowance is assumed approved."
+Operational records,Empty by design. Stable IDs must be preserved from D1. Never use row numbers as identifiers.
+Storage separation,"Restricted, financial and log registers are schema placeholders. Move to appropriately access-controlled workbooks before loading live data. Hidden sheets and validation do not provide security."
+Data validation,"Dropdowns assist editing; Apps Script must enforce referential integrity, required fields, allowed state transitions, access, uniqueness, concurrency and idempotency."
+Financial handling,No card data or trust money handling. Retain provider references and verified events; approvals and authorisations required.
+Source mapping,Migration_Mapping is domain-level only. Source_Table and Source_Field intentionally blank pending actual schema audit.
+Source priority,"If the workbook differs from the approved Source of Truth, reconcile and approve before activation."
+Workbook design,"Plain ranges with row 1 headers, stable IDs, explicit foreign keys and one row per record; extend ranges as volume grows."
+Cutover,"D1 remains authoritative until a verified migration, isolated restore, access tests and release approval."

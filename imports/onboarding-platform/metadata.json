@@ -1,0 +1,6 @@
+{
+  "name": "ProInspect Property Services — Onboarding",
+  "description": "Customer onboarding workflow and property register linked to Google Sheets for ProInspect Property Services.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
