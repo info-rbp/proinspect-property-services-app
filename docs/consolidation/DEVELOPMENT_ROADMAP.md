@@ -82,3 +82,10 @@ See [Progress Register](PROGRESS_REGISTER.md), [Database Reconciliation](DATABAS
 - Scenario coverage and negative-access matrix: [S2-001_COVERAGE_MATRIX.md](../qa/S2-001_COVERAGE_MATRIX.md).
 - Route, API handler, test file and dynamic sitemap drift check: `pnpm test:inventory` (regenerate intentionally with `pnpm inventory:refresh`).
 - Inventory counts are *source artefacts*, not passing tests or proven line/branch coverage. The independent S2-001 CI inventory integrity check passed (run 50612835978). Review/merge remains an owner gate; browser, database, security and hosted testing are required in S2-002 through S2-010.
+
+### S2-002 — Execute automated application checks
+
+- [S2-002 exact-SHA acceptance contract](../qa/S2-002_AUTOMATED_CHECKS.md) and [dedicated CI workflow](../../.github/workflows/s2-automated-checks.yml).
+- First head-SHA verification **passed** on `c2cc3f5435502eb0338b7944f3e92c88f440570a` ([GitHub Actions run 50613236187](https://github.com/info-rbp/proinspect-property-services-app/actions/runs/50613236187)).
+- Frozen installation, pinned Node/pnpm, `pnpm check`, Node proof, Cloud Storage contract, PostgreSQL 17 schema/migrations, **10/10** finance/booking transaction tests and **9/9** phase-2 parity checks passed.
+- Stage 2 browser, secret-scan PR permissions, authorisation, workflow and release testing remain separate. Overall Stage 2 is **NO GO** pending their acceptance.
