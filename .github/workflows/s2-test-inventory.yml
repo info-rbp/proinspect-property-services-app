@@ -1,0 +1,60 @@
+name: S2-001 test inventory integrity
+
+on:
+  pull_request:
+    branches:
+      - integration/master-application-consolidation
+      - main
+    paths:
+      - "apps/platform/app/routes.ts"
+      - "apps/marketing/app/routes.ts"
+      - "apps/platform/worker/api.ts"
+      - "apps/platform/worker/features/router.server.ts"
+      - "apps/platform/worker/features/report-router.server.ts"
+      - "apps/platform/node/google/application.mjs"
+      - "packages/marketing/modular-release.ts"
+      - "packages/marketing/public-sitemap-v2.ts"
+      - "tests/**"
+      - "scripts/qa/s2-001-inventory.mjs"
+      - "docs/qa/S2-001_SOURCE_INVENTORY.json"
+      - ".github/workflows/s2-test-inventory.yml"
+  push:
+    branches:
+      - integration/master-application-consolidation
+    paths:
+      - "apps/platform/app/routes.ts"
+      - "apps/marketing/app/routes.ts"
+      - "apps/platform/worker/api.ts"
+      - "apps/platform/worker/features/router.server.ts"
+      - "apps/platform/worker/features/report-router.server.ts"
+      - "apps/platform/node/google/application.mjs"
+      - "packages/marketing/modular-release.ts"
+      - "packages/marketing/public-sitemap-v2.ts"
+      - "tests/**"
+      - "scripts/qa/s2-001-inventory.mjs"
+      - "docs/qa/S2-001_SOURCE_INVENTORY.json"
+      - ".github/workflows/s2-test-inventory.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inventory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check out source without downloading historical LFS assets
+        uses: actions/checkout@v4
+        env:
+          GIT_LFS_SKIP_SMUDGE: '1'
+        with:
+          lfs: false
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Use pinned Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.0'
+      - name: Verify route/API/test catalogue against current source
+        run: node scripts/qa/s2-001-inventory.mjs --check
