@@ -7,8 +7,8 @@ import { portalJourneys, portalJourneyEntry } from '../packages/operations/porta
 const workspace = (kind: WorkspaceKind, role = 'owner'): Workspace => ({
   kind, role, scopeId: 'synthetic', name: 'Synthetic '+kind, href: '/w/'+kind+'/synthetic',
 });
-const paths = (kind: WorkspaceKind, opts: Parameters<typeof portalJourneys>[0] = {workspace:workspace(kind)}) =>
-  portalJourneys({workspace:workspace(kind), ...opts}).flatMap(j=>j.actions.map(a=>a.href));
+const paths = (kind: WorkspaceKind, opts?: Parameters<typeof portalJourneys>[0]) =>
+  portalJourneys(opts ?? { workspace: workspace(kind) }).flatMap(j => j.actions.map(a => a.href));
 
 test('residential owner onboarding connects property, booking, tenancy and document master routes', () => {
   const w=workspace('landlord');
