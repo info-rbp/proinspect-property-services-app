@@ -13,6 +13,7 @@ export function ClientDashboard({data}:{data:WorkspaceData}){
  return <div className="stack">
   <PageHeading eyebrow="Residential" title={w.kind==='property-manager'?'Your managed portfolio':'Your property overview'} description={w.name+' — property activity, decisions and next steps.'}>
    <Link className="button" to={base+'/book'}>Book a service</Link>
+   <Link className="button secondary" to={base+'/portal-journeys'}>Connected journeys</Link>
   </PageHeading>
   <div className="grid-4 portal-summary">
    <Metric label="Properties" value={data.properties.length} detail="Your authorised properties"/>
@@ -42,7 +43,7 @@ export function ClientDashboard({data}:{data:WorkspaceData}){
   <div className="client-dashboard-grid">
    <section className="panel"><h2>Service progress</h2><p>Follow scheduled work through inspection, review and issue. Draft reports remain private until approved and shared.</p><Link to={base+'/work-orders'}>View active work</Link> · <Link to={base+'/reports'}>Issued reports</Link></section>
    <section className="panel"><h2>Maintenance and tenant requests</h2><p>Review requests and coordinate approved work. Quotes and additional expenditure need authorisation.</p><Link to={base+'/requests'}>View requests</Link></section>
-   {['owner','admin'].includes(w.role)&&<section className="panel"><h2>Property plans and invoices</h2><p>Residential All Inclusive: AUD $50 + GST per week per property. Your agreed scope and paid coverage determine available inclusions.</p><Link to={base+'/billing'}>Manage billing</Link></section>}
+   {['owner','admin'].includes(w.role)&&<section className="panel"><h2>Property plans and invoices</h2><p>Review your approved plan, invoices and included service entitlements. Property registration does not itself start a paid subscription.</p><Link to={base+'/billing'}>Manage billing</Link></section>}
   </div>
  </div>;
 }
