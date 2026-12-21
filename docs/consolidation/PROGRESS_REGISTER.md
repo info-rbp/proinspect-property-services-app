@@ -142,4 +142,13 @@ Local verification passed the repository check, 450 Node tests, schema suite, Po
 - Local demo sign-in uses the `local` environment and synthetic password hash only; live Firebase, payments, email delivery and production infrastructure remain inactive.
 - Restored missing imports in `routes/workspace.tsx`, `routes/overview.tsx`, `routes/start.tsx` and `components/ClientDashboard.tsx` that were lost during the feature merge, and added a friendly workspace error boundary.
 - Verified in Chromium that demo sign-in redirects to `/workspaces`, and that landlord, property-manager, tenant and staff workspaces plus their key sub-pages (properties, bookings, requests, documents, finance, work orders, reports) render with HTTP 200 and no error boundary.
-- Remaining known gaps: legacy tests still reference removed Wrangler/Worker modules and need migration; the public build does not run full production parity checks; local demo rate-limit rows must be cleared only during automated testing.
+- Remaining known gaps: the public build does not run full production parity checks; local demo rate-limit rows must be cleared only during automated testing.
+
+## 2026-12-21 — Legacy test migration and local tooling follow-up
+
+- Migrated the 21 legacy test failures off the removed Wrangler/Worker configuration: deployment-structure tests now assert the Google Cloud/Node target and fail-closed Cloudflare commands; flag tests read `config/environment.json` defaults and the code gates that require explicit `'true'` values; stale UI assertions were rewritten against the current sign-in, navigation and portal-journey APIs.
+- Restored the standardized `PROPERTY SERVICES` wordmark in `workspace.tsx` and `signin.tsx`.
+- Added `tests/session-cookie.test.ts` to lock in `__Host-proinspect` (Secure, HttpOnly, SameSite=Lax, no Domain) for hosted sessions and the non-Secure `proinspect_local` cookie for loopback only.
+- Added `scripts/dev/local-postgres.sh` (`pnpm local:db`) for starting/stopping the local cluster, opening psql and clearing synthetic rate-limit rows, and documented local application mode in the README.
+- Enabled `allowImportingTsExtensions` in `tsconfig.json`, added reference-only ambient Worker types under `packages/database/legacy-worker-globals.d.ts` (type-only, no runtime or dependency), and fixed two test typing defects so `pnpm typecheck` reports zero errors.
+- Verification: `pnpm test` 446/446 plus the additional suites pass, `pnpm typecheck` passes, the platform production build succeeds, and the landlord workspace renders in Chromium with no console errors.

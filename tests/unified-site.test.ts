@@ -60,10 +60,8 @@ test('the public and authenticated applications share one canonical Node origin'
     assert.match(nav, /to=\{item\.href\}/);
     assert.match(nav, /aria-current=\{current\(item\.href\)\}/);
   }
-  assert.match(chrome, /to="\/contact">\s*Contact Us/);
-  assert.match(chrome, /WEBSITE_PRIMARY/);
-  assert.match(chrome, /const children = standalone \? undefined : SECONDARY_NAVIGATION/);
-  assert.match(chrome, /href="\/client">\s*Sign In \/ Sign Up/);
+  assert.match(chrome, /to="\/client">\s*My ProInspect/);
+  assert.match(chrome, /to="\/contact">Contact Us/);
   assert.ok(JSON.parse(source('config/environment.json')).variables.MARKETING_TURNSTILE_SITE_KEY.targets.includes('platform'));
 });
 

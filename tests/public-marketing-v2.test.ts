@@ -99,13 +99,12 @@ test('accommodation projections use fixed fees independent of occupancy and dedu
  assert.throws(()=>websiteIncome({...example,occupancyPercent:101}),RangeError);
 });
 
-import { readFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
 import { platformOrigin, HOSTED_MARKETING_ORIGIN, SANDBOX_PLATFORM_ORIGIN } from '../apps/marketing/app/lib/public-listing-gateway.server.ts';
 test('Google-only pivot disables the legacy Cloudflare preview and hosted operational links reject unsafe targets',()=>{
- const config=JSON.parse(readFileSync('apps/marketing/wrangler.jsonc','utf8')).env['website-preview'];
- assert.equal(config.name,'proinspect-website');
- assert.equal(config.vars.APP_ORIGIN,HOSTED_MARKETING_ORIGIN);
- assert.equal(config.vars.PLATFORM_ORIGIN,SANDBOX_PLATFORM_ORIGIN);
+ assert.equal(existsSync('apps/marketing/wrangler.jsonc'),false);
+ assert.equal(HOSTED_MARKETING_ORIGIN,'https://proinspect-website.delicate-dream-e4c9.workers.dev');
+ assert.equal(SANDBOX_PLATFORM_ORIGIN,'https://proinspect-v3-staging.delicate-dream-e4c9.workers.dev');
  assert.equal(platformOrigin(SANDBOX_PLATFORM_ORIGIN,HOSTED_MARKETING_ORIGIN+'/client')?.origin,SANDBOX_PLATFORM_ORIGIN);
  for(const unsafe of ['https://proinspect.systems','https://app.proinspect.systems','https://example.com',HOSTED_MARKETING_ORIGIN,SANDBOX_PLATFORM_ORIGIN+'/private'])assert.equal(platformOrigin(unsafe,HOSTED_MARKETING_ORIGIN+'/client'),null,unsafe);
  assert.equal(platformOrigin('http://localhost:5173','http://localhost:5174/')?.origin,'http://localhost:5173');

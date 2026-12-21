@@ -6,7 +6,7 @@ test('offline report fieldwork is encrypted and context bound', async () => {
   const key = 'user::staff::operations::report_a',
     password = 'a long independent device password 1234';
   const cipher = await encryptOffline(plain, password, key);
-  assert.ok(!Buffer.from(cipher.cipher).includes(plain));
+  assert.ok(!Buffer.from(cipher.cipher).includes(Buffer.from(plain)));
   assert.deepEqual(await decryptOffline(cipher, password, key), plain);
   await assert.rejects(decryptOffline(cipher, password, 'user::staff::operations::report_b'));
   await assert.rejects(decryptOffline(cipher, 'another long unrelated passphrase', key));

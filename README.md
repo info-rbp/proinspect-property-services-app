@@ -48,6 +48,22 @@ Both local development servers start independently:
 
 `pnpm local:init --test-fixtures` creates synthetic local data only. It must not be used for live customer data or an approved pricing/communications release.
 
+### Local application mode (PostgreSQL)
+
+The full sign-in and workspace experience can run against a loopback PostgreSQL cluster with synthetic demo accounts:
+
+```sh
+pnpm local:db start
+```
+
+Then start the Node application server with `RUN_MODE=application`, `LOCAL_DATABASE_URL=postgresql://<user>@127.0.0.1:55432/proinspect_local`, `APP_ORIGIN=http://127.0.0.1:3001` and the local demo variables described in `apps/platform/node/server.mjs`. Open `http://127.0.0.1:3001/signin` and use a synthetic demo account such as `client@proinspect.test` with the local demo password configured through `LOCAL_DEMO_PASSWORD_HASH`.
+
+- `pnpm local:db start` initialises (if needed) and starts the cluster on `127.0.0.1:55432`
+- `pnpm local:db clear-rate-limits` clears the sign-in limiter after repeated automated attempts
+- `pnpm local:db psql` opens the database, and `pnpm local:db stop` stops the cluster
+
+The cluster lives under `.tmp/`, is gitignored and must never hold live customer data.
+
 ## Verify
 
 ```sh

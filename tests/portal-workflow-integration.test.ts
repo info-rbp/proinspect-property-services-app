@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { verifyBotToken } from '../packages/security/bot-protection.ts';
-import { evaluatePortalIntegrations } from '../packages/operations/portal-integration.ts';
+import { portalJourneys } from '../packages/operations/portal-integration.ts';
 
 test('verifyBotToken rejects hostname mismatch on reCAPTCHA Enterprise', async () => {
   const result = await verifyBotToken(
@@ -92,27 +92,30 @@ test('verifyBotToken rejects missing/mismatched hostname on legacy Turnstile fal
   assert.equal(result.reason, 'HOSTNAME_MISMATCH');
 });
 
-test('all three core portals evaluate ready for staging when shared GCP services are configured', () => {
-  const report = evaluatePortalIntegrations({
-    appEnv: 'staging',
-    rentalApplicationsEnabled: true,
-    tenancyHandoverEnabled: true,
-    coLivingOnboardingReady: true,
-    guestBookingsEnabled: true,
-    stripePaymentsEnabled: true,
-    stripeTestMode: true,
-    gcpProjectId: 'proinspect-staging',
-    gcsBucket: 'proinspect-staging-docs',
-    cloudSqlConfigured: true,
-    recaptchaConfigured: true,
-    googleCalendarEnabled: true,
-    emailProvider: 'resend',
+test('each core portal resolves to an authorised journey without granting access itself', () => {
+  const workspace = (kind: 'landlord' | 'tenant' | 'staff', href: string) => ({
+    kind, scopeId: 'scope', name: 'Scope', role: kind === 'staff' ? 'administrator' : 'owner', href,
   });
-  assert.equal(report.overall, 'ready_for_staging');
-  assert.equal(report.missingForStaging.length, 0);
-  const ids = report.portals.map((p) => p.id);
-  assert.ok(ids.includes('residential_applications'));
-  assert.ok(ids.includes('onboarding_platform'));
-  assert.ok(ids.includes('booking_portal'));
-  assert.ok(report.portals.every((p) => p.status === 'integrated'));
+  const owner = portalJourneys({
+    workspace: workspace('landlord', '/w/landlord/scope'),
+    properties: [{ id: 'p1', sector: 'residential' as const }],
+    tenancies: [{ id: 't1', status: 'active' }],
+    bookings: [{ id: 'b1', status: 'confirmed' }],
+    workOrders: [{ id: 'o1', status: 'open' }],
+  });
+  const ownerIds = owner.map(j => j.id);
+  assert.ok(ownerIds.includes('property-onboarding'));
+  assert.ok(ownerIds.includes('service-bookings'));
+  assert.ok(ownerIds.includes('tenancy-onboarding'));
+  assert.ok(owner.every(j => j.actions.every(a => a.href.startsWith('/w/landlord/scope/'))));
+
+  const resident = portalJourneys({ workspace: workspace('tenant', '/w/tenant/scope') });
+  assert.deepEqual(resident.map(j => j.id), ['resident-tenancy']);
+
+  const staff = portalJourneys({ workspace: workspace('staff', '/w/staff/scope'), staffRole: 'inspector' });
+  assert.deepEqual(staff.map(j => j.id), ['staff-delivery']);
+
+  // A viewer relationship gets no booking/tenancy actions; journeys never imply eligibility.
+  const viewer = portalJourneys({ workspace: { ...workspace('landlord', '/w/landlord/scope'), role: 'viewer' } });
+  assert.deepEqual(viewer.map(j => j.id), ['property-onboarding']);
 });

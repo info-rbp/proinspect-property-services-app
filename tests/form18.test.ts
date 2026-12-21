@@ -63,7 +63,7 @@ test('applicant access is separate from public listing, restricted R2 is used, p
  const read=(p:string)=>readFileSync(p,'utf8');
  const server=read('apps/platform/worker/features/rental-applications.server.ts');
  const migration=read('database/migrations/0010_rental_applications.sql');
- const wrapper=read('apps/platform/wrangler.jsonc');
+ const config=JSON.parse(read('config/environment.json'));
  assert.match(server,/RESTRICTED_DOCUMENTS\.put/);
  assert.match(server,/rental_applicants/);
  assert.match(server,/access_token_hash/);
@@ -73,7 +73,8 @@ test('applicant access is separate from public listing, restricted R2 is used, p
  assert.match(migration,/IMMUTABLE/);
  assert.match(read('apps/platform/worker/features/rental-review.server.ts'),/r\.status!=='draft'/);
  assert.match(read('apps/platform/worker/features/rental-review.server.ts'),/DOCUMENT_QUARANTINED/);
- assert.equal(JSON.parse(wrapper).env.connected.vars.RENTAL_APPLICATIONS_ENABLED,'true');
+ assert.equal(config.variables.RENTAL_APPLICATIONS_ENABLED.default,'false');
+ assert.match(server,/RENTAL_APPLICATIONS_ENABLED/);
  assert.match(server,/managedApplicationListing/);
  assert.match(server,/DOCUMENT_UPLOADS_DISABLED/);
 });
@@ -102,13 +103,14 @@ test('privacy requests and erasure have explicit staff approval, retention holds
  const read=(p:string)=>readFileSync(p,'utf8');
  const privacy=read('apps/platform/worker/features/rental-privacy.server.ts');
  const scanner=read('apps/platform/worker/features/rental-malware.server.ts');
- const vars=JSON.parse(read('apps/platform/wrangler.jsonc')).env.connected.vars;
+ const config=JSON.parse(read('config/environment.json'));
  assert.match(privacy,/privacy_hold_until/);
  assert.match(privacy,/RENTAL_RETENTION_AUTOPURGE_ENABLED/);
  assert.match(privacy,/RESTRICTED_DOCUMENTS\.delete/);
  assert.match(privacy,/rental_application_purge_permits/);
  assert.match(scanner,/crypto\.subtle\.verify/);
  assert.match(scanner,/RENTAL_SCANNER_WEBHOOK_SECRET/);
- assert.equal(vars.RENTAL_APPLICATIONS_ENABLED,'true');
- assert.equal(vars.RENTAL_RETENTION_AUTOPURGE_ENABLED,'true');
+ assert.equal(config.variables.RENTAL_APPLICATIONS_ENABLED.default,'false');
+ assert.equal(config.variables.RENTAL_RETENTION_AUTOPURGE_ENABLED.default,'false');
+ assert.match(privacy,/env\.RENTAL_RETENTION_AUTOPURGE_ENABLED!=='true'/);
 });

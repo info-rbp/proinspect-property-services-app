@@ -6,25 +6,21 @@ import path from 'node:path';
 const root = process.cwd();
 const read = (rel: string) => fs.readFileSync(path.join(root, rel), 'utf8');
 
-test('signin/signup radio values are unique and preserve one-off inspection intent', () => {
-  const src = read('apps/platform/app/routes/signin.tsx');
-  assert.ok(
-    src.includes("value=\"ONB-RES-OWNER:one_off_inspection\""),
-    'one-off inspection radio should have a distinct value',
+test('entry choices are unique and preserve one-off inspection intent', async () => {
+  const { ENTRY_CHOICES, INVITATION_CHOICES, entryPath, withIntent } = await import(
+    '../packages/onboarding/entry.ts'
   );
-  assert.ok(
-    src.includes("const isOneOff = rawChoice === 'ONB-RES-OWNER:one_off_inspection';"),
-    'signin action should normalize one-off inspection choice',
-  );
-  assert.ok(
-    src.includes("intent=one_off_inspection"),
-    'signin action should append intent=one_off_inspection to returnTo',
-  );
-  const radioValues = [...src.matchAll(/name="flow"\s+value="([^"]+)"/g)].map((m) => m[1]);
+  const ids = [...ENTRY_CHOICES, ...INVITATION_CHOICES].map(choice => choice.id);
+  assert.equal(new Set(ids).size, ids.length, `duplicate entry flow ids: ${ids.join(', ')}`);
   assert.equal(
-    new Set(radioValues).size,
-    radioValues.length,
-    `duplicate flow radio values found: ${radioValues.join(', ')}`,
+    entryPath('ONB-RES-OWNER', 'routine-inspection', 'one_off_inspection'),
+    '/start?flow=ONB-RES-OWNER&service=routine-inspection&intent=one_off_inspection',
+  );
+  assert.equal(withIntent('/start', 'one_off_inspection'), '/start?intent=one_off_inspection');
+  assert.equal(withIntent('/start', 'unknown'), '/start');
+  assert.ok(
+    read('apps/platform/app/routes/start.tsx').includes("intent === 'one_off_inspection'"),
+    'start route should surface the one-off inspection intent',
   );
 });
 

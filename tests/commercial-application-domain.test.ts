@@ -248,16 +248,18 @@ test('offers cannot infer a rent period or apply a generic property’s terms', 
     readFileSync('packages/marketing/commercial-application.ts', 'utf8');
   assert.doesNotMatch(source, /111 Medina|25,200|19\.85|\$7,000|\$2,500/);
 });
-test('new commercial intake remains independent and disabled in every deployed environment', async () => {
-  const config = JSON.parse(readFileSync('apps/platform/wrangler.jsonc', 'utf8'));
-  for (const vars of [config.vars, config.env.staging.vars, config.env.connected.vars]) {
-    for (const key of [
-      'COMMERCIAL_APPLICATIONS_ENABLED',
-      'COMMERCIAL_APPLICATION_SCANNER_ENABLED',
-      'COMMERCIAL_APPLICATION_HANDOFF_ENABLED',
-    ])
-      assert.equal(vars[key], 'false');
-  }
+test('new commercial intake remains independent and disabled by default', async () => {
+  const config = JSON.parse(readFileSync('config/environment.json', 'utf8'));
+  for (const key of [
+    'COMMERCIAL_APPLICATIONS_ENABLED',
+    'COMMERCIAL_APPLICATION_SCANNER_ENABLED',
+    'COMMERCIAL_APPLICATION_HANDOFF_ENABLED',
+  ])
+    assert.equal(config.variables[key].default, 'false', key);
+  const intake = readFileSync('apps/platform/worker/features/commercial-intake.server.ts', 'utf8');
+  assert.match(intake, /COMMERCIAL_APPLICATIONS_ENABLED !== 'true'/);
+  assert.match(intake, /COMMERCIAL_APPLICATION_SCANNER_ENABLED !== 'true'/);
+  assert.match(intake, /COMMERCIAL_APPLICATION_HANDOFF_ENABLED !== 'true'/);
 });
 
 test('commercial private routes use existing application styling and stay unindexed', () => {

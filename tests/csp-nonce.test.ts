@@ -9,9 +9,8 @@ test('Worker CSP and both React SSR layers use the same per-request nonce withou
   assert.match(entry, /<ServerRouter\b[^>]*nonce=\{nonce\}/);
   assert.match(entry, /renderToReadableStream\([\s\S]*?\{ nonce, signal: request\.signal \}/);
   assert.match(worker, /script-src 'self' 'nonce-\$\{nonce\}'/);
-  assert.match(worker, /ALLOW_LEGACY_TURNSTILE/);
-  assert.match(worker, /https:\/\/www\.google\.com\/recaptcha\//);
-  assert.match(worker, /https:\/\/www\.gstatic\.com\/recaptcha\//);
+  // Turnstile is the bot-protection widget rendered by the public forms.
+  assert.match(worker, /https:\/\/challenges\.cloudflare\.com/);
   const scriptSrcMatch = worker.match(/script-src[^;]+/);
   assert.ok(scriptSrcMatch && !scriptSrcMatch[0].includes('unsafe-inline'));
   // Blanket nonce injection would trust arbitrary inline scripts. CSP protection

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,existsSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 const pageNames=['index','inclusions','getting-started','savings','sign-up','areas-and-eligibility','pricing-and-billing','subscription-terms','sample-reports','faq','contact','resources'];
 const read=(p:string)=>readFileSync(p,'utf8');
@@ -26,9 +26,10 @@ test('subscription calculator uses $50 ex GST and $55 including GST',()=>{
  assert.match(html,/<progress id="agency-bar"/);
  assert.doesNotMatch(html,/style="width:/);
 });
-test('Worker remains isolated, noindexed and contains no Stripe secret configuration',()=>{
- const config=read('apps/residential-campaign/wrangler.jsonc');
- assert.match(config,/dist\/worker\.mjs/);assert.doesNotMatch(config,/STRIPE_SECRET_KEY|STRIPE_WEBHOOK_SECRET|D1Database/);
+test('campaign has no active Worker runtime or Stripe secret configuration',()=>{
+ assert.equal(existsSync('apps/residential-campaign/wrangler.jsonc'),false);
+ const sources=pageNames.map(name=>read('apps/residential-campaign/pages/'+name+'.html')).join('\n')+read('apps/residential-campaign/build.mjs');
+ assert.doesNotMatch(sources,/STRIPE_SECRET_KEY|STRIPE_WEBHOOK_SECRET|D1Database/);
 });
 
 test('standalone Cloudflare Worker bundles twelve safe routes and passes syntax checking',()=>{

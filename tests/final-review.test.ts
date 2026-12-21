@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
 import { seal, unseal } from '../packages/auth/crypto.ts';
-// @ts-expect-error Repository tooling is plain JavaScript.
 import * as config from '../scripts/configuration.mjs';
 const {checkConfiguration,environmentManifest,secretTargets,requireRepositoryAcceptance}=config;
 import { SERVICE_SEEDS } from '../packages/service-catalogue/index.ts';

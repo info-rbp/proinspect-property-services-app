@@ -200,7 +200,7 @@ export default function WorkspaceLayout() {
         onClick={() => { setOpen(false); toggleRef.current?.focus(); }} />}
       <aside id="portal-sidebar" className={`sidebar ${open ? 'open' : ''}`} aria-label="Workspace navigation">
         <Link className="brand inverse" to="/workspaces">
-          ProInspect<span>PROPERTY OPERATIONS</span>
+          ProInspect<span>PROPERTY SERVICES</span>
         </Link>
         {open && <button ref={closeRef} type="button" className="pi-mobile-menu-close"
           onClick={() => { setOpen(false); toggleRef.current?.focus(); }}>Close menu</button>}

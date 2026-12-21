@@ -121,7 +121,7 @@ export default function SignIn() {
   return (
     <main id="main" className="auth-page">
       <Link className="brand" to="/">
-        ProInspect<span>PROPERTY OPERATIONS</span>
+        ProInspect<span>PROPERTY SERVICES</span>
       </Link>
       <div className="auth-grid">
         <section className="auth-copy">

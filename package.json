@@ -21,6 +21,7 @@
     "test:browser": "playwright test",
     "demo:rental": "node --experimental-strip-types scripts/rental-demo.mjs",
     "local:init": "node --experimental-strip-types scripts/local-init.mjs",
+    "local:db": "bash scripts/dev/local-postgres.sh",
     "catalogue:sql": "node --experimental-strip-types scripts/catalogue-sql.mjs",
     "check": "pnpm handbook:check && pnpm test:inventory && pnpm typecheck && pnpm test && pnpm test:schema && pnpm build",
     "format": "prettier --write . --ignore-unknown",

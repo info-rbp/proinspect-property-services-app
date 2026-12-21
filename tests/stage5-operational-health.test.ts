@@ -18,15 +18,12 @@ test('Stage 5 aggregate health is privacy-safe, does not include event records a
  assert.ok(!JSON.stringify(values).includes('payload'));
  assert.throws(()=>projectOperationalSignals([{code:'untrusted_synthetic',label:'Leak',count:1,enabled:true}]));
 });
-test('production observability has query redaction and sampled logs/traces',()=>{
- const cfg=JSON.parse(readFileSync('apps/platform/wrangler.jsonc','utf8'));
- for(const o of [cfg.observability,cfg.env.connected.observability]){
-  assert.equal(o.redact_query_string,true);
-  assert.equal(o.enabled,true);
-  assert.equal(o.logs.enabled,true);
-  assert.equal(o.logs.invocation_logs,false);
-  assert.ok(o.logs.head_sampling_rate>0&&o.logs.head_sampling_rate<=0.25);
-  assert.equal(o.traces.enabled,true);
-  assert.ok(o.traces.head_sampling_rate>0&&o.traces.head_sampling_rate<=0.05);
- }
+test('production observability is structured and never logs request URLs',()=>{
+ const server=readFileSync('apps/platform/node/server.mjs','utf8');
+ const logLine=server.split('\n').find(line=>line.includes("event: 'foundation.request'"));
+ assert.ok(logLine,'request logging statement expected');
+ assert.match(logLine!,/status: res\.statusCode/);
+ assert.match(logLine!,/duration_ms: Date\.now\(\) - started/);
+ // Query strings can carry tokens, so the access log records status and timing only.
+ assert.doesNotMatch(logLine!,/req\.url|request\.url|url\.search|query/i);
 });

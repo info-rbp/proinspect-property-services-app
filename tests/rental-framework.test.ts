@@ -32,7 +32,8 @@ test('reference checks are consent-gated and require evidence',()=>{
  assert.match(migration,/rental_reference_check_applicant_guard/);
  assert.match(migration,/rental_reference_check_immutable_delete/);
  assert.match(read('apps/platform/worker/features/rental-privacy.server.ts'),/DELETE FROM rental_application_reference_checks/);
- assert.equal(JSON.parse(read('apps/platform/wrangler.jsonc')).env.connected.vars.RENTAL_APPLICATIONS_ENABLED,'true');
+ assert.equal(JSON.parse(read('config/environment.json')).variables.RENTAL_APPLICATIONS_ENABLED.default,'false');
+ assert.match(read('apps/platform/worker/features/rental-applications.server.ts'),/env\.RENTAL_APPLICATIONS_ENABLED==='true'/);
 });
 test('only independently allowed HTTPS endpoints can receive applicant information',()=>{
  assert.equal(checkedHttpsEndpoint('http://script.google.com/macro','script.google.com'),null);
