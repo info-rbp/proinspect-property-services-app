@@ -64,6 +64,8 @@ jobs:
         run: pnpm check
       - name: Exercise actual Worker, D1, R2 and scheduling APIs
         run: pnpm test:integration
+      - name: Build standalone marketing Worker for Wrangler validation
+        run: pnpm --dir apps/marketing build
       - name: Wrangler upload dry-run for both applications
         run: |
           pnpm --dir apps/marketing exec wrangler deploy --dry-run
