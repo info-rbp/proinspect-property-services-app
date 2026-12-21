@@ -88,7 +88,7 @@ export default function Contact() {
     <header style={{display:'grid',gap:'.65rem',maxWidth:'58ch'}}>
       <p className="eyebrow" style={{margin:0}}>Property enquiry</p>
       <h2 id="contact-form-heading" style={{margin:0}}>Tell us what you need</h2>
-      <p style={{margin:0}}>Include the suburb if you know it, the service you’re asking about and what you’d like help with.</p>
+      <p style={{margin:0}}>Tell us what you’d like help with and include any relevant details.</p>
     </header>
     {!settings.ready&&<p className="notice warning" role="status" style={{marginBlock:'1.25rem 0'}}>This preview can’t send enquiries. Use sample details only, or <a href="mailto:info@proinspect.systems">email ProInspect</a> for a real enquiry.</p>}
     <Form method="post" reloadDocument className="form" aria-label="Property enquiry" style={{gap:'1.75rem'}}>
@@ -107,11 +107,6 @@ export default function Contact() {
         <legend style={{fontSize:'1.125rem',fontWeight:700,padding:0,marginBlockEnd:'.75rem'}}>About your enquiry</legend>
         <div style={{display:'grid',gap:'1rem',minWidth:0}}>
           <Field label="What would you like to discuss?" name="category"><select name="category" defaultValue={settings.serviceId?'service':settings.requestedTopic.startsWith('co-living')?'co-living':settings.requestedTopic==='roomshare'?'roomshare':settings.requestedTopic==='subscription'?'subscription':settings.requestedTopic==='maintenance'?'maintenance':'portfolio'}><option value="service">A one-off property service</option><option value="portfolio">Support for a property portfolio</option><option value="residential">Residential support</option><option value="co-living">Co-Living support</option><option value="roomshare">RoomShare support</option><option value="maintenance">Maintenance or property care</option><option value="subscription">Subscription enquiry</option><option value="other">Something else</option></select></Field>
-          <div style={{minWidth:0}}><Field label="Service (optional)" name="serviceId"><select name="serviceId" defaultValue={settings.serviceId}><option value="">Help me choose</option>{SERVICES.filter(s=>s.sectors.includes('residential')).map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></Field>{error('serviceId')}</div>
-          <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit, minmax(min(100%, 14rem), 1fr))',gap:'1rem',alignItems:'start'}}>
-            <Field label="Suburb or locality (optional)" name="suburb"><input name="suburb" maxLength={100} autoComplete="address-level2"/></Field>
-            <div style={{minWidth:0}}><Field label="Postcode (optional)" name="postcode"><input name="postcode" inputMode="numeric" pattern="[0-9]{4}" maxLength={4} autoComplete="postal-code" {...field('postcode')}/></Field>{error('postcode')}</div>
-          </div>
           <div style={{minWidth:0}}><Field label="How can ProInspect help?" name="message" help="Use general property information only. Do not include keys, access codes, confidential evidence or sensitive tenant information."><textarea name="message" required minLength={15} maxLength={4000} rows={5} defaultValue={settings.initialMessage} {...field('message')}/></Field>{error('message')}</div>
         </div>
       </fieldset>

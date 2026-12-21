@@ -33,7 +33,8 @@ test('legacy public routes and secure contact flow remain available',async({requ
   const response=await request.get(path);expect(response.status(),path).toBe(200);
  }
  await page.goto('/contact?service=routine-inspection');
- await expect(page.getByLabel('Service (optional)')).toHaveValue('routine-inspection');
+ await expect(page.getByLabel('What would you like to discuss?')).toHaveValue('service');
+ await expect(page.locator('form [name="serviceId"], form [name="suburb"], form [name="postcode"]')).toHaveCount(0);
  const sitemap=await request.get('/sitemap.xml');expect(sitemap.status()).toBe(200);
  const robots=await request.get('/robots.txt');expect(robots.status()).toBe(200);
 });

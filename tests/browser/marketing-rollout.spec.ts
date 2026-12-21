@@ -56,7 +56,8 @@ test('marketing contact form preserves scoped service request and signed submiss
   await page.goto('/contact?service=routine-inspection');
   await expect(page.getByRole('heading', { name: 'How can we help with your property?' })).toBeVisible();
   await expect(page.getByRole('form', { name: 'Property enquiry' })).toBeVisible();
-  await expect(page.getByLabel('Service (optional)')).toHaveValue('routine-inspection');
+  await expect(page.getByLabel('What would you like to discuss?')).toHaveValue('service');
+  await expect(page.locator('form [name="serviceId"], form [name="suburb"], form [name="postcode"]')).toHaveCount(0);
   await expect(page.getByRole('checkbox', { name: /agree to ProInspect/i })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Privacy information' })).toHaveAttribute('href', '/privacy');
 });
