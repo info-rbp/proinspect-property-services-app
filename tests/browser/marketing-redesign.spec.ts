@@ -21,8 +21,8 @@ test('public header and footer expose the rebuild navigation at desktop width',a
  await expect(page.locator('.mkt-site-header a[href="/book"]')).toHaveCount(0);
  await expect(page.locator('.mkt-header-actions > a[href="/contact"]')).toHaveCount(0);
  const footer=page.getByRole('navigation',{name:'Footer navigation'});
- await expect(footer.getByRole('link')).toHaveCount(18);
- for(const [name,href] of [['Help Centre','/help-centre'],['About Us','/about'],['Contact Us','/contact']])
+ await expect(footer.getByRole('link')).toHaveText(['Privacy','Terms','Help Centre','Contact Us']);
+ for(const [name,href] of [['Privacy','/privacy'],['Terms','/terms'],['Help Centre','/help-centre'],['Contact Us','/contact']])
   await expect(footer.getByRole('link',{name,exact:true})).toHaveAttribute('href',href);
  await expect(page.locator('.mkt-footer-bottom a')).toHaveCount(0);
 });

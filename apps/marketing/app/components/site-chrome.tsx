@@ -119,23 +119,9 @@ export function MarketingFooter(_props: { appOrigin?: string } = {}) {
             </p>
           </div>
           <nav className="pi-footer-actions" aria-label="Footer navigation">
-            <Link to="/residential">Residential</Link>
-            <Link to="/commercial">Commercial</Link>
-            <Link to="/co-spaces">Co-Spaces</Link>
-            <Link to="/co-living">Co-Living</Link>
-            <Link to="/roomshare">RoomShare</Link>
-            <Link to="/maintenance">Maintenance</Link>
-            <Link to="/construction">Construction</Link>
-            <Link to="/leasing">Leasing</Link>
-            <Link to="/subscriptions">Managed Solutions</Link>
-            <Link to="/tenants">Tenants</Link>
-            <Link to="/resources">Resources</Link>
-            <Link to="/example-reports">Example Reports</Link>
             <Link to="/privacy">Privacy</Link>
             <Link to="/terms">Terms</Link>
-            <Link to="/subscription-terms">Subscription terms</Link>
             <Link to="/help-centre">Help Centre</Link>
-            <Link to="/about">About Us</Link>
             <Link to="/contact">Contact Us</Link>
           </nav>
         </div>

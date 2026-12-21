@@ -63,7 +63,7 @@ test('logo returns home and all service overviews have working images, FAQs and 
   expect(errors).toEqual([]);
 });
 
-test('new pages reflow at narrow sizes and include canonical metadata and tenant navigation', async ({
+test('new pages reflow at narrow sizes and include canonical metadata and help navigation', async ({
   page,
   request,
 }) => {
@@ -119,8 +119,8 @@ test('new pages reflow at narrow sizes and include canonical metadata and tenant
   await expect(
     page
       .getByRole('navigation', { name: 'Footer navigation' })
-      .getByRole('link', { name: 'Tenants' }),
-  ).toHaveAttribute('href', '/tenants');
+      .getByRole('link', { name: 'Help Centre' }),
+  ).toHaveAttribute('href', '/help-centre');
 });
 
 test('all eight primary pages share the responsive landing pattern', async ({ page }) => {

@@ -43,15 +43,11 @@ test('new editorial landings remain excluded from indexing until reviewed', () =
     assert.equal(shouldIndexPublicPage(path,'https://proinspect.systems','production'),false);
 });
 
-test('footer retains company details and links to all primary, supporting and legal destinations', () => {
+test('footer retains company details and only the four requested navigation links', () => {
   const chrome=readFileSync('apps/marketing/app/components/site-chrome.tsx','utf8').split('export function MarketingFooter')[1];
   assert.ok(chrome);
   const footerLinks=Array.from(chrome.matchAll(/<Link\b[^>]*\bto="([^"]+)"[^>]*>/g),match=>match[1]);
-  assert.deepEqual(footerLinks,[
-    '/','/residential','/commercial','/co-spaces','/co-living','/roomshare','/maintenance','/construction',
-    '/leasing','/subscriptions','/tenants','/resources','/example-reports','/privacy','/terms',
-    '/subscription-terms','/help-centre','/about','/contact',
-  ]);
+  assert.deepEqual(footerLinks,['/','/privacy','/terms','/help-centre','/contact']);
   assert.match(chrome,/aria-label="Footer navigation"/);
   assert.match(chrome,/ABN 52 703 550 609/);
   assert.match(chrome,/ACN 703 550 609/);
