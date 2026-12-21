@@ -1,3 +1,4 @@
+import {seedRentalProperty} from '../fixtures/rental-property.mjs';
 /** Synthetic production-mode acceptance. Local D1/R2/mail only; no real providers. */
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
@@ -32,11 +33,22 @@ async function scanner(request){
 }
 
 mkdirSync('artifacts',{recursive:true});
-await build({entryPoints:['tests/runtime/rental-journey-entry.ts'],outfile:'artifacts/managed-intake-worker.mjs',bundle:true,format:'esm',platform:'browser',target:'es2022',external:['cloudflare:workers','node:crypto']});
+// Opt in after building the platform. Keep the test endpoints exclusive to this isolated worker.
+const browserMode=process.argv.includes('--browser');
+const workerPath=browserMode?'artifacts/rental-browser-'+(documentsMode?'scanned':temporaryMode?'temporary':'details')+'.mjs':'artifacts/managed-intake-worker.mjs';
+const entry=browserMode?{stdin:{resolveDir:process.cwd(),contents:`
+ import app from './apps/platform/build/server/index.js';
+ import test from './tests/runtime/rental-journey-entry.ts';
+ export default {fetch(request,...args){
+  const worker=new URL(request.url).pathname.startsWith('/__test/')?test:app;
+  return worker.fetch(request,...args);
+ }};
+`}}:{entryPoints:['tests/runtime/rental-journey-entry.ts']};
+await build({...entry,outfile:workerPath,bundle:true,format:'esm',platform:'browser',target:'es2022',external:['cloudflare:workers','node:crypto']});
 const key=randomBytes(32).toString('base64'),source='a'.repeat(40),stamp=new Date().toISOString();
 const policyHash=createHash('sha256').update(JSON.stringify(MANAGED_RENTAL_POLICY)).digest('hex');
 const report={synthetic:true,productionDataAccessed:false,liveEmailSent:false,checks:[],status:'FAIL'};
-const mf=new Miniflare({serviceBindings:documentsMode?{PRIVATE_DOCUMENT_SCANNER:scanner}:{},modules:true,scriptPath:'artifacts/managed-intake-worker.mjs',compatibilityDate:'2026-07-01',compatibilityFlags:['nodejs_compat'],
+const mf=new Miniflare({serviceBindings:documentsMode?{PRIVATE_DOCUMENT_SCANNER:scanner}:{},modules:[{type:'ESModule',path:workerPath}],compatibilityDate:'2026-07-01',compatibilityFlags:['nodejs_compat'],
  d1Databases:{DB:'isolated-managed-intake'},r2Buckets:{DOCUMENTS:'isolated-managed-documents',RESTRICTED_DOCUMENTS:'isolated-managed-restricted'},
  bindings:{APP_ENV:'production',APP_ORIGIN:'http://localhost',BUILD_SHA:source,ISOLATED_MANAGED_INTAKE:'true',DATA_ENCRYPTION_KEY:key,EMAIL_PROVIDER:temporaryMode?'resend':'local',RESEND_API_KEY:'synthetic-not-a-provider-key',EMAIL_FROM:'synthetic@example.invalid',RENTAL_APPLICATIONS_ENABLED:'true',RENTAL_RETENTION_AUTOPURGE_ENABLED:'true',RENTAL_SCANNER_ENABLED:'false',RENTAL_SCANNER_WEBHOOK_SECRET:'synthetic-legacy-scanner-secret-not-production',RENTAL_APPS_SCRIPT_ENABLED:'false',OPERATIONS_EMAIL:'operations@example.invalid',ALLOW_LEGACY_TURNSTILE:'true',MARKETING_TURNSTILE_SITE_KEY:'synthetic-site',MARKETING_TURNSTILE_SECRET_KEY:'synthetic-turnstile-secret'},
  outboundService:async request=>{
@@ -54,13 +66,7 @@ async function call(path,body,expected=200){
 let token,applicationId;
 try{
  for(const sql of JSON.parse(execFileSync('python3',['scripts/schema-statements.py'],{encoding:'utf8'})))await db.prepare(sql).run();
- await run("INSERT INTO users(id,email,active,verified_at,created_at) VALUES('usr_rental_synthetic_admin','admin@example.invalid',1,?,?)",stamp,stamp);
- await run("INSERT INTO staff_profiles(user_id,role,active) VALUES('usr_rental_synthetic_admin','administrator',1)");
- await run("INSERT INTO clients(id,name,client_type,status,created_at) VALUES('cli_managed_synthetic','Synthetic owner','landlord','active',?)",stamp);
- await run("INSERT INTO properties(id,address,suburb,state,postcode,address_key,sector,created_at) VALUES('prop_managed_synthetic','1 Fictional Avenue','Perth','WA','6000','managed-synthetic','residential',?)",stamp);
- await run("INSERT INTO client_property_links(id,client_id,property_id,role,starts_at) VALUES('link_managed_synthetic','cli_managed_synthetic','prop_managed_synthetic','landlord',?)",stamp);
- await run("INSERT INTO leasing_listings(id,property_id,instructed_by_client_id,kind,slug,title,description,display_address,suburb,postcode,agent_name,agent_role,created_by,status,application_mode,application_authority_reference,created_at,updated_at) VALUES('lst_managed_synthetic','prop_managed_synthetic','cli_managed_synthetic','residential','managed-synthetic','Synthetic managed property','Fictional property used only for an isolated application test.','1 Fictional Avenue','Perth','6000','Private Synthetic Landlord','landlord','usr_rental_synthetic_admin','published','proinspect','SYNTHETIC-OWNER-INSTRUCTION',?,?)",stamp,stamp);
- await run("INSERT INTO leasing_photos(id,listing_id,object_key,content_type,size,alt_text,created_at) VALUES('photo_managed_synthetic','lst_managed_synthetic','synthetic/managed-photo','image/jpeg',1,'Synthetic property photograph',?)",stamp);
+ await seedRentalProperty(mf,stamp);
  if(temporaryMode)await run("UPDATE leasing_listings SET application_recipient_email='landlord@example.invalid',tenancy_database_notice_mode='not_used' WHERE id='lst_managed_synthetic'");
  await check('a flag alone cannot enable intake or publish a privacy policy',async()=>{
   const state=await call('/__test/release-state');assert.equal(state.rental,false);assert.equal(state.privacy,null);
@@ -91,11 +97,16 @@ try{
  });
  await check('managed intake creates a private application with a 14-day draft deadline',async()=>{
   const page=await call('/__test/start-page?slug=managed-synthetic');
+  assert.equal(page.listing.advertisement.price_cents,65000);
+  assert.equal(page.listing.advertisement.cover_id,'photo_managed_synthetic');
   assert.equal(page.detailsOnly,!documentsMode&&!temporaryMode);assert.equal(page.collectionNotice.recipient,'ProInspect Property Services Pty Ltd');
   assert.deepEqual(page.collectionNotice.retention,{draft:14,submitted:90,withdrawn:30});
   await call('/__test/start',{listingId:'lst_managed_synthetic',name:'Fictional Applicant',email:'applicant@example.invalid',consent:true,turnstile:'synthetic-token'});
   const row=await first("SELECT id,envelope FROM outbox_events WHERE kind='rental.application.started'");
   token=new URL((await unseal(key,'outbox:'+row.id,row.envelope)).href).pathname.split('/').pop();
+  const opened=await call('/__test/page',{token});
+  assert.deepEqual(opened.property,page.listing);
+  assert.doesNotMatch(JSON.stringify(opened.property),/Private unit|synthetic\/managed-photo|@|cli_managed/);
   const app=await first("SELECT id,retained_until FROM rental_applications");applicationId=app.id;
   assert(Math.abs(Date.parse(app.retained_until)-Date.now()-14*86400000)<10000);
  });
@@ -162,9 +173,11 @@ try{
   scannerMode='valid';await run('UPDATE rental_document_scan_jobs SET next_attempt_at=?',stamp);await call('/__test/scan-dispatch',{});
   const clean=await first('SELECT scan_status,review_status,reviewed_by FROM rental_application_documents WHERE id=?',doc.id);
   assert.equal(clean.scan_status,'clean');assert.equal(clean.review_status,'quarantined');assert.equal(clean.reviewed_by,null,'No human reviewer is fabricated');
+  assert.equal((await call('/__test/page',{token})).documentsReady,true,'Clean managed files can proceed to staff review after submission');
   await upload('%PDF-1.4 SYNTHETIC-UNSAFE-FIXTURE');await call('/__test/scan-dispatch',{});
   const unsafe=await first("SELECT id,scan_status,review_status FROM rental_application_documents WHERE scan_status='unsafe'");
   assert.equal(unsafe.review_status,'rejected');
+  assert.equal((await call('/__test/page',{token})).documentsReady,false,'Unsafe files must also block submission in the wizard');
   const page=await call('/__test/page',{token});await call('/__test/complete',{token,version:page.version});
   assert.equal((await call('/__test/submit',{token},409)).code,'DOCUMENTS_NOT_READY');
   await call('/__test/delete-document',{token,documentId:unsafe.id});
@@ -247,6 +260,14 @@ try{
   assert.equal((await call('/__test/listing-ready?slug=managed-synthetic')).ready,false,'External management closes the property-page native application link too');
   await call('/__test/start',{listingId:'lst_managed_synthetic',name:'Blocked Applicant',email:'blocked@example.invalid',consent:true,turnstile:'synthetic-token'},404);
   assert.equal((await first('SELECT COUNT(*) AS n FROM rental_applications')).n,0);
+ });
+ if(browserMode)await check('private wizard saves, resumes and submits in Chromium',async()=>{
+  const {runRentalBrowser}=await import('./rental-browser.mjs');
+  await call('/__test/management-tag',{listingId:'lst_managed_synthetic',input:{provider:'proinspect',reference:'SYNTHETIC-BROWSER',version:2}});
+  await call('/__test/start',{listingId:'lst_managed_synthetic',name:'Browser Applicant',email:'browser@example.invalid',consent:true,turnstile:'synthetic-token'});
+  const row=await first("SELECT id,envelope FROM outbox_events WHERE kind='rental.application.started' ORDER BY created_at DESC LIMIT 1");
+  const url=(await unseal(key,'outbox:'+row.id,row.envelope)).href;
+  await runRentalBrowser({mf,call,token:new URL(url).pathname.split('/').pop(),documentsMode,temporaryMode});
  });
  report.status='PASS';
 }catch(error){report.error=String(error?.stack??error);console.error(report.error);process.exitCode=1;}

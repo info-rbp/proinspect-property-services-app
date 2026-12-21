@@ -1,7 +1,8 @@
+import {RentalPropertyCard} from '../components/rental-property-card';
 import {LegalAcceptance} from '../../../platform/app/components/LegalAcceptance';
 import {boundedScanBody} from '../../../../packages/marketing/private-scan';
-import { useState } from 'react';
-import { Form, Link, redirect, data, useLoaderData, useActionData, useSearchParams,
+import { Fragment, useEffect, useRef, useState } from 'react';
+import { Form, Link, redirect, data, useLoaderData, useActionData, useSearchParams, useNavigation, useBlocker,
  type LoaderFunctionArgs, type ActionFunctionArgs } from 'react-router';
 import { runtimeContext } from '../../../../packages/database/context';
 import { AppError, type Env } from '../../../../packages/database/types';
@@ -50,6 +51,7 @@ export async function action({context,params,request}:ActionFunctionArgs){
    if(section==='rental')values.additionalHistory=String(form.get('additionalHistory')??'[]');
    if(section==='references')values.additionalReferences=String(form.get('additionalReferences')??'[]');
    await saveRentalSection(env,token,section,values,Number(form.get('version')));
+   if(form.get('pause')==='yes')return data({saved:true},{headers:privateHeaders});
    const index=FORM18_STEPS.findIndex(x=>x.id===section);
    return redirect(target(FORM18_STEPS[Math.min(index+1,FORM18_STEPS.length-1)].id));
   }
@@ -140,25 +142,26 @@ function Fields({section,answers,primary,detailsOnly=false}: {section:AnswerStep
   if(section==='employment'&&field.key==='selfEmploymentEvidence'&&employment!=='Self-employed')return null;
   const wide=field.kind==='textarea'||field.key.toLowerCase().includes('address')||field.key==='fullName';
   const value=answers[field.key]??'';
-  const required=Boolean(field.required||(primary&&['totalOccupants','petsProposed'].includes(field.key)));
-  return <div className={'rental-field'+(wide?' wide':'')} key={field.key}>
-   {field.section&&<h3 className="rental-field-group-title">{field.section}</h3>}
+  const required=Boolean(field.required||['petDetails','noHistoryReason','previousAddress','rentPaidTo','occupation','employer'].includes(field.key)||(primary&&['totalOccupants','petsProposed'].includes(field.key)));
+  return <Fragment key={field.key}>
+   {field.section&&<h3 className="rental-field-group-title">{field.key==='preferredStartDate'?'Rental preferences & household':field.section}</h3>}
+   <div className={'rental-field'+(wide?' wide':'')}>
    <label htmlFor={'form18-'+field.key}>{field.label}{required&&<span aria-label="required"> *</span>}</label>
    {field.kind==='select'?<select id={'form18-'+field.key} name={field.key}
       defaultValue={value} required={required}
       onChange={field.key==='hasRentalHistory'?e=>setRental(e.target.value):field.key==='employmentType'?e=>setEmployment(e.target.value):field.key==='petsProposed'?e=>setPets(e.target.value):undefined}>
        <option value="">Please select</option>{field.options?.map(o=><option value={o} key={o}>{o}</option>)}
      </select>:
-    field.kind==='textarea'?<textarea id={'form18-'+field.key} name={field.key} rows={3} maxLength={700} defaultValue={value}/>:
+    field.kind==='textarea'?<textarea id={'form18-'+field.key} name={field.key} rows={3} required={required} maxLength={700} defaultValue={value}/>:
     <input id={'form18-'+field.key} name={field.key} type={field.kind??'text'}
      min={field.key==='totalOccupants'?'1':field.kind==='number'?'0':undefined} step={field.key==='totalOccupants'?'1':field.kind==='number'?'0.01':undefined}
      max={field.kind==='date'&&field.key==='dateOfBirth'?new Date().toISOString().slice(0,10):undefined}
      defaultValue={value} maxLength={700} required={required} readOnly={field.key==='email'} autoComplete="off"/>}
    {field.hint&&<small>{field.hint}</small>}
-  </div>;
+  </div></Fragment>;
  })}
  {section==='rental'&&rental==='Yes'&&<Repeater name="additionalHistory" encoded={answers.additionalHistory}/>}
- {section==='references'&&<><p className="rental-muted">Personal referees, next of kin and emergency contacts are optional where not necessary. Tell nominated contacts why you have supplied their details. Listing a person is not permission to contact them; the separate declaration controls reference checks.</p><Repeater name="additionalReferences" encoded={answers.additionalReferences}/></>}
+ {section==='references'&&<><p className="rental-muted">{detailsOnly?'Personal referees are optional.':'Personal referees, next of kin and emergency contacts are optional where not necessary.'} Tell nominated contacts why you have supplied their details. Listing a person is not permission to contact them; the separate declaration controls reference checks.</p><Repeater name="additionalReferences" encoded={answers.additionalReferences}/></>}
  </div>;
 }
 function Repeater({name,encoded}:{name:keyof typeof REPEATER_FIELDS;encoded?:string}){
@@ -184,7 +187,7 @@ function RepeaterReview({answers,section}:{answers:Record<string,string>;section
 function Household({people,editable}:{
  people:{ordinal:number;name:string;maskedEmail:string;state:string}[];editable:boolean
 }){
- return <section className="rental-household-section"><h3>Household applicants</h3>
+ return <section id="household" className="rental-household-section"><h3>Household applicants</h3>
   <p className="rental-muted">Each adult applicant completes their own private form. Applicants cannot read each other's confidential answers or documents.</p>
   <div className="rental-household">{people.map(p=><div className="rental-household-card" key={p.ordinal}><div>
    <strong>{p.ordinal===1?'Primary applicant':'Applicant '+p.ordinal} — {p.name}</strong>
@@ -212,10 +215,10 @@ function TemporaryDocuments({docs,editable}:{docs:any[];editable:boolean}){
  </Form>}
  <h3>Your supporting documents ({docs.length})</h3><p>You can submit your application while staff review the evidence. Uploading does not automatically send a file to the landlord.</p>
  <ul className="rental-document-list">{docs.map(doc=><li key={doc.id}><div><strong>{doc.filename}</strong><small>{!doc.stored_at?'Upload not finished':doc.state==='quarantined'?'Awaiting manual antivirus review':doc.state==='approved'?'Manual security review recorded':doc.state==='rejected'?'Not approved for sharing':'Removal in progress'} · {(doc.size_bytes/1048576).toFixed(2)} MB</small></div>{editable&&<Form method="post"><input name="intent" type="hidden" value="delete-document"/><input name="documentId" type="hidden" value={doc.id}/><button className="rental-inline-button">Remove file</button></Form>}</li>)}</ul>
- <Link className="button" to="?step=review">Review my application →</Link></>;
+ </>;
 }
 function Documents({docs,editable,uploadsEnabled=true}: {docs:any[];editable:boolean;uploadsEnabled?:boolean}){
- if(!uploadsEnabled)return <div className="rental-section-note"><h3>No documents are needed to submit this application</h3><p>Complete the application details and continue to your declaration. Identity-document and other file uploads are currently disabled. ProInspect will explain any necessary evidence request and its secure handling arrangements separately. Do not email identity documents.</p><Link className="button secondary" to="?step=review">Continue to review and declare</Link></div>;
+ if(!uploadsEnabled)return <div className="rental-section-note"><h3>No documents are needed to submit this application</h3><p>Complete the application details and continue to your declaration. Identity-document and other file uploads are currently disabled. ProInspect will explain any necessary evidence request and its secure handling arrangements separately. Do not email identity documents.</p></div>;
  return <><div className="rental-section-note">Documents are stored privately. Files are checked by our private malware scanner before submission and are never shared through public pages or ordinary email attachments. Upload only requested evidence. Redact account numbers, identity numbers and unrelated sensitive details. Staff review takes place after you submit.</div>
  {editable&&<Form method="post" encType="multipart/form-data" className="rental-form">
   <input type="hidden" name="intent" value="upload"/>
@@ -232,7 +235,7 @@ function Documents({docs,editable,uploadsEnabled=true}: {docs:any[];editable:boo
  {docs.length===0?<p className="rental-muted">No documents uploaded. You can continue unless the authorised leasing representative specifically requests supporting evidence.</p>:
  <ul className="rental-document-list">{docs.map((doc:any)=><li key={doc.id}><div><strong>{doc.filename}</strong><small>{doc.category.replaceAll('_',' ')} · {(doc.size_bytes/1048576).toFixed(2)} MB · {doc.scan_status==='pending'?'Security scan pending':doc.scan_status==='clean'?'Security check passed — staff review follows submission':doc.scan_status==='unsafe'?'Unsafe file — remove and replace':'Security check failed — remove and retry'}</small></div>
  {editable&&<Form method="post"><input type="hidden" name="intent" value="delete-document"/><input type="hidden" name="documentId" value={doc.id}/><button className="rental-inline-button" type="submit">Remove file</button></Form>}</li>)}</ul>}
- {editable&&<div className="rental-actions"><Link to="?step=references">← Back to references</Link><Link className="button" to="?step=review">Review my application →</Link></div>}
+
  </>;
 }
 function Review({page,editable}:{page:any;editable:boolean}){
@@ -243,6 +246,7 @@ function Review({page,editable}:{page:any;editable:boolean}){
  const submitted=['submitted','ready_for_handoff','forwarded','decision_recorded'].includes(page.status);
  const withdrawn=page.status==='withdrawn';
  return <>
+  {submitted&&<div role="status" className="rental-success"><h2>Application received</h2><p>Reference: <strong>{page.reference}</strong></p><p>Your application was submitted for administrative handling by ProInspect. The landlord or authorised leasing representative makes the tenancy decision. This is not an offer of tenancy.</p></div>}
   {withdrawn&&<div role="status" className="rental-success"><h2>Application withdrawn</h2><p>The application is closed. You may still request access, correction or erasure of retained information below.</p></div>}
   {page.moreInformation&&<div className="rental-notice" role="status"><h3>More information requested</h3><p>{page.moreInformation.instructions}</p><p>Update the relevant section, then review and complete your declaration again.</p></div>}
   <div className="rental-section-note">Review your answers below. Only your own personal details appear here. Your co-applicants' confidential answers are not displayed to you.</div>
@@ -252,6 +256,7 @@ function Review({page,editable}:{page:any;editable:boolean}){
     <RepeaterReview section={step} answers={answers[step]??{}}/>
     {editable&&<Link to={'?step='+step}>Edit this section →</Link>}
    </details>)}</div>
+  {page.uploadsEnabled&&<Link className="rental-files-link" to="?step=documents">Supporting documents ({page.temporaryUploads?page.temporaryDocuments.length:page.documents.length}) →</Link>}
   {page.role==='primary'&&<Household people={page.household} editable={editable&&page.status==='draft'}/>}
   {occupancyConflicts&&<p className="notice warning">The stated number of occupants must include all adult applicants.</p>}
   <section className="rental-notice"><h3>Information for applicants</h3>
@@ -278,10 +283,11 @@ function Review({page,editable}:{page:any;editable:boolean}){
   </Form>}
   {page.role==='primary'&&page.state==='complete'&&page.noticeMatches&&editable&&<div className="rental-form"><h3>Submit household application</h3>
    <p className="rental-muted">Every included applicant must complete their own declaration before final submission.</p>
-   <Form method="post"><input type="hidden" name="intent" value="submit"/><button type="submit" className="button rental-full-button" disabled={pending||page.documents.some((d:any)=>d.scan_status!=='clean'||d.review_status!=='released')}>{pending?'Waiting for additional applicants':'Submit application securely →'}</button></Form>
+   {!page.documentsReady&&<p role="status"><Link to="?step=documents">Check supporting documents</Link> before submitting.</p>}
+   <Form method="post"><input type="hidden" name="intent" value="submit" /><button type="submit" className="button rental-full-button" disabled={pending||!page.documentsReady}>{pending?'Waiting for additional applicants':'Submit application securely →'}</button></Form>
   </div>}
   {page.role!=='primary'&&page.state==='complete'&&editable&&<p className="rental-success">Your section is complete. The primary applicant will submit the household application when everyone is ready.</p>}
-  {submitted&&<div role="status" className="rental-success"><h2>Application received</h2><p>Reference: <strong>{page.reference}</strong></p><p>Your application was submitted for administrative handling by ProInspect. The landlord or authorised leasing representative makes the tenancy decision. This is not an offer of tenancy.</p></div>}
+
   <section className="rental-notice"><h3>Privacy, access and corrections</h3>
    {editable&&<Form method="post" className="rental-form"><input name="intent" type="hidden" value="change-email"/><input name="version" type="hidden" value={page.version}/><label>Correct your private email address<input name="newEmail" type="email" required maxLength={254}/></label><p>Your old links will stop working. Open the new email link to continue and declare again.</p><button className="button secondary">Send a new private link</button></Form>}
    <p>You can request access to your personal information, ask for a correction or request erasure. A privacy request is reviewed before any retained record is removed; legal or operational obligations may affect what can be deleted.</p>
@@ -295,44 +301,163 @@ function Review({page,editable}:{page:any;editable:boolean}){
     <button type="submit" className="button secondary">Send privacy request</button>
    </Form>
   </section>
-  {page.role==='primary'&&editable&&<div className="rental-actions"><Link to="?step=documents">← Supporting documents</Link></div>}{!['withdrawn','decision_recorded'].includes(page.status)&&<div className="rental-actions"><Form method="post"><input name="intent" value="withdraw" type="hidden"/><button type="submit" className="rental-inline-button">{page.role==='primary'?'Withdraw this application':'Withdraw my participation and stop household processing'}</button></Form></div>}
+  {editable&&<div className="rental-actions"><Link to="?step=documents">← Supporting documents</Link></div>}{!['withdrawn','decision_recorded'].includes(page.status)&&<div className="rental-actions"><Form method="post"><input name="intent" value="withdraw" type="hidden"/><button type="submit" className="rental-inline-button">{page.role==='primary'?'Withdraw this application':'Withdraw my participation and stop household processing'}</button></Form></div>}
  </>;
 }
 function Entry({label,value}:{label:string;value:string}){return <><dt>{label}</dt><dd>{value}</dd></>;}
-export default function RentalApplication(){
- const page=useLoaderData<typeof loader>() as any;
- const result=useActionData<typeof action>() as {error?:string}|undefined;
- const [params]=useSearchParams();
- const selected=params.get('step') as Form18Step;
- const step=FORM18_STEPS.some(s=>s.id===selected)?selected:'identity';
- const index=FORM18_STEPS.findIndex(s=>s.id===step);
- const editable=page.intakeEnabled&&['draft','information_requested'].includes(page.status);
- const stepDef=FORM18_STEPS[index];
- const percent=Math.round((index+1)/FORM18_STEPS.length*100);
- return <div className="rental-shell"><div className="site-container">
-  <nav className="rental-breadcrumb" aria-label="Breadcrumb"><Link to="/properties-for-lease">Properties for lease</Link> <span aria-hidden="true"> / </span><span>Private application</span></nav>
-  <div className="rental-progress-header"><div><p className="eyebrow">Residential application · {page.reference}</p><h1>Complete your application</h1><p className="rental-muted">{page.property.title} · {page.property.address} · {page.property.agentName}</p></div>
-   <div><span className="rental-state">{page.status.replaceAll('_',' ')}</span></div></div>
-  <div className="rental-workspace">
-   <aside className="rental-rail" aria-label="Application progress"><div className="rental-progress-label">Step {index+1} of {FORM18_STEPS.length}</div><div className="rental-progress-bar"><div style={{width:percent+'%'}}/></div>
-    <nav className="rental-steps" aria-label="Application sections">{FORM18_STEPS.map((s,i)=><Link key={s.id} to={'?step='+s.id} aria-current={s.id===step?'step':undefined} className={'rental-step'+(s.id===step?' active':'')}>
-      <span className="rental-step-number">{i+1}</span><span>{s.title}</span>
-     </Link>)}</nav>
-    <p className="rental-muted">Answers are saved when you select <strong>Save &amp; continue</strong>. Keep this private link secure.</p>
-   </aside>
-   <section className="rental-paper" id="rental-form-main">
-    <div className="rental-card-heading"><div><p className="rental-progress-label">{page.role==='primary'?'Primary applicant':'Applicant '+page.ordinal}</p><h2>{stepDef.title}</h2><p>{stepDef.help}</p></div></div>
-    {result?.error&&<p role="alert" className="notice warning">{result.error}</p>}
-    {step==='review'?<Review page={page} editable={editable}/>:
-     step==='documents'?page.temporaryUploads?<TemporaryDocuments docs={page.temporaryDocuments??[]} editable={editable}/>:<Documents docs={page.documents} editable={editable} uploadsEnabled={page.uploadsEnabled}/>:
-     <>{editable?<Form method="post" className="rental-form" key={step}>
-        <input type="hidden" name="intent" value="save"/><input type="hidden" name="section" value={step}/><input type="hidden" name="version" value={page.version}/>
-        {step==='identity'&&<div className="rental-section-note">Contact email: <strong>{page.answers.identity?.email}</strong>. Your private link is tied to this address. It cannot be changed from the form.</div>}
-        <Fields section={step as AnswerStep} answers={page.answers[step]??{}} primary={page.role==='primary'} detailsOnly={page.minimalCollection??page.detailsOnly}/>
-        <div className="rental-actions"><Link to={'?step='+FORM18_STEPS[Math.max(0,index-1)].id}>← Previous step</Link>
-         <button className="button" type="submit">Save &amp; continue →</button></div>
-       </Form>:<><p className="rental-muted">The application is read-only at this stage.</p><dl className="rental-summary">{FIELDS[step as AnswerStep].filter(f=>page.answers[step]?.[f.key]).map(f=><Entry key={f.key} label={f.label} value={page.answers[step][f.key]}/>)}</dl><Link to="?step=review">View submission status</Link></>}</>}
-   </section>
+
+const icons = {
+  check: 'm5 12 4 4L19 6',
+  help: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Zm-3-13a3 3 0 0 1 6 0c0 2-3 2.5-3 5m0 3h.01',
+  bookmark: 'M6 4h12v17l-6-4-6 4z',
+  file: 'M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10Zm0 0v7h7M8 14h8m-8 3h5',
+  wallet: 'M20 8V5H5a2 2 0 0 0 0 4h15v11H5a2 2 0 0 1-2-2V7m17 6h-5v4h5',
+  shield: 'M12 22s7-3 7-9V6l-7-3-7 3v7c0 6 7 9 7 9Zm-3-10 2 2 4-4',
+  user: 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2',
+  home: 'm3 10 9-7 9 7m-16-1v12h14V9m-10 12v-7h6v7',
+};
+function Icon({name}:{name:keyof typeof icons}){
+ return <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icons[name]}/></svg>;
+}
+
+const stages = {
+ identity: ['Applicants','Applicant details','user'],
+ rental: ['Rental history','Rental & residential history','home'],
+ employment: ['Income','Employment & income','wallet'],
+ references: ['References','References & contacts','user'],
+ documents: ['Documents','Supporting documents','file'],
+ review: ['Review','Review, notices & declarations','shield'],
+} as const;
+
+type RentalData = Awaited<ReturnType<typeof rentalPage>>;
+
+function PropertyOverview({page}:{page:RentalData}){
+ const {property,reference}=page;
+ return <aside aria-label="Property details">
+  <RentalPropertyCard property={property} reference={reference}/>
+  <div className="tenancy-safety">
+   <h3><Icon name="shield"/> Application safeguards</h3>
+   <p>Keep your private link secure. Each adult completes their own application. Other applicants cannot see your answers or files.</p>
+   <p>The landlord or authorised leasing representative makes the tenancy decision.</p>
+   {page.role==='primary'&&<Link to="?step=review#household">Household applicants ({page.household.length}) →</Link>}
   </div>
- </div></div>;
+ </aside>;
+}
+
+function Progress({page,step}:{page:RentalData;step:Form18Step}){
+ const primary=page.role==='primary';
+ const done = {
+  identity: stepComplete(page.answers,'identity')&&(!primary||tenancyPreferencesComplete(page.answers)),
+  rental: stepComplete(page.answers,'rental'),
+  employment: stepComplete(page.answers,'employment'),
+  references: Boolean(Object.keys(page.answers.references??{}).length)&&stepComplete(page.answers,'references'),
+  documents: page.temporaryUploads ? page.temporaryDocuments.length>0 : page.documents.length>0&&page.documentsReady,
+  review: page.state==='complete'&&page.noticeMatches,
+ };
+ // Optional references and evidence never cost an applicant progress.
+ const required=[done.identity,done.rental,done.employment,done.review];
+ if(primary)required.push(Boolean(page.submittedAt)&&page.status!=='information_requested');
+ const percent=Math.round(100*required.filter(Boolean).length/required.length);
+ return <nav className="tenancy-panel tenancy-progress" aria-label="Application steps">
+  <div className="tenancy-row"><span className="tenancy-kicker">Application progress</span><strong>{percent}% of required tasks</strong></div>
+  <progress aria-label="Required tasks completed" value={percent} max={100}/>
+  <ol>{FORM18_STEPS.map(({id},i)=><li key={id}>
+   <Link aria-current={id===step?'step':undefined} to={'?step='+id}>
+    <span className={done[id]?'is-done':''}>{done[id]&&id!==step?<><Icon name="check"/><span className="tenancy-hidden">Complete</span></>:i+1}</span>{stages[id][0]}
+   </Link>
+  </li>)}</ol>
+  {step==='review'&&(primary||!done.review)&&page.intakeEnabled&&['draft','information_requested'].includes(page.status)&&
+   <p className="tenancy-remaining">{!done.review?'Your declaration is still required. ':''}{primary?'The final task is to submit the household application.':''}</p>}
+ </nav>;
+}
+
+export default function RentalApplication(){
+ const page=useLoaderData<typeof loader>() as RentalData;
+ const result=useActionData<typeof action>() as {error?:string;saved?:boolean}|undefined;
+ const [params]=useSearchParams();
+ const busy=useNavigation().state!=='idle';
+ const primary=page.role==='primary';
+ const editable=page.intakeEnabled&&['draft','information_requested'].includes(page.status);
+ const resume=editable&&page.status==='draft'&&page.state!=='complete'
+  ? ANSWER_STEPS.find(id=>!stepComplete(page.answers,id)||(id==='identity'&&primary&&!tenancyPreferencesComplete(page.answers))||
+     (id==='references'&&!Object.keys(page.answers.references??{}).length))??'documents'
+  : 'review';
+ const step=FORM18_STEPS.find(s=>s.id===params.get('step'))?.id??resume;
+ const index=FORM18_STEPS.findIndex(s=>s.id===step);
+ const canSave=editable&&step!=='review'&&step!=='documents';
+ const [dirty,setDirty]=useState(false);
+ // Section POSTs always target their own step, including when opened from a bare resume link.
+ useBlocker(({currentLocation,nextLocation})=>dirty&&(
+   nextLocation.pathname!==currentLocation.pathname||nextLocation.search!=='?step='+step
+ )&&!window.confirm('Leave without saving your changes to this section?'));
+ useEffect(()=>{
+  if(!dirty)return;
+  const warn=(event:BeforeUnloadEvent)=>{event.preventDefault();event.returnValue=true;};
+  window.addEventListener('beforeunload',warn);
+  return ()=>window.removeEventListener('beforeunload',warn);
+ },[dirty]);
+ const dialog=useRef<HTMLDialogElement>(null);
+ const heading=useRef<HTMLHeadingElement>(null);
+ const previous=useRef(step);
+ const feedback=useRef<HTMLParagraphElement>(null);
+ useEffect(()=>{
+  if(previous.current!==step||result?.saved)setDirty(false);
+  if(result?.error||result?.saved)feedback.current?.focus();
+  else if(previous.current!==step&&!window.location.hash)heading.current?.focus();
+  previous.current=step;
+ },[step,result]);
+ const help=!editable?'This application is read-only. You can still review your information.':
+  step==='documents'&&!page.uploadsEnabled?'No file uploads are required for this application.':
+  step==='references'&&page.minimalCollection?'Add personal referees if relevant.':
+  step==='identity'&&primary?'Enter your contact details and household preferences. Invite other adults at review.':
+  FORM18_STEPS[index].help;
+ return <div className="rental-shell tenancy">
+  <header className="tenancy-header"><div className="tenancy-wrap tenancy-row">
+   <div className="tenancy-brand">ProInspect<small>PROPERTY SERVICES</small></div>
+   <span>Rental Application Portal</span>
+   <button type="button" aria-label="Need help?" onClick={()=>dialog.current?.showModal()}><Icon name="help"/><span>Need help?</span></button>
+   {canSave&&<button className="tenancy-save" type="submit" form="answer-section" name="pause" value="yes" disabled={busy} aria-label="Save & resume"><Icon name="bookmark"/>Save<span> &amp; resume</span></button>}
+  </div></header>
+  <dialog ref={dialog} aria-labelledby="help-title">
+   <h2 id="help-title">Application help</h2>
+   <p>Complete the required fields marked * and save each section before leaving it. Return using your private email link. For assistance, contact {page.property.agentName}.</p>
+   <p>Reference <strong>{page.reference}</strong></p>
+   <div className="tenancy-row"><Link to="/rental-application/recover">Recover access</Link><button className="button" onClick={()=>dialog.current?.close()}>Close</button></div>
+  </dialog>
+  <main id="main" tabIndex={-1} className="tenancy-wrap">
+   <div className="tenancy-row tenancy-title">
+    <div><span className="tenancy-kicker">Residential application</span><h1>Rental application</h1>
+     <p className="tenancy-intro">{editable?'Complete your details and review your application in '+FORM18_STEPS.length+' steps.':'View your application details and status.'}</p></div>
+    <span className="tenancy-status">{page.status.replaceAll('_',' ')}</span>
+   </div>
+   <div className="tenancy-grid">
+    <div>
+     <Progress page={page} step={step}/>
+     <section className="tenancy-panel tenancy-stage" aria-labelledby="stage-title" aria-busy={busy}>
+      <div className="tenancy-heading">
+       <span className="tenancy-kicker"><Icon name={stages[step][2]}/> Step {String(index+1).padStart(2,'0')} / {String(FORM18_STEPS.length).padStart(2,'0')}</span>
+       <h2 id="stage-title" ref={heading} tabIndex={-1}>{step==='review'&&!editable?'Application summary':stages[step][1]}</h2><p>{help}</p>
+      </div>
+      {result?.error&&<p ref={feedback} tabIndex={-1} role="alert" className="notice warning">{result.error}</p>}
+      {result?.saved&&!dirty&&<p ref={feedback} tabIndex={-1} role="status" className="rental-success">Section saved. You can close this page and resume using your private email link.</p>}
+      {step==='review'?<Review page={page} editable={editable}/>:
+       step==='documents'?<>
+        {page.temporaryUploads?<TemporaryDocuments docs={page.temporaryDocuments??[]} editable={editable}/>:<Documents docs={page.documents} editable={editable} uploadsEnabled={page.uploadsEnabled}/>}
+        <div className="rental-actions"><Link to="?step=references">← Back</Link><Link className="button" to="?step=review">Review my application →</Link></div>
+       </>:editable?<Form method="post" id="answer-section" action={'?step='+step} onChange={()=>setDirty(true)}
+        onClick={event=>{if((event.target as HTMLElement).closest('button[type="button"]'))setDirty(true);}} className="rental-form" key={step}>
+        <input type="hidden" name="intent" value="save"/><input type="hidden" name="section" value={step}/><input type="hidden" name="version" value={page.version}/>
+        {step==='identity'&&<><h3>{primary?'Primary applicant':'Applicant '+page.ordinal}</h3>
+         <p className="rental-section-note"><strong>Private application.</strong> Save each section before changing steps. Fields marked * are required. You can correct your linked email at review.</p></>}
+        <Fields section={step} answers={page.answers[step]??{}} primary={primary} detailsOnly={page.minimalCollection??page.detailsOnly}/>
+        <div className="rental-actions">{index>0?<Link to={'?step='+FORM18_STEPS[index-1].id}>← Back</Link>:<span>Reference {page.reference}</span>}
+         <button className="button" type="submit" disabled={busy}>Save &amp; continue →</button></div>
+       </Form>:<><p>The application is read-only at this stage.</p><dl className="rental-summary">{FIELDS[step].filter(f=>page.answers[step]?.[f.key]).map(f=><Entry key={f.key} label={f.label} value={page.answers[step][f.key]}/>)}</dl><RepeaterReview section={step} answers={page.answers[step]??{}}/><Link to="?step=review">View submission status</Link></>}
+     </section>
+    </div>
+    <PropertyOverview page={page}/>
+   </div>
+  </main>
+  <footer><div className="tenancy-wrap tenancy-row"><strong>ProInspect Property Services</strong><Link to="/privacy">Privacy policy</Link><Link to="/rental-application/recover">Recover access</Link></div></footer>
+ </div>;
 }

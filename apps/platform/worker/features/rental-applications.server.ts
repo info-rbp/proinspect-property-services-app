@@ -20,7 +20,12 @@ import {
 
 type RentalRow={id:string;listing_id:string;reference:string;status:string;version:number;submitted_at:string|null;notice_envelope:string|null;review_request_envelope:string|null;started_at:string;consent_version:string};
 type ApplicantRow={id:string;application_id:string;role:string;ordinal:number;state:string;email_hash:string;answers_envelope:string;version:number;access_expires_at:string;declared_at:string|null;notice_digest:string|null};
-type RentalListing={id:string;slug:string;title:string;display_address:string;suburb:string;postcode:string;agent_name:string;agent_role:string;application_mode:string;application_url:string|null;tenancy_database_notice_mode:string;tenancy_database_notice_json:string;application_recipient_email:string|null;status:string;kind:string;rental_approval_state:string;rental_recipient_verified_at:string|null;rental_approved_notice_version:string|null};
+type Advertisement={
+ price_cents:number|null; price_period:string; available_from:string|null;
+ bedrooms:number|null; bathrooms:number|null; parking:number|null; area_sqm:number|null;
+ cover_id:string|null;
+};
+type RentalListing=Advertisement&{id:string;slug:string;title:string;display_address:string;suburb:string;postcode:string;agent_name:string;agent_role:string;application_mode:string;application_url:string|null;tenancy_database_notice_mode:string;tenancy_database_notice_json:string;application_recipient_email:string|null;status:string;kind:string;rental_approval_state:string;rental_recipient_verified_at:string|null;rental_approved_notice_version:string|null};
 export const rentalEnabled=(env:Env)=>env.RENTAL_APPLICATIONS_ENABLED==='true'&&Boolean(env.DATA_ENCRYPTION_KEY&&env.RESTRICTED_DOCUMENTS&&hasRentalRetentionPolicy(env));
 const expiry=()=>new Date(Date.now()+30*86400000).toISOString();
 const mailLink=(env:Env,token:string)=>env.APP_ORIGIN+'/rental-application/'+token;
@@ -45,8 +50,18 @@ async function turnstile(env:Env,request:Request,token?:string){
   unavailableCode:'RENTAL_SECURITY',
  });
 }
+// The applicant sees only the advertised projection, never the canonical address,
+// management evidence, storage keys or private recipient email.
+function applicationProperty(row:RentalListing){
+ const {id,slug,title,display_address:address,suburb,postcode,agent_name:agentName}=row;
+ const {price_cents,price_period,available_from,bedrooms,bathrooms,parking,area_sqm,cover_id}=row;
+ return {id,slug,title,address,suburb,postcode,agentName,
+  advertisement:row.status==='published'&&row.kind==='residential'
+   ? {price_cents,price_period,available_from,bedrooms,bathrooms,parking,area_sqm,cover_id}
+   : null};
+}
 async function listing(env:Env,id:string){
- const r=await statement(env.DB,'SELECT id,kind,slug,title,display_address,suburb,postcode,agent_name,agent_role,status,application_mode,application_url,tenancy_database_notice_mode,tenancy_database_notice_json,application_recipient_email,rental_approval_state,rental_recipient_verified_at,rental_approved_notice_version FROM leasing_listings WHERE id=?',id).first<RentalListing>();
+ const r=await statement(env.DB,'SELECT id,kind,slug,title,display_address,suburb,postcode,agent_name,agent_role,status,application_mode,application_url,tenancy_database_notice_mode,tenancy_database_notice_json,application_recipient_email,rental_approval_state,rental_recipient_verified_at,rental_approved_notice_version,price_cents,price_period,available_from,bedrooms,bathrooms,parking,area_sqm,(SELECT ph.id FROM leasing_photos ph WHERE ph.listing_id=leasing_listings.id ORDER BY ph.sort_order,ph.id LIMIT 1) AS cover_id FROM leasing_listings WHERE id=?',id).first<RentalListing>();
  assert(r,404,'PROPERTY_NOT_AVAILABLE','Property not available.');
  if(await managedApplicationListing(env,r.id))return {...r,agent_name:PUBLIC_COMPANY.name,agent_role:'property_manager',application_recipient_email:env.OPERATIONS_EMAIL??PUBLIC_COMPANY.email,rental_approved_notice_version:(await managedIntakeRelease(env))!.policy_version,tenancy_database_notice_mode:'not_used',tenancy_database_notice_json:'[]'};
  return r;
@@ -76,11 +91,12 @@ function existingAccess(env:Env){assert(Boolean(env.DATA_ENCRYPTION_KEY&&env.RES
 export async function rentalStartPage(env:Env,slug:string){
  assert(env.APP_ENV==='local'||slug!=='residential-browser-test',404,'RENTAL_APPLICATION_UNAVAILABLE','This demonstration listing does not accept applications.');
  env=await withManagedIntakePolicy(env);
- let row=await statement(env.DB,"SELECT id,kind,slug,title,display_address,suburb,postcode,agent_name,agent_role,status,application_mode,application_url,tenancy_database_notice_mode,tenancy_database_notice_json,application_recipient_email,rental_approved_notice_version FROM leasing_listings WHERE kind='residential' AND slug=? AND status='published' AND application_mode='proinspect' AND application_url IS NULL",slug).first<RentalListing>();
- assert(row,404,'RENTAL_APPLICATION_UNAVAILABLE','Online applications are unavailable for this property.');
- row=await listing(env,row.id);
+ const match=await statement(env.DB,"SELECT id FROM leasing_listings WHERE kind='residential' AND slug=? AND status='published' AND application_mode='proinspect' AND application_url IS NULL",slug).first<{id:string}>();
+ assert(match,404,'RENTAL_APPLICATION_UNAVAILABLE','Online applications are unavailable for this property.');
+ const row=await listing(env,match.id);
+ assert(row.slug===slug&&row.kind==='residential'&&row.status==='published'&&row.application_mode==='proinspect'&&!row.application_url,404,'RENTAL_APPLICATION_UNAVAILABLE','Online applications are unavailable for this property.');
  const notice=await collectionNotice(env,row);
- return {listing:{id:row.id,slug:row.slug,title:row.title,address:row.display_address,suburb:row.suburb},collectionNotice:notice,temporaryUploads:(await managedIntakeRelease(env))?.intake_mode==='temporary_documents',
+ return {listing:applicationProperty(row),collectionNotice:notice,temporaryUploads:(await managedIntakeRelease(env))?.intake_mode==='temporary_documents',
   enabled:rentalEnabled(env)&&await releaseFeatureReady(env,'rental')&&notice.approved&&await managedRentalListingApproved(env,row.id),detailsOnly:(await managedIntakeRelease(env))?.intake_mode==='details_only',siteKey:env.MARKETING_TURNSTILE_SITE_KEY??''};
 }
 export async function startRental(env:Env,request:Request,listingId:string,input:unknown,security?:string){
@@ -128,6 +144,11 @@ export async function tokenAccess(env:Env,token:string){
  const answers=await unseal<Form18Answers>(env.DATA_ENCRYPTION_KEY,'rental-applicant:'+person.id,person.answers_envelope);
  return {person,app,l,answers};
 }
+// Use the same readiness rule for the applicant's own files and the final household check.
+function documentReady(consentVersion:string){
+ const managedScan=isScannedManagedApplication(consentVersion);
+ return (file:Record<string,unknown>)=>file.scan_status==='clean'&&(managedScan?file.review_status!=='rejected':file.review_status==='released');
+}
 export async function rentalPage(env:Env,token:string){
  env=await withManagedIntakePolicy(env);
  const {person,app,l,answers}=await tokenAccess(env,token);
@@ -150,8 +171,8 @@ export async function rentalPage(env:Env,token:string){
  const privacyRequests=(await statement(env.DB,"SELECT kind,status,created_at FROM rental_application_privacy_requests WHERE applicant_id=? ORDER BY created_at DESC LIMIT 12",person.id).all()).results;
  return {reference:app.reference,status:app.status,intakeEnabled:rentalEnabled(env)&&await releaseFeatureReady(env,'rental')&&(await collectionNotice(env,l)).approved&&l.kind==='residential'&&l.status==='published'&&l.application_mode==='proinspect'&&l.application_url===null&&(await managedApplicationListing(env,l.id)||l.rental_approval_state==='approved'&&Boolean(l.rental_recipient_verified_at)&&await managedRentalListingApproved(env,l.id)),temporaryUploads:isTemporaryManagedApplication(app.consent_version)&&(await managedIntakeRelease(env))?.intake_mode==='temporary_documents',temporaryDocuments,detailsOnly:app.consent_version.includes('|managed-details:'),minimalCollection:isManagedApplication(app.consent_version),uploadsEnabled:isTemporaryManagedApplication(app.consent_version)&&(await managedIntakeRelease(env))?.intake_mode==='temporary_documents'||!await managedIntakeRelease(env)||isScannedManagedApplication(app.consent_version)&&(await managedIntakeRelease(env))?.intake_mode==='scanned_documents',version:person.version,role:person.role,ordinal:person.ordinal,
   state:person.state,noticeMatches,declaredAt:person.declared_at,submittedAt:app.submitted_at,
-  property:{title:l.title,address:l.display_address,suburb:l.suburb,agentName:l.agent_name},
-  notice:{mode:configuredNotice?.mode??l.tenancy_database_notice_mode,entries:notice,version:l.rental_approved_notice_version},moreInformation,privacyRequests,answers,documents,household};
+  property:applicationProperty(l),
+  notice:{mode:configuredNotice?.mode??l.tenancy_database_notice_mode,entries:notice,version:l.rental_approved_notice_version},moreInformation,privacyRequests,answers,documents,documentsReady:documents.every(documentReady(app.consent_version)),household};
 }
 const allowedEdit=(status:string)=>['draft','information_requested'].includes(status);
 export async function saveRentalSection(env:Env,token:string,section:AnswerStep,raw:Record<string,unknown>,version:number){
@@ -319,7 +340,7 @@ export async function submitRental(env:Env,token:string){
  const temporaryManifest=await temporaryDocumentList(env,app.id);
  assert(!temporaryManifest.some(d=>!d.stored_at||d.state==='purging'||d.delete_after<=now()),409,'DOCUMENT_UPLOAD_IN_PROGRESS','Finish or remove incomplete or expired uploads before submitting.');
  const fileManifest=(await statement(env.DB,'SELECT applicant_id,category,filename,size_bytes,sha256,review_status,scan_status FROM rental_application_documents WHERE application_id=? ORDER BY uploaded_at',app.id).all()).results;
- assert(fileManifest.every(file=>file.scan_status==='clean'&&(isScannedManagedApplication(app.consent_version)?file.review_status!=='rejected':file.review_status==='released')),409,'DOCUMENTS_NOT_READY','Supporting files must finish the required security checks before submission. Remove unsafe or failed files, or wait for scanning and refresh the page.');
+ assert(fileManifest.every(documentReady(app.consent_version)),409,'DOCUMENTS_NOT_READY','Supporting files must finish the required security checks before submission. Remove unsafe or failed files, or wait for scanning and refresh the page.');
  const prior=await statement(env.DB,'SELECT COALESCE(MAX(version),0) AS n FROM rental_application_submissions WHERE application_id=?',app.id).first<{n:number}>();
  const snapshotVersion=(prior?.n??0)+1;
  assert(snapshotVersion<=30,422,'SUBMISSION_LIMIT','Submission history requires staff review.');

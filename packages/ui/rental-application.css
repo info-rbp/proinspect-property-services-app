@@ -71,3 +71,143 @@
 @media(max-width:520px){.rental-paper{border-radius:13px;padding:1.3rem 1rem}.rental-actions{flex-direction:column;align-items:stretch}.rental-actions .button{width:100%;justify-content:center}.rental-document-list li{align-items:flex-start}.rental-progress-header{display:block}}
 @media(prefers-reduced-motion:reduce){.rental-progress-bar>div,.rental-field input,.rental-step{transition:none}}
 @media print{.rental-rail,.rental-breadcrumb,.rental-actions,.site-header,.site-footer{display:none!important}.rental-paper{border:0;box-shadow:none}.rental-workspace{display:block}.rental-shell{background:white}}
+
+/* Private residential portal. Start, recovery and commercial forms share the base styles above. */
+.rental-shell.tenancy {
+ --deep:#102e35; --sage:#e9efec; --line:#dce5df; --stone:#f5f3ee; --copy:#4a6067; --link:#135b60;
+ padding:0; background:var(--stone); color:#142f38; font-size:14px; line-height:1.55; overflow-wrap:anywhere;
+}
+.tenancy .tenancy-wrap {width:min(1320px,100% - 64px); margin-inline:auto}
+.tenancy-row {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tenancy :is(h1,h2,h3,p,figure,dl,dd,ol) {margin:0}
+.tenancy :is(h1,h2,h3) {font-weight:650;letter-spacing:-.03em;color:inherit}
+.tenancy h3 {font-size:18px}
+.tenancy p {color:var(--copy)}
+.tenancy a:not(.button) {color:var(--link);font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.tenancy :focus-visible {outline:2px solid #0e6a65;outline-offset:3px}
+.tenancy svg {flex:none}
+.tenancy-header,.tenancy footer {background:var(--deep);color:white}
+.tenancy-header .tenancy-wrap {min-height:76px;padding-block:12px}
+.tenancy-brand {font-size:25px;font-weight:750;letter-spacing:-.055em;line-height:1}
+.tenancy-brand small {display:block;font-size:12px;letter-spacing:.13em;color:#f0d2a3;margin-top:6px}
+.tenancy-brand+span {margin-right:auto;padding-left:20px;border-left:1px solid #ffffff40}
+.tenancy-header button,.tenancy .button {
+ display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:3px;
+ padding:10px 16px;font-size:14px;font-weight:650;cursor:pointer;box-shadow:none;text-decoration:none;line-height:1.4;
+}
+.tenancy-header button {background:none;color:white;border:1px solid #ffffff55}
+.tenancy-header .tenancy-save {background:#e6bd84;color:var(--deep);border-color:transparent}
+.tenancy-header button:hover {border-color:white}
+.tenancy :is(header,footer) :focus-visible {outline-color:#f0d2a3}
+.tenancy .button {background:var(--deep);border:1px solid var(--deep);color:white}
+.tenancy .button.secondary {background:white;color:var(--link);border-color:#96afac}
+.tenancy .button:hover:not(:disabled) {background:var(--link);color:white}
+.tenancy button:disabled {opacity:.6;cursor:wait}
+.tenancy .button:disabled {cursor:not-allowed}
+.tenancy dialog {margin:auto;border:0;border-radius:3px;padding:28px;width:min(460px,90%);color:inherit}
+.tenancy dialog::backdrop {background:#102e35b3}
+.tenancy dialog p {margin-block:16px}
+.tenancy-title {padding:28px 0 32px;align-items:end}
+.rental-shell .tenancy-kicker {display:flex;align-items:center;gap:8px;text-transform:uppercase;font-size:12px;font-weight:750;letter-spacing:.15em;color:var(--link)}
+.tenancy h1 {font-size:clamp(2.4rem,4.1vw,4rem);letter-spacing:-.045em;line-height:1.08;margin:8px 0 10px}
+.tenancy-title p {font-size:16px}
+.tenancy-status {display:flex;align-items:center;gap:8px;color:var(--link);background:white;padding:8px 12px;border:1px solid var(--line);border-radius:3px;font-weight:650;text-transform:capitalize}
+.tenancy-status::before {content:'';background:#147b79;width:8px;height:8px;border-radius:50%}
+.tenancy-grid {display:grid;grid-template-columns:minmax(0,2.18fr) minmax(0,1fr);align-items:start;gap:28px;padding-bottom:56px}
+.tenancy-grid>* {display:grid;gap:20px;min-width:0;grid-template-columns:minmax(0,1fr)}
+.tenancy-panel,.tenancy-safety {border:1px solid var(--line);border-radius:3px;background:white;min-width:0}
+.tenancy-progress {padding:20px 24px;color:var(--copy)}
+.tenancy progress {display:block;appearance:none;border:0;width:100%;height:4px;margin:12px 0 16px;background:var(--sage);accent-color:#147b79}
+.tenancy progress::-webkit-progress-bar {background:var(--sage)}
+.tenancy progress::-webkit-progress-value {background:#147b79}
+.tenancy progress::-moz-progress-bar {background:#147b79}
+.tenancy .tenancy-remaining {margin-top:12px;font-size:13px}
+.tenancy-progress ol {list-style:none;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.tenancy .tenancy-progress a {display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;border:1px solid transparent;border-radius:3px;padding:6px 1px;min-height:44px;color:var(--copy);text-align:center;text-decoration:none}
+.tenancy-progress a>span {display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--sage);color:var(--link);font-size:12px;flex:none}
+.tenancy-progress a:hover {background:var(--stone)}
+.tenancy .tenancy-progress a[aria-current] {background:var(--sage);color:var(--link);border-color:#147b79}
+.tenancy-progress a[aria-current]>span,.tenancy-progress .is-done {background:var(--deep);color:white}
+.rental-listing figure {margin:0}
+.rental-listing figure img {display:block;width:100%;height:auto;aspect-ratio:2.28;object-fit:cover;object-position:center 54%}
+.tenancy-property,.tenancy-safety {padding:24px}
+.tenancy-property h2 {font-size:23px;line-height:1.25;margin:12px 0 8px}
+.tenancy-property p,.tenancy-safety h3 {display:flex;align-items:center;gap:8px}
+.tenancy aside svg {color:#147b79}
+.tenancy-property dl {border-top:1px solid var(--line);margin-top:18px}
+.tenancy-property dt {margin-top:14px;color:var(--copy)}
+.tenancy-property dd {font-weight:700}
+.tenancy-safety {background:var(--sage);display:grid;gap:14px}
+.tenancy-stage {padding:32px}
+.tenancy-heading {padding-bottom:20px;margin-bottom:20px;border-bottom:1px solid var(--line)}
+.tenancy-heading h2 {font-size:clamp(1.65rem,2.45vw,2.35rem);line-height:1.16;letter-spacing:-.035em;margin:12px 0 8px;scroll-margin-top:24px}
+.tenancy-heading h2:focus {outline:none}
+.tenancy .rental-form,.tenancy .rental-fields,.tenancy .rental-drop-zone {gap:16px 20px;min-width:0}
+.tenancy .rental-form,.tenancy .rental-drop-zone {display:grid;grid-template-columns:minmax(0,1fr);margin-top:20px}
+.tenancy :is(.rental-section-note,.rental-notice,.rental-success,.rental-state,.rental-household-card,.rental-document-list li,.rental-summary details,.rental-drop-zone,fieldset) {border-radius:3px}
+.tenancy :is(.rental-section-note,.rental-state,.rental-success) {background:var(--sage);border:0;color:var(--link)}
+.tenancy .rental-section-note {margin:0 0 16px;padding:16px;line-height:1.6;color:inherit}
+.tenancy .rental-form>.rental-section-note {margin:0}
+.tenancy :is(.rental-notice,.rental-summary details,fieldset,.rental-household-card) {background:var(--stone);border:1px solid var(--line);padding:16px;min-width:0}
+.tenancy .rental-state.waiting {background:#fff2dc;color:#735324}
+.tenancy .rental-field-group-title,.tenancy .rental-fields>.rental-muted {grid-column:1/-1}
+.tenancy .rental-field-group-title {border-top:1px solid var(--line);padding-top:20px;margin-top:6px}
+.tenancy .rental-field-group-title:first-child {border:0;padding:0;margin:0}
+.tenancy .rental-form label {font-size:14px;font-weight:600;color:inherit}
+.tenancy .rental-form .rental-check {font-weight:400}
+.tenancy .rental-form :is(input:not([type=checkbox],[type=hidden]),select,textarea) {
+ display:block;width:100%;min-width:0;max-width:100%;min-height:44px;padding:10px 14px;
+ border:1px solid #bdceca;border-radius:3px;background:white;color:inherit;font-weight:400;font-size:14px;line-height:1.5;
+}
+.tenancy .rental-form input[readonly] {background:var(--stone)}
+.tenancy .rental-form input::file-selector-button {cursor:pointer;margin-right:10px;font-weight:650;color:var(--link)}
+.tenancy .rental-actions {margin-top:12px;padding-top:20px}
+.tenancy :is(.rental-household-section,.rental-notice,.rental-success,.rental-files-link) {display:block;margin-block:20px}
+.tenancy :is(.rental-household-section,.rental-notice,.rental-success,.rental-section-note,.rental-summary details)>*+* {margin-top:12px}
+.tenancy .rental-summary dl {margin:14px 0}
+.tenancy :is(.rental-household-card,.rental-document-list li) {flex-wrap:wrap}
+.tenancy footer {padding:24px 0}
+.tenancy footer a:not(.button) {color:white}
+@media(max-width:1199px) {
+ .tenancy-progress ol {grid-template-columns:repeat(3,minmax(0,1fr))}
+ .tenancy .tenancy-progress a {flex-direction:row}
+}
+@media(max-width:1023px) {
+ .tenancy-grid {grid-template-columns:minmax(0,1fr);gap:20px}
+ .tenancy-brand+span {display:none}
+ .tenancy-brand {margin-right:auto}
+}
+@media(max-width:639px) {
+ .tenancy .tenancy-wrap {width:calc(100% - 40px)}
+ .tenancy-header .tenancy-wrap {gap:10px}
+ .tenancy-header button {padding:8px;font-size:13px}
+ .tenancy-header button:first-of-type {border-color:transparent}
+ .tenancy-title {padding:24px 0;gap:12px}
+ .tenancy-progress {padding:16px}
+ .tenancy-progress ol {grid-template-columns:repeat(2,minmax(0,1fr))}
+ .tenancy .tenancy-progress a {font-size:13px}
+ .tenancy-stage,.tenancy-property,.tenancy-safety {padding:20px}
+ .tenancy .rental-form :is(input,textarea,select):not([type=hidden]) {font-size:16px}
+ .tenancy .rental-summary dl {grid-template-columns:1fr;gap:4px}
+ .tenancy .rental-summary dd {margin-bottom:8px}
+}
+@media print {
+ .tenancy-header,.tenancy footer,.tenancy-progress,.tenancy figure {display:none}
+ .tenancy-grid {display:block}
+}
+.tenancy-hidden {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.tenancy-header .tenancy-save span {margin-left:-4px}
+@media(max-width:639px) {
+ .tenancy-header button span,.tenancy-title .tenancy-intro {display:none}
+ .tenancy-header button:first-of-type {width:44px}
+ .tenancy-title {display:grid;grid-template-columns:1fr auto;align-items:center}
+ .tenancy-title>div {display:contents}
+ .tenancy-title .tenancy-status {grid-row:1;grid-column:2;font-size:12px;padding:4px 8px;max-width:140px}
+ .tenancy-title h1 {grid-column:1/-1;margin:0;font-size:clamp(1.8rem,9vw,2.4rem)}
+ .tenancy-progress .tenancy-row {gap:6px}
+ .tenancy-progress .tenancy-kicker {font-size:11px;letter-spacing:.06em}
+ .tenancy-progress strong {font-size:12px}
+}
+.rental-side .rental-listing {--line:#dce5df;--link:#135b60;--copy:#4a6067;overflow:hidden;font-size:14px}
+.rental-side .tenancy-property :is(p,dd) {margin:0}
+.rental-listing .pi-leasing-photo-placeholder {display:grid;place-items:center;padding:24px;background:#e9efec;color:#135b60}
