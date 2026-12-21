@@ -12,15 +12,14 @@
     "isolatedModules": true,
     "esModuleInterop": true,
     "resolveJsonModule": true,
-    "allowImportingTsExtensions": true,
-    "types": ["node", "@cloudflare/workers-types", "vite/client"]
+    "types": ["node", "vite/client"]
   },
   "include": [
     "apps/platform/app/**/*.ts",
     "apps/platform/app/**/*.tsx",
     "apps/platform/worker/**/*.ts",
     "packages/**/*.ts",
-    "packages/**/*.tsx"
-  ],
-  "exclude": ["node_modules", "**/build/**", "**/dist/**", "**/.wrangler/**"]
+    "packages/**/*.tsx",
+    "tests/**/*.ts"
+  ]
 }

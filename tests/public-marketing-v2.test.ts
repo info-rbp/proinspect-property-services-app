@@ -101,7 +101,7 @@ test('accommodation projections use fixed fees independent of occupancy and dedu
 
 import { readFileSync } from 'node:fs';
 import { platformOrigin, HOSTED_MARKETING_ORIGIN, SANDBOX_PLATFORM_ORIGIN } from '../apps/marketing/app/lib/public-listing-gateway.server.ts';
-test('main deploys only the isolated website and hosted operational links reject production and foreign targets',()=>{
+test('Google-only pivot disables the legacy Cloudflare preview and hosted operational links reject unsafe targets',()=>{
  const config=JSON.parse(readFileSync('apps/marketing/wrangler.jsonc','utf8')).env['website-preview'];
  assert.equal(config.name,'proinspect-website');
  assert.equal(config.vars.APP_ORIGIN,HOSTED_MARKETING_ORIGIN);
@@ -110,9 +110,8 @@ test('main deploys only the isolated website and hosted operational links reject
  for(const unsafe of ['https://proinspect.systems','https://app.proinspect.systems','https://example.com',HOSTED_MARKETING_ORIGIN,SANDBOX_PLATFORM_ORIGIN+'/private'])assert.equal(platformOrigin(unsafe,HOSTED_MARKETING_ORIGIN+'/client'),null,unsafe);
  assert.equal(platformOrigin('http://localhost:5173','http://localhost:5174/')?.origin,'http://localhost:5173');
  const workflow=readFileSync('.github/workflows/marketing-v2-preview.yml','utf8');
- assert.match(workflow,/branches: \[main\]/);
- assert.match(workflow,/refs\/heads\/main/);
- assert.doesNotMatch(workflow,/fix\/marketing-v2-acceptance/);
+ assert.match(workflow,/if: \$\{\{\s*false\s*\}\}/);
+ assert.match(workflow,/Disabled by ADR-0002/);
  const production=readFileSync('.github/workflows/production-release.yml','utf8');
  assert.doesNotMatch(production,/workflow_run:|secrets\.|production-release\.mjs/);
 });

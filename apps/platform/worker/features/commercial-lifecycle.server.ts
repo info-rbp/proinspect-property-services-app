@@ -1055,7 +1055,7 @@ export async function commercialLifecycleData(env: Env, l: Row) {
   const sourceDocuments = (
     await statement(
       env.DB,
-      "SELECT DISTINCT d.id,d.title,d.version FROM documents d JOIN document_grants g ON g.document_id=d.id AND g.recipient_kind='client' AND g.recipient_id=? WHERE d.property_id=? AND d.status='issued' ORDER BY d.issued_at DESC LIMIT 200",
+      "SELECT id,title,version FROM (SELECT DISTINCT d.id,d.title,d.version,d.issued_at FROM documents d JOIN document_grants g ON g.document_id=d.id AND g.recipient_kind='client' AND g.recipient_id=? WHERE d.property_id=? AND d.status='issued' ORDER BY d.issued_at DESC LIMIT 200) issued_documents",
       l.client_id,
       l.property_id,
     ).all<Row>()

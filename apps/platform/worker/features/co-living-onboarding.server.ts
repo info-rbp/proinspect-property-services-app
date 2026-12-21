@@ -188,7 +188,7 @@ export async function coLivingOnboardingCommand(env:Env,user:Principal,w:Workspa
     assert(prior?.status!=='verified',409,'CHECK_VERIFIED','A verified checklist item cannot be silently overwritten.');
     const stamp=now();
     await env.DB.batch([
-      statement(env.DB,"INSERT INTO co_living_onboarding_checks(project_id,code,stage,status,evidence_reference,submitted_by,submitted_at) VALUES(?,?,?,'submitted',?,?,?) ON CONFLICT(project_id,code) DO UPDATE SET status='submitted',evidence_reference=excluded.evidence_reference,submitted_by=excluded.submitted_by,submitted_at=excluded.submitted_at,reviewed_by=NULL,reviewed_at=NULL WHERE status='rejected'",
+      statement(env.DB,"INSERT INTO co_living_onboarding_checks(project_id,code,stage,status,evidence_reference,submitted_by,submitted_at) VALUES(?,?,?,'submitted',?,?,?) ON CONFLICT(project_id,code) DO UPDATE SET status='submitted',evidence_reference=excluded.evidence_reference,submitted_by=excluded.submitted_by,submitted_at=excluded.submitted_at,reviewed_by=NULL,reviewed_at=NULL WHERE co_living_onboarding_checks.status='rejected'",
         p.id,d.code,p.stage,d.evidenceReference,user.id,stamp),
       ...withAudit(env,user,p,a.action,d.code,a.requestKey)
     ]);

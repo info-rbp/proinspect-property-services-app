@@ -107,6 +107,7 @@ export default function RentalApplicationDetail(){
       <Link className="button secondary small" to={w.href+'/tenancies/'+encodeURIComponent(String(d.tenancyHandover.tenancyId))+'/rent-routing'}>Rent payment routing records</Link>
      </div>
      <p className="small">Continue using the linked tenancy record after the separate signed-agreement and invitation checks. These links do not activate a tenancy, collect rent or lodge a bond.</p>
+
      {d.tenancyHandover.status==='awaiting_agreement'&&<>
       <p className="small">The tenancy remains pending. Applicants must accept separate verified invitations; the authoritative Form 1AA must be issued, executed by all parties, reviewed and stored before activation.</p>
       {d.tenancyHandover.canActivate&&<OperationForm endpoint={base+'/tenancy-handover/activate'} label="Activate after executed Form 1AA verification">

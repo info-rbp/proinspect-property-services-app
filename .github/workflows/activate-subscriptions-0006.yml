@@ -11,7 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   apply:
-    if: github.repository == 'info-rbp/proinspect'
+    if: ${{ false }} # Disabled by ADR-0002; no D1 production migrations are authorized.
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:

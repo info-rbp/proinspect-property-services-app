@@ -5,8 +5,8 @@ import { getOnboardingFlow } from './registry.ts';
 
 /** These choices describe a journey. Only server-returned memberships grant access. */
 const ALL_ENTRY_CHOICES = [
-  { id: 'ONB-RES-OWNER', label: 'Residential owner', family: 'Residential' },
-  { id: 'ONB-RES-AGENCY', label: 'Residential property manager', family: 'Residential' },
+  { id: 'ONB-RES-OWNER', label: 'Property Owner', family: 'Residential' },
+  { id: 'ONB-RES-AGENCY', label: 'Property Management', family: 'Residential' },
   { id: 'ONB-COM-OWNER', label: 'Commercial owner', family: 'Commercial' },
   { id: 'ONB-COM-MANAGER', label: 'Commercial property or asset manager', family: 'Commercial' },
   { id: 'ONB-STR-MANAGER', label: 'Strata manager', family: 'Strata' },
@@ -17,10 +17,13 @@ const ALL_ENTRY_CHOICES = [
     family: 'Resident',
   },
 ] as const;
-export const ENTRY_CHOICES = ALL_ENTRY_CHOICES.filter(choice => ['ONB-RES-OWNER','ONB-RES-AGENCY','ONB-INV-CORE'].includes(choice.id));
+export const ENTRY_CHOICES = ALL_ENTRY_CHOICES.filter(
+  choice => choice.id === 'ONB-RES-OWNER' || choice.id === 'ONB-RES-AGENCY',
+);
+export const INVITATION_CHOICES = ALL_ENTRY_CHOICES.filter(choice => choice.id === 'ONB-INV-CORE');
 export type EntryFlow = (typeof ALL_ENTRY_CHOICES)[number]['id'];
 export function entryFlow(value: unknown): EntryFlow | null {
-  return ENTRY_CHOICES.find((choice) => choice.id === value)?.id ?? null;
+  return [...ENTRY_CHOICES, ...INVITATION_CHOICES].find((choice) => choice.id === value)?.id ?? null;
 }
 export function onboardingIntent(value: unknown): 'one_off_inspection' | null {
   return value === 'one_off_inspection' ? 'one_off_inspection' : null;

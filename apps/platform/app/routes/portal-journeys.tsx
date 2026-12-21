@@ -1,7 +1,7 @@
 import { Link } from 'react-router';
 import { useWorkspace } from '../lib/workspace';
 import { PageHeading, EmptyState } from '../../../../packages/ui/components';
-import { portalJourneys } from '../../../../packages/operations/portal-journeys';
+import { portalJourneys } from '../../../../packages/operations/portal-integration';
 
 /**
  * Master-data-backed entry points. The parent workspace loader has already

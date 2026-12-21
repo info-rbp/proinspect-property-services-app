@@ -18,7 +18,7 @@ Present ProInspect's property services clearly and persuasively, then connect ea
 visitor with the right next step. Public service pages explain the offering; verified
 account and property relationships govern actual bookings, records and subscriptions.
 The existing leasing catalogue, open-home registrations and rental applications remain
-authoritative. The public site and authenticated application share one Worker and origin.
+authoritative. The public site and authenticated application share one Node application origin.
 
 ## Brand Personality
 
@@ -61,5 +61,5 @@ approval are outside this work. Existing production deployment controls remain i
 ## Context Sources
 
 README.md; docs/MARKETING_CONTENT_PUBLICATION_REGISTER.md;
-docs/MARKETING_RELEASE_REVIEW.md; docs/architecture/PR01-RELEASE.md;
+docs/MARKETING_RELEASE_REVIEW.md; docs/reference/cloudflare/PR01-RELEASE.md;
 the owner's public-site brief and header screenshot supplied on 15 November 2026.

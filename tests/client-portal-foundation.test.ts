@@ -46,14 +46,11 @@ test('client selections do not change existing financial or booking mutations',(
 
 test('/client presents exactly two sign-in choices and preserves distinct authorised destinations', () => {
  const page = read('apps/platform/app/routes/client-entry.tsx');
- assert.equal([...page.matchAll(/title: '(Client|Tenant) Sign In'/g)].length, 2);
- assert.match(page, /title: 'Client Sign In'/);
- assert.match(page, /title: 'Tenant Sign In'/);
- assert.match(page, /returnTo: '\/workspaces'/);
- assert.match(page, /returnTo: '\/start\?flow=ONB-INV-CORE'/);
- assert.match(page, /encodeURIComponent\(option\.returnTo\)/);
- assert.match(page, /<h2>Client Sign Up<\/h2>/);
- assert.equal(page.match(/to=\{preview \? '\/signup\?preview=design' : '\/signup'\}/g)?.length, 1);
+ assert.match(page,/Create Client Account/);
+ assert.match(page,/to="\/signin"/);
+ assert.equal(page.split('to="/signup"').length,2);
+ assert.match(page,/invitation only/);
+ assert.match(page,/returnTo=%2Fstart%3Fflow%3DONB-INV-CORE/);
  assert.match(page, /if \(user\) throw redirect\('\/start'\)/);
  for (const removed of ['Residential Landlords', 'Residential Property Managers',
     'Tenants and Co-Living Residents', 'Existing Commercial and Strata Clients']) {

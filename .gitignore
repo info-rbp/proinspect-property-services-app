@@ -15,3 +15,9 @@ apps/marketing/app/components/images/co-working*.webp
 apps/marketing/app/components/images/modular*.webp
 apps/marketing/app/components/images/innovation*.webp
 apps/marketing/app/components/images/subscription-care*.webp
+.terraform/
+*.tfstate*
+*.tfplan
+*.tfvars
+__pycache__/
+gha-creds-*.json

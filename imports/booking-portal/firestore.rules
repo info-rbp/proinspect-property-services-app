@@ -1,0 +1,472 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 1 / Global Safety Net: Default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Hardened Primitives ---
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() && request.auth.token.email == 'info@remotebusinesspartner.com.au';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string &&
+        id.size() >= 1 &&
+        id.size() <= 128 &&
+        id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function isValidEmail(val) {
+      return val is string &&
+        val.size() >= 5 &&
+        val.size() <= 160 &&
+        val.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    function isValidPhone(val) {
+      return val is string &&
+        val.size() >= 6 &&
+        val.size() <= 32 &&
+        val.matches('^[0-9+() -]+$');
+    }
+
+    function isValidPostcode(val) {
+      return val is string &&
+        val.size() == 4 &&
+        val.matches('^6[0-9]{3}$');
+    }
+
+    function isValidBookingRef(val) {
+      return val is string &&
+        val.size() >= 4 &&
+        val.size() <= 40 &&
+        val.matches('^[A-Z0-9-]+$');
+    }
+
+    function isValidServiceCode(val) {
+      return val is string &&
+        val.size() >= 4 &&
+        val.size() <= 40 &&
+        val.matches('^[A-Z0-9-]+$');
+    }
+
+    function isValidOptionalIsoDate(val) {
+      return val == null || (
+        val is string &&
+        val.size() >= 10 &&
+        val.size() <= 40 &&
+        val.matches('^[0-9T:.Z+-]+$')
+      );
+    }
+
+    // --- Validation Blueprints (never use existing() or diff()) ---
+    function isValidAdminMembership(data) {
+      return data.keys().hasAll(['uid', 'email', 'grantedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'grantedAt']) &&
+        isValidId(data.uid) &&
+        isValidEmail(data.email) &&
+        data.grantedAt is timestamp;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['ownerUid', 'displayName', 'role', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['ownerUid', 'displayName', 'role', 'createdAt', 'updatedAt']) &&
+        isValidId(data.ownerUid) &&
+        data.ownerUid == userId &&
+        data.displayName is string &&
+        data.displayName.size() >= 1 &&
+        data.displayName.size() <= 120 &&
+        data.role is string &&
+        data.role in ['CUSTOMER', 'AGENCY_USER', 'STAFF', 'ADMIN'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        (data.ownerUid == request.auth.uid || isAdmin());
+    }
+
+    function isValidUserPrivateInfo(data, userId) {
+      return data.keys().hasAll(['ownerUid', 'email', 'phone', 'preferredSuburb', 'updatedAt']) &&
+        data.keys().hasOnly(['ownerUid', 'email', 'phone', 'preferredSuburb', 'updatedAt']) &&
+        isValidId(data.ownerUid) &&
+        data.ownerUid == userId &&
+        isValidEmail(data.email) &&
+        data.phone is string &&
+        (data.phone == '' || isValidPhone(data.phone)) &&
+        data.preferredSuburb is string &&
+        data.preferredSuburb.size() <= 80 &&
+        data.updatedAt is timestamp &&
+        (data.ownerUid == request.auth.uid || isAdmin());
+    }
+
+    function isValidSavedProperty(data, userId) {
+      return data.keys().hasAll([
+          'ownerUid',
+          'addressLine1',
+          'suburb',
+          'state',
+          'postcode',
+          'sector',
+          'bedrooms',
+          'bathrooms',
+          'parking',
+          'propertyNotes',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerUid',
+          'addressLine1',
+          'suburb',
+          'state',
+          'postcode',
+          'sector',
+          'bedrooms',
+          'bathrooms',
+          'parking',
+          'propertyNotes',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.ownerUid) &&
+        data.ownerUid == userId &&
+        data.addressLine1 is string &&
+        data.addressLine1.size() >= 5 &&
+        data.addressLine1.size() <= 160 &&
+        data.suburb is string &&
+        data.suburb.size() >= 2 &&
+        data.suburb.size() <= 80 &&
+        data.state is string &&
+        data.state == 'WA' &&
+        isValidPostcode(data.postcode) &&
+        data.sector is string &&
+        data.sector in ['RESIDENTIAL', 'COMMERCIAL', 'STRATA'] &&
+        data.bedrooms is int &&
+        data.bedrooms >= 0 &&
+        data.bedrooms <= 50 &&
+        data.bathrooms is int &&
+        data.bathrooms >= 0 &&
+        data.bathrooms <= 50 &&
+        data.parking is int &&
+        data.parking >= 0 &&
+        data.parking <= 100 &&
+        data.propertyNotes is string &&
+        data.propertyNotes.size() <= 500 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        (data.ownerUid == request.auth.uid || isAdmin());
+    }
+
+    function isValidCloudBookingRecord(data) {
+      return data.keys().hasAll([
+          'ownerUid',
+          'bookingReference',
+          'serviceCode',
+          'serviceName',
+          'sector',
+          'propertyAddress',
+          'suburb',
+          'postcode',
+          'pathway',
+          'bookingStatus',
+          'paymentStatus',
+          'schedulingStatus',
+          'scheduledStartUtc',
+          'scheduledEndUtc',
+          'totalCents',
+          'currency',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'ownerUid',
+          'bookingReference',
+          'serviceCode',
+          'serviceName',
+          'sector',
+          'propertyAddress',
+          'suburb',
+          'postcode',
+          'pathway',
+          'bookingStatus',
+          'paymentStatus',
+          'schedulingStatus',
+          'scheduledStartUtc',
+          'scheduledEndUtc',
+          'totalCents',
+          'currency',
+          'createdAt',
+          'updatedAt'
+        ]) &&
+        isValidId(data.ownerUid) &&
+        isValidBookingRef(data.bookingReference) &&
+        isValidServiceCode(data.serviceCode) &&
+        data.serviceName is string &&
+        data.serviceName.size() >= 2 &&
+        data.serviceName.size() <= 140 &&
+        data.sector is string &&
+        data.sector in ['RESIDENTIAL', 'COMMERCIAL', 'STRATA'] &&
+        data.propertyAddress is string &&
+        data.propertyAddress.size() >= 5 &&
+        data.propertyAddress.size() <= 200 &&
+        data.suburb is string &&
+        data.suburb.size() >= 2 &&
+        data.suburb.size() <= 80 &&
+        isValidPostcode(data.postcode) &&
+        data.pathway is string &&
+        data.pathway in ['GUEST', 'SUBSCRIPTION', 'AGENCY'] &&
+        data.bookingStatus is string &&
+        data.bookingStatus in [
+          'DRAFT',
+          'AWAITING_VERIFICATION',
+          'AWAITING_QUOTE',
+          'AWAITING_PAYMENT',
+          'AWAITING_APPROVAL',
+          'CONFIRMED',
+          'SCHEDULED',
+          'IN_PROGRESS',
+          'COMPLETED',
+          'CANCELLED',
+          'EXPIRED',
+          'RESCHEDULED',
+          'FAILED'
+        ] &&
+        data.paymentStatus is string &&
+        data.paymentStatus in [
+          'NOT_REQUIRED',
+          'INCLUDED_IN_SUBSCRIPTION',
+          'UNPAID',
+          'PENDING',
+          'PAID',
+          'ACCOUNT_TERMS',
+          'PARTIALLY_REFUNDED',
+          'REFUNDED',
+          'FAILED'
+        ] &&
+        data.schedulingStatus is string &&
+        data.schedulingStatus in [
+          'UNSCHEDULED',
+          'HELD',
+          'SCHEDULED',
+          'RESCHEDULED',
+          'CANCELLED',
+          'EXPIRED',
+          'COMPLETED'
+        ] &&
+        isValidOptionalIsoDate(data.scheduledStartUtc) &&
+        isValidOptionalIsoDate(data.scheduledEndUtc) &&
+        data.totalCents is int &&
+        data.totalCents >= 0 &&
+        data.totalCents <= 100000000 &&
+        data.currency is string &&
+        data.currency == 'AUD' &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp &&
+        (data.ownerUid == request.auth.uid || isAdmin());
+    }
+
+    // --- Collection Match Rules ---
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(adminId) &&
+        isBootstrappedAdmin() &&
+        isValidAdminMembership(incoming()) &&
+        incoming().uid == adminId &&
+        incoming().grantedAt == request.time;
+      allow update: if isValidId(adminId) &&
+        isBootstrappedAdmin() &&
+        isValidAdminMembership(incoming()) &&
+        incoming().uid == existing().uid &&
+        incoming().grantedAt == existing().grantedAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email']);
+      allow delete: if isValidId(adminId) && isBootstrappedAdmin();
+    }
+
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId) &&
+        isVerifiedUser() &&
+        isValidUserProfile(incoming(), userId) &&
+        (isOwner(userId) || isAdmin()) &&
+        (incoming().role == 'CUSTOMER' || isAdmin()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(userId) &&
+        isVerifiedUser() &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            isOwner(userId) &&
+            incoming().role == existing().role &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt'])
+          )
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+
+      match /private/{docId} {
+        allow get: if isValidId(userId) &&
+          isValidId(docId) &&
+          docId == 'info' &&
+          (isOwner(userId) || isAdmin());
+        allow list: if false;
+        allow create: if isValidId(userId) &&
+          isValidId(docId) &&
+          docId == 'info' &&
+          isVerifiedUser() &&
+          isValidUserPrivateInfo(incoming(), userId) &&
+          (isOwner(userId) || isAdmin()) &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId) &&
+          isValidId(docId) &&
+          docId == 'info' &&
+          isVerifiedUser() &&
+          isValidUserPrivateInfo(incoming(), userId) &&
+          incoming().ownerUid == existing().ownerUid &&
+          incoming().updatedAt == request.time &&
+          (
+            isAdmin() ||
+            (
+              isOwner(userId) &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['email', 'phone', 'preferredSuburb', 'updatedAt'])
+            )
+          );
+        allow delete: if isValidId(userId) && isValidId(docId) && isAdmin();
+      }
+
+      match /properties/{propertyId} {
+        allow get: if isValidId(userId) &&
+          isValidId(propertyId) &&
+          (isOwner(userId) || isAdmin());
+        allow list: if isSignedIn() && (
+          (isOwner(userId) && resource.data.ownerUid == request.auth.uid) ||
+          isAdmin()
+        );
+        allow create: if isValidId(userId) &&
+          isValidId(propertyId) &&
+          isVerifiedUser() &&
+          isValidSavedProperty(incoming(), userId) &&
+          (isOwner(userId) || isAdmin()) &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId) &&
+          isValidId(propertyId) &&
+          isVerifiedUser() &&
+          isValidSavedProperty(incoming(), userId) &&
+          incoming().ownerUid == existing().ownerUid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time &&
+          (
+            isAdmin() ||
+            (
+              isOwner(userId) &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'addressLine1',
+                'suburb',
+                'postcode',
+                'sector',
+                'bedrooms',
+                'bathrooms',
+                'parking',
+                'propertyNotes',
+                'updatedAt'
+              ])
+            )
+          );
+        allow delete: if isValidId(userId) &&
+          isValidId(propertyId) &&
+          isVerifiedUser() &&
+          (isOwner(userId) || isAdmin());
+      }
+    }
+
+    match /bookings/{bookingId} {
+      allow get: if isValidId(bookingId) &&
+        isSignedIn() &&
+        (existing().ownerUid == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() &&
+        (resource.data.ownerUid == request.auth.uid || isAdmin());
+      allow create: if isValidId(bookingId) &&
+        isVerifiedUser() &&
+        isValidCloudBookingRecord(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().bookingStatus in ['DRAFT', 'AWAITING_PAYMENT', 'AWAITING_QUOTE', 'CONFIRMED', 'SCHEDULED'] &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(bookingId) &&
+        isVerifiedUser() &&
+        isValidCloudBookingRecord(incoming()) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isAdmin() ||
+          (
+            existing().ownerUid == request.auth.uid &&
+            !(existing().bookingStatus in ['COMPLETED', 'CANCELLED']) &&
+            (
+              // Action: Reschedule an already confirmed/scheduled booking
+              (
+                existing().bookingStatus in ['CONFIRMED', 'SCHEDULED', 'RESCHEDULED'] &&
+                incoming().diff(existing()).affectedKeys().hasOnly([
+                  'bookingStatus',
+                  'schedulingStatus',
+                  'scheduledStartUtc',
+                  'scheduledEndUtc',
+                  'updatedAt'
+                ]) &&
+                incoming().bookingStatus in ['RESCHEDULED', 'SCHEDULED'] &&
+                incoming().schedulingStatus in ['RESCHEDULED', 'SCHEDULED']
+              ) ||
+              // Action: Cancel an active booking
+              (
+                incoming().diff(existing()).affectedKeys().hasOnly([
+                  'bookingStatus',
+                  'schedulingStatus',
+                  'updatedAt'
+                ]) &&
+                incoming().bookingStatus == 'CANCELLED' &&
+                incoming().schedulingStatus == 'CANCELLED'
+              )
+            )
+          )
+        );
+      allow delete: if isValidId(bookingId) && isAdmin();
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import { renderToReadableStream } from 'react-dom/server';
 import { ServerRouter, type EntryContext, type RouterContextProvider } from 'react-router';
 import { runtimeContext } from '../../../packages/database/context';
+export { runtimeContext };
 export default async function handleRequest(
   request: Request,
   status: number,

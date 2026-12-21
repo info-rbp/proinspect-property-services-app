@@ -7,7 +7,7 @@ import {
   effectiveExperienceLabels,
 } from '../../../../packages/domain/portal-experience';
 import { withService, workspaceEntryPath } from '../../../../packages/onboarding/entry';
-import { portalJourneyEntry } from '../../../../packages/operations/portal-journeys';
+import { portalJourneyEntry } from '../../../../packages/operations/portal-integration';
 export const meta = () => [{ title: 'My ProInspect | ProInspect' }];
 export async function loader({ request, context }: LoaderFunctionArgs) {
   const session = await loadApi(request, context, '/api/session');

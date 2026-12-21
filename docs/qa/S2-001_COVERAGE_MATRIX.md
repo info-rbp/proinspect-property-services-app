@@ -1,0 +1,100 @@
+# S2-001 — Application Test Coverage Matrix
+
+**Inventory state:** COMPLETE AS A SOURCE-AND-SCENARIO CATALOGUE. **Execution state:** NOT VERIFIED. **Stage 2 acceptance:** NOT YET.
+
+**Source baseline:** `integration/master-application-consolidation` at merge `e9a411c73241e0bdbf1a1fd31ed18a20dd6d4f05` (20 December 2026).
+
+Generated source-level companion: [`S2-001_SOURCE_INVENTORY.json`](S2-001_SOURCE_INVENTORY.json). Reproduce/verify with `node scripts/qa/s2-001-inventory.mjs --check`.
+
+## Inventory boundary
+
+- The source inventory enumerates **187 platform route records**, **243 marketing route records**, **190 API dispatch patterns/families**, and **201 test-source files**. These are records, **not** verified executable test counts, served endpoints or percentage coverage.
+- Test-source mix: 93 Node unit source files; 25 Python schema files; 38 platform browser specs; 1 marketing browser spec; 10 migration-related files; 34 runtime-integration files (some are helpers).
+- React Router index routes and their parent layout may share a path legitimately. Generated routes are derived from the launch V2 sitemap and modular reference registry.
+- The API inventory includes exact source dispatches, regex routes, workspace tail families and Google internal paths. It does **not** assert complete HTTP-method mapping for dynamic handlers; `inspect-handler` explicitly flags where S2-007 must verify handlers, guards and methods.
+- Imported specialist applications are isolated references, not master-runtime coverage. Integrating them is Stage 4 work. Current production availability is not inferred from a route being present.
+- **Candidate tests** below mean a relevant existing test file was found. They do not mean the scenario is covered, a test was executed, or a test passed.
+
+## Test coverage and gap assessment
+
+| ID | Business / application surface | Route / API inventory focus | Candidate existing test sources | Required assertions for Stage 2 | Priority | Evidence |
+|---|---|---|---|---|---|---|
+| PUB-01 | Public site | /; /services; /residential; /commercial; /strata; /co-living; /construction; /api/catalogue | `tests/browser/unified-site.spec.ts`, `tests/browser/service-pages.spec.ts`, `tests/browser/marketing-accessibility.spec.ts` | Public navigation, valid links, prelaunch restrictions, responsive and keyboard navigation | P1 | **Candidate only** — case audit and execution pending |
+| PUB-02 | Generated editorial and modular pages | Marketing sitemap V2 review pages and aliases; platform modular editorial; Route/render policy, archived routes and alias correctness | `tests/public-marketing-v2.test.ts`, `tests/browser/marketing-editorial-20261121.spec.ts`, `tests/browser/modular-pages.spec.ts`, `tests/marketing-v2-browser/website.spec.ts` | Correct current/archived distinction; no accidental publication of unapproved editorial | P1 | **Candidate only** — case audit and execution pending |
+| PUB-03 | Public contact and prelaunch enquiries | /contact; / (registration); /api/public/enquiries | `tests/prelaunch.test.ts`, `tests/browser/public-site-refresh.spec.ts`, `tests/browser/website-improvement-guide.spec.ts` | Consent, anti-abuse, rate limiting, duplicate submission, no personal data in logs, rejection paths | P0 | **Candidate only** — case audit and execution pending |
+| PUB-04 | Leasing and open-home discovery | /properties-for-lease/*; /open-home/check-in; /api/public/leasing*; /api/public/open-home/sessions | `tests/leasing.test.ts`, `tests/open-home.test.ts`, `tests/browser/open-home.spec.ts`, `tests/runtime/open-home-resend.mjs` | Public listing visibility, approved application entry, registration controls, cancellations | P1 | **Candidate only** — case audit and execution pending |
+| PUB-05 | Legal, privacy and public documents | /privacy; /legal/documents/:documentId; /api/legal/* | `tests/legal-framework.test.ts`, `tests/browser/unified-site.spec.ts` | Accessible current terms; no restricted data leakage via public pages | P0 | **Candidate only** — case audit and execution pending |
+| ID-01 | Identity and session | /signin; /signup; /auth/complete; /signout; /account; /api/auth/*; /api/session | `tests/browser/onboarding-entry.spec.ts`, `tests/onboarding-entry.test.ts`, `tests/client-portal-foundation.test.ts` | Verified email, expiration/replay, CSRF, cookie settings, logout and negative access | P0 | **Candidate only** — case audit and execution pending |
+| ID-02 | Residential owner onboarding | /start; /onboarding; /w/landlord/:scopeId/*; /api/onboarding; /api/w/:kind/:scopeId/properties* | `tests/browser/onboarding-entry.spec.ts`, `tests/browser/property-setup.spec.ts`, `tests/residential-property-setup.test.ts` | Free owner registration, ownership authority, property setup, no implicit paid entitlement | P0 | **Candidate only** — case audit and execution pending |
+| ID-03 | Professional organisation onboarding | /organisation; /w/property-manager/:scopeId/*; /api/organisation-applications*; /api/w/staff/operations/organisation-applications* | `tests/browser/onboarding-entry.spec.ts`, `tests/agency-schema.test.py`, `tests/client-portal-foundation.test.ts` | Reviewed authority before activation; requester cannot self-approve or create entitlements | P0 | **Candidate only** — case audit and execution pending |
+| ID-04 | Tenant and resident invitation | /invitations/accept; /w/tenant/:scopeId/*; /w/commercial-occupant/:scopeId/*; /api/invitations/*; /api/w/:kind/:scopeId/* | `tests/browser/onboarding-entry.spec.ts`, `tests/resident-scope-schema.test.py`, `tests/portal-acceptance-gate.test.mjs` | Recipient binding, cross-tenancy isolation, revoked memberships and invitation replay | P0 | **Candidate only** — case audit and execution pending |
+| ID-05 | Role-based portal boundaries | /w/:kind/:scopeId/*; /workspaces; /api/w/:kind/:scopeId/* | `tests/browser/stage2-portals.spec.ts`, `tests/browser/connected.spec.ts`, `tests/portal-acceptance-gate.test.mjs` | Staff/owner/agency/tenant/strata/commercial/building/council cross-scope denial | P0 | **Candidate only** — case audit and execution pending |
+| RES-01 | Residential property and tenancy | /w/:kind/:scopeId/properties*; /tenancies*; /api/w/:kind/:scopeId/tenancies*; /properties* | `tests/browser/property-setup.spec.ts`, `tests/browser/connected.spec.ts`, `tests/wa-residential-rules.test.ts` | Property authority, tenancy lifecycle, active scope, invalid IDs and concurrent writes | P0 | **Candidate only** — case audit and execution pending |
+| RES-02 | Rental applications and private applicant data | /rental-application/:token; /w/:kind/:scopeId/rental-applications*; /api/staff/rental-applications* | `tests/rental-framework.test.ts`, `tests/rental-tenancy-handover.test.ts`, `tests/runtime/rental-journey.mjs` | Applicant/agency separation, identity, private documents, reference checks, outcomes and handover | P0 | **Candidate only** — case audit and execution pending |
+| RES-03 | WA tenancy forms, bonds and rent planning | /w/:kind/:scopeId/tenancies/:tenancyId/wa-forms*; /bonds; /rent-routing; /api/w/:kind/:scopeId/tenancies/* | `tests/browser/bond-management.spec.ts`, `tests/bonds.test.ts`, `tests/wa-agreement-signing.test.ts`, `tests/rent-routing.test.ts` | Authorised execution, bond handling boundaries, audit, no unapproved fund movement | P0 | **Candidate only** — case audit and execution pending |
+| BOOK-01 | Registered booking entry and role choices | /book/:serviceId?; /w/:kind/:scopeId/book/:serviceId?; /api/w/:kind/:scopeId/bookings* | `tests/booking-workspace-entry.test.ts`, `tests/booking-intent.test.ts`, `tests/browser/guest-booking.spec.ts` | Owner, manager, commercial and strata choices; viewer/resident exclusion; no client-side authority grant | P0 | **Candidate only** — case audit and execution pending |
+| BOOK-02 | Scheduling, booking changes and work order handover | /w/:kind/:scopeId/bookings; /booking-changes; /work-orders; /api/w/:kind/:scopeId/availability*; /bookings* | `tests/runtime/registered-booking.mjs`, `tests/runtime/cash-booking.mjs`, `tests/booking-cash-terms.test.mjs`, `tests/migration/transactions.mjs` | Slot conflicts, concurrency, expiration, cancellation, idempotency and handover | P0 | **Candidate only** — case audit and execution pending |
+| BOOK-03 | Historic guest booking and guest requests | /guest/verify; /guest/manage; /guest/checkout-result; /guest/request/*; /api/guest/*; /api/v4/requests* | `tests/browser/guest-booking.spec.ts`, `tests/pcr-discount.test.ts`, `tests/runtime/pcr-campaign.mjs` | Token scope, expiration, legacy redirect, quote vs booking and payment isolation | P0 | **Candidate only** — case audit and execution pending |
+| OPS-01 | Work orders, maintenance and property attendance | /w/:kind/:scopeId/work-orders*; /requests*; /inspections; /api/w/:kind/:scopeId/work-orders*; /requests* | `tests/browser/connected.spec.ts`, `tests/residential-service-workflows.test.ts`, `tests/runtime/reporting.mjs` | Authorisation, lifecycle transitions, assignments, evidence and audit trail | P0 | **Candidate only** — case audit and execution pending |
+| OPS-02 | Inspections, reporting and issued PDFs | /w/:kind/:scopeId/reports*; /reporting; /api/w/:kind/:scopeId/reports/* | `tests/browser/reporting.spec.ts`, `tests/report-pdf.test.ts`, `tests/report-offline.test.ts`, `tests/runtime/reporting-portals.mjs` | Reviewer and issuer separation, revisions, PDF integrity and access revocation | P0 | **Candidate only** — case audit and execution pending |
+| OPS-03 | Documents and malware/security review | /w/:kind/:scopeId/documents; /document-operations; /api/w/:kind/:scopeId/documents*; /api/internal/*scan* | `tests/private-scan.test.ts`, `tests/browser/report-offline-recovery.spec.ts`, `tests/migration/google-storage-contract.test.mjs` | Restricted document ACLs, malware gates, object generation, signed links and erasure | P0 | **Candidate only** — case audit and execution pending |
+| COM-01 | Commercial workspace and applications | /w/commercial/:scopeId/*; /commercial-application/:token; /api/staff/commercial-applications* | `tests/browser/commercial-application.spec.ts`, `tests/commercial-application-domain.test.ts`, `tests/runtime/commercial-application.mjs` | Approved commercial scope, occupant boundaries, private application documents | P0 | **Candidate only** — case audit and execution pending |
+| STR-01 | Strata, building and council workspaces | /w/strata-manager/:scopeId/*; /w/building-manager/:scopeId/*; /w/council/:scopeId/*; /api/w/:kind/:scopeId/* | `tests/browser/connected.spec.ts`, `tests/portal-consolidation.test.ts`, `tests/stage2-portal-design.test.ts` | Appointment authority, scheme/lot separation, council term expiry and negative access | P0 | **Candidate only** — case audit and execution pending |
+| COS-01 | Co-Living accommodation and onboarding | /w/:kind/:scopeId/co-living*; /roomshare; /api/w/:kind/:scopeId/co-living* | `tests/browser/co-living-onboarding.spec.ts`, `tests/co-living-onboarding-contract.test.ts`, `tests/runtime/co-living.mjs` | Property and bed/room assignment integrity; privacy, availability, launch restrictions | P0 | **Candidate only** — case audit and execution pending |
+| CON-01 | Construction and modular information | /construction; /modular*; Public marketing and scope enquiries | `tests/browser/modular-pages.spec.ts`, `tests/modular-onboarding.test.ts` | No unapproved product activation; correct approved service descriptions | P2 | **Candidate only** — case audit and execution pending |
+| STAFF-01 | Staff operations and administrative review | /w/staff/operations/*; /w/:kind/:scopeId/administration; /api/staff/*; /api/w/staff/operations/* | `tests/browser/stage2-portals.spec.ts`, `tests/browser/connected.spec.ts`, `tests/portal-execution.test.mjs` | Staff-role checks, approval segregation, audit, release readiness and readonly denial | P0 | **Candidate only** — case audit and execution pending |
+| FIN-01 | Finance, subscriptions and ledgers | /w/:kind/:scopeId/finance; /billing; /stripe-subscribe/:propertyId; /api/w/:kind/:scopeId/finance*; /billing* | `tests/stripe-sandbox.test.ts`, `tests/runtime/stripe.mjs`, `tests/finance-delivery-schema.test.py` | Integer cents, ledger invariants, quote/payment gates, cross-tenant privacy | P0 | **Candidate only** — case audit and execution pending |
+| FIN-02 | Stripe webhooks, settlement and refunds | /w/:kind/:scopeId/contractor-payments; /api/webhooks/stripe* | `tests/stripe-sandbox-policy.test.ts`, `tests/connect-policy.test.ts`, `tests/contractor-payment-models.test.ts`, `tests/migration/transactions.mjs` | Signature, replay, idempotency, refunds and no live payment activation | P0 | **Candidate only** — case audit and execution pending |
+| INT-01 | Calendar, email and Apps Script integrations | /w/:kind/:scopeId/integrations; /notifications; /api/staff/calendar-*; /api/integrations/* | `tests/google-calendar.test.ts`, `tests/calendar-scheduling.test.ts`, `tests/apps-script.test.ts`, `tests/runtime/communications.mjs` | Scoped OAuth/provider access, delivery failures, signed handoffs and retries | P1 | **Candidate only** — case audit and execution pending |
+| API-01 | API ingress, health and request controls | /api/health; /api/catalogue; /api/*; /internal/jobs/* | `tests/runtime/run.mjs`, `tests/portal-execution.test.mjs`, `tests/migration/phase2.test.mjs` | Auth bypass prevention, method constraints, request bounds, origin and rate limits | P0 | **Candidate only** — case audit and execution pending |
+| API-02 | Webhooks, scanner callbacks and internal jobs | /internal/adapters/check; /internal/jobs/events; /internal/jobs/daily; /api/internal/*; /api/integrations/*; /internal/jobs/* | `tests/private-scan.test.ts`, `tests/apps-script.test.ts`, `tests/migration/phase2.test.mjs` | OIDC/signed webhook verification, retry, negative access and fail-closed behaviour | P0 | **Candidate only** — case audit and execution pending |
+| GCP-01 | PostgreSQL parity and migration safety | Database migration files 0001–0006; Node PostgreSQL database adapter | `tests/migration/postgres.test.mjs`, `tests/migration/phase2.test.mjs`, `tests/migration/transactions.mjs` | Fresh database, migration idempotency, rollback, constraint and transaction parity | P0 | **Candidate only** — case audit and execution pending |
+| GCP-02 | Cloud Storage, Tasks and Cloud Run contracts | Node Google Cloud bindings and internal job adapters; /internal/jobs/* | `tests/migration/google-storage-contract.test.mjs`, `tests/google-runtime.test.ts`, `tests/migration/node-proof.test.mjs` | Restricted storage generation and metadata, queue retry, platform boundary and recovery | P0 | **Candidate only** — case audit and execution pending |
+| QA-01 | Hydration, CSP, accessibility and responsive UI | Shared React Router roots, public and workspace layouts; UI render and static asset endpoints | `tests/browser/booking-hydration.spec.ts`, `tests/csp-nonce.test.ts`, `tests/browser/marketing-accessibility.spec.ts`, `tests/browser/layout.spec.ts` | Server/client nonce consistency, favicon, keyboard access and 390px layout | P1 | **Candidate only** — case audit and execution pending |
+| QA-02 | Repository and deployment security gates | CI workflows and release evidence; PR and integration branch checks | `tests/portal-acceptance-gate.test.mjs`, `tests/production-release.test.mjs` | Full-history secret scan, LFS checkout, artifact provenance and no stale source | P0 | **Candidate only** — case audit and execution pending |
+
+## Suite and environment execution inventory
+
+| Suite / tool | Entry point | Execution requirement | Present evidence state |
+|---|---|---|---|
+| Unit/domain | `pnpm test` | Node 22, pnpm 10, frozen install | Source indexed, latest merged-SHA result not proven |
+| Python schema | `pnpm test:schema` | Python and approved disposable schema targets | Source indexed, merged-SHA proof pending |
+| TypeScript / builds | `pnpm check` | Reproducible toolchain and clean Git LFS | CI checkout failure must be repaired |
+| Platform browser | `pnpm test:browser` | Playwright Chromium, seeded synthetic local environment | Full pass/fail matrix absent; `/api/health` startup blocked |
+| Marketing browser | `pnpm test:marketing-v2` | Separate marketing config / approved preview | Complete suite result pending |
+| Runtime integration | `pnpm test:integration` | Local API/database/mail fixture, selected optional providers | Source present; execution pending |
+| PostgreSQL / Google migration | `tests/migration/` via existing migration procedures | Disposable PostgreSQL 17, synthetic data and Node bundle | Historical phase-2 9/9 and transaction 10/10; new head needs verification |
+| Secret scanner | `.github/workflows/secret-scan.yml` | Reviewed PR + history scan, redacted findings | Push success previously reported; PR permission failure requires repair |
+| Public/visual CI | Existing `.github/workflows/*` | Working local browser preview and assets | Prior CI failures; separate from test inventory acceptance |
+
+## Cross-cutting negative-access cases required at S2-007
+
+1. Anonymous users cannot read scoped client, tenant, staff or confidential records.
+2. A signed-in owner cannot read another owner's portfolio, property, financial ledger or restricted documents.
+3. Property managers need an approved appointment/entitlement; organisation applications must not self-approve.
+4. Tenants and invited occupants cannot create owner, staff, strata or financial authority by choosing a client-side role.
+5. Resident invitations are recipient-bound, expiring, one-time and revoke or expire safely.
+6. Staff read-only roles cannot approve decisions, issue financial changes or release restricted records.
+7. Download links, generated PDFs and applicant identity documents enforce the same scope checks as metadata.
+8. Stripe/provider webhooks reject forged signatures and duplicate/replayed delivery without posting duplicate ledger entries.
+9. Public API requests and Cloud Run internal jobs reject untrusted origin/identity; do not trust arbitrary forwarded client IP headers.
+10. Guest/legacy tokens, rental applicant documents and commercial applications cannot access unrelated records.
+
+## Source-of-truth and commercial boundaries
+
+The five primary service categories used when grouping scenarios are **Residential, Commercial, Strata, Co-Spaces (including Co-Living and Co-Working), and Construction**, consistent with the ProInspect Source of Truth. On-Demand, Subscription, Managed, Project, Transaction and Tailored commercial models may affect later test scenarios but do **not** authorise prices or release switches in this inventory.
+
+CON-01 (subscription frequency), CON-03 (Co-Living/RoomShare) and DEF-01–DEF-12 remain open. Document actual behaviour without presuming unapproved terms. No Stripe live integration or funds handling is authorised by this matrix.
+
+## S2-001 exit checklist
+
+- [x] Enumerated both React Router registries including dynamically generated V2/modular routes.
+- [x] Inventoried API dispatch source patterns and delegated workspace families; unverified HTTP methods flagged.
+- [x] Indexed source files across unit, schema, runtime, migration and browser suites.
+- [x] Mapped public site, customer roles, staff, finance, applications, documents, integrations and infrastructure to named candidate test files.
+- [x] Recorded negative-access and release-gate assertions and priority.
+- [x] Added a deterministic source inventory regeneration/drift check.
+- [x] Standalone source inventory CI check passed on the S2-001 PR source snapshot ([successful run](https://github.com/info-rbp/proinspect-property-services-app/actions/runs/50612835978)).
+- [x] Inventory PR #3 merged into the integration branch; does not constitute application test execution.
+
+**S2-001 is an inventory deliverable; it does not satisfy S2-002 through S2-010 or S2-SEC-001.** Test execution evidence must be tied to the exact commit and actual environment.

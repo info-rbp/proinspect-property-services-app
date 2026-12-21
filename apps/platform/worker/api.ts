@@ -525,8 +525,14 @@ export async function handleApi(
     if (path === '/api/owner-portfolio' && method === 'GET') return Response.json(await ownerPortfolio(env,user));
     if (path === '/api/session' && method === 'GET')
       return Response.json({ user, workspaces: await workspaces(env, user) });
-    if (path === '/api/onboarding' && method === 'POST')
+    if (path === '/api/onboarding' && method === 'POST') {
+      requireOrigin(request, env);
+      // The legacy owner endpoint cannot complete or duplicate a six-stage registration.
+      const registration = await statement(env.DB,
+        'SELECT id FROM client_onboarding_sessions WHERE user_id=?', user.id).first();
+      assert(!registration, 409, 'CLIENT_SETUP_EXISTS', 'Continue from your client account.');
       return Response.json(await onboard(env, user, await json(request)), { status: 201 });
+    }
     if (path === '/api/organisation-applications' && method === 'POST')
       return Response.json(await applyOrganisation(env, user, await json(request)), {
         status: 201,

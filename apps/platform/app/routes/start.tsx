@@ -1,14 +1,9 @@
+import { progress } from '../lib/client-setup.server';
 import { Link, redirect, useLoaderData, type LoaderFunctionArgs } from 'react-router';
 import { loadApi } from '../lib/api.server';
 import type { Workspace } from '../../../../packages/domain/index';
 import { bookingIntent } from '../../../../packages/domain/booking-intent';
-import {
-  ENTRY_CHOICES,
-  entryFlow,
-  entryPath,
-  onboardingIntent,
-  resolvePortalEntry,
-} from '../../../../packages/onboarding/entry';
+import { entryFlow, resolvePortalEntry } from '../../../../packages/onboarding/entry';
 
 export const meta = () => [
   { title: 'Get started | ProInspect' },
@@ -19,14 +14,16 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
   const query = new URL(request.url).searchParams;
   const flow = entryFlow(query.get('flow'));
   const service = bookingIntent(query.get('service'));
-  const intent = onboardingIntent(query.get('intent'));
-  const target = resolvePortalEntry(session.workspaces as Workspace[], flow, service, intent);
+  const saved = await progress(request, context);
+  if (saved && !saved.completed_at && flow !== 'ONB-INV-CORE')
+    throw redirect('/signup?stage=' + saved.current_stage);
+  const target = resolvePortalEntry(session.workspaces as Workspace[], flow, service);
   if (target) throw redirect(target);
   return { flow, service, intent, email: session.user.email };
 }
 export default function Start() {
-  const { flow, service, intent, email } = useLoaderData<typeof loader>();
-  const invited = flow === 'ONB-INV-CORE' || flow === 'ONB-STR-BUILDING';
+  const { flow, service, email } = useLoaderData<typeof loader>();
+  const invited = flow === 'ONB-INV-CORE';
   return (
     <main id="main" className="auth-page form-width">
       <Link className="brand" to="/">
@@ -39,7 +36,7 @@ export default function Start() {
           Signed in as {email}.{' '}
           {invited
             ? 'Use the invitation sent to this email address by your authorised property owner or manager.'
-            : 'Choose your role so we can guide you to the right setup. One email can access several authorised accounts.'}
+            : 'Create a free client account or open the invitation sent to you.'}
         </p>
         {!invited && intent === 'one_off_inspection' && (
           <div className="notice">
@@ -76,43 +73,10 @@ export default function Start() {
           </>
         ) : (
           <>
-            <div className="stack">
-              {['Residential', 'Resident'].map((family) => (
-                <section key={family} className="stack-sm">
-                  <h2>{family}</h2>
-                  <p>
-                    {family === 'Residential'
-                      ? 'Inspections, property reports, leasing and maintenance support, including co-living and student accommodation.'
-                      : family === 'Commercial'
-                        ? 'Inspections, reports and operational support for your premises or managed portfolio.'
-                        : family === 'Strata'
-                          ? 'Scheme, building and facilities support within your verified appointment.'
-                          : 'Invited access for residential tenants.'}
-                  </p>
-                  <div className="actions">
-                    {ENTRY_CHOICES.filter((choice) => choice.family === family).map((choice) => (
-                      <Link
-                        className="button secondary"
-                        key={choice.id}
-                        to={entryPath(choice.id, service, intent)}
-                      >
-                        {choice.label}
-                      </Link>
-                    ))}
-                  </div>
-                </section>
-              ))}
-            </div>
-            <p className="small">
-              Owner accounts are free. Professional organisations require authority review; Resident
-              and building manager access requires an invitation or approved assignment. Setup does
-              not start a paid subscription.
-            </p>
-            <p>
-              Need construction or project support?{' '}
-              <Link to="/contact">Discuss the scope with ProInspect</Link> so we can confirm the
-              service and responsible account.
-            </p>
+            <Link className="button" to="/signup">
+              Create Client Account
+            </Link>
+            <Link to="/start?flow=ONB-INV-CORE">Tenant invitation help</Link>
           </>
         )}
         <div className="form-footer">

@@ -1,145 +1,142 @@
-export interface PortalIntegrationInput {
-  appEnv: string;
-  rentalApplicationsEnabled: boolean;
-  tenancyHandoverEnabled: boolean;
-  coLivingOnboardingReady: boolean;
-  guestBookingsEnabled: boolean;
-  stripePaymentsEnabled: boolean;
-  stripeTestMode: boolean;
-  gcpProjectId?: string;
-  gcsBucket?: string;
-  cloudSqlConfigured: boolean;
-  recaptchaConfigured: boolean;
-  googleCalendarEnabled: boolean;
-  emailProvider?: string;
-}
+import type { Principal, Property, Workspace } from '../domain/index.ts';
+import { RETIRED_WORKSPACES } from '../domain/residential-policy.ts';
 
-export interface PortalIntegrationStatus {
-  id: 'residential_applications' | 'onboarding_platform' | 'booking_portal' | 'shared_services';
+/**
+ * Connected portal journey destinations for the single ProInspect application.
+ *
+ * The reference residential-application, onboarding and booking repositories
+ * are UI/workflow references, not a second login, data store or payment ledger.
+ * All links lead to existing master React Router routes whose loaders/actions
+ * independently authorise the member, property and operation.
+ *
+ * This is a journey index, NOT an eligibility or operational-readiness engine.
+ * Never infer a tenancy approval, booked appointment or paid entitlement here.
+ */
+export interface PortalJourneyAction {
   label: string;
-  status: 'integrated' | 'partial' | 'config_required';
-  capabilities: Array<{ name: string; ready: boolean; note: string }>;
+  href: string;
+}
+export interface PortalJourney {
+  id: 'property-onboarding' | 'rental-applications' | 'tenancy-onboarding' |
+      'service-bookings' | 'service-delivery' | 'resident-tenancy' | 'staff-delivery';
+  title: string;
+  description: string;
+  detail: string;
+  actions: PortalJourneyAction[];
+}
+export interface PortalJourneyContext {
+  workspace: Workspace;
+  staffRole?: Principal['staffRole'];
+  properties?: readonly Pick<Property, 'id' | 'sector'>[];
+  tenancies?: readonly { id: string; status?: string }[];
+  bookings?: readonly { id: string; status?: string }[];
+  workOrders?: readonly { id: string; status?: string }[];
 }
 
-export function evaluatePortalIntegrations(input: PortalIntegrationInput): {
-  overall: 'ready_for_staging' | 'action_required';
-  portals: PortalIntegrationStatus[];
-  missingForStaging: string[];
-} {
-  const portals: PortalIntegrationStatus[] = [
-    {
-      id: 'residential_applications',
-      label: 'Residential Application Portal',
-      status: input.rentalApplicationsEnabled && input.tenancyHandoverEnabled ? 'integrated' : 'partial',
-      capabilities: [
-        {
-          name: 'Applicant intake & encrypted records',
-          ready: input.rentalApplicationsEnabled,
-          note: input.rentalApplicationsEnabled ? 'Enabled on master database' : 'Set RENTAL_APPLICATIONS_ENABLED=true',
-        },
-        {
-          name: 'Document uploads & private storage',
-          ready: Boolean(input.gcsBucket) || input.appEnv === 'local',
-          note: input.gcsBucket ? 'Cloud Storage bucket configured' : 'Configure GCS_DOCUMENTS_BUCKET for staging',
-        },
-        {
-          name: 'Approved application to tenancy handover',
-          ready: input.tenancyHandoverEnabled,
-          note: input.tenancyHandoverEnabled ? 'Linked to Form 1AA & invitations' : 'Set RENTAL_TENANCY_HANDOVER_ENABLED=true',
-        },
-      ],
-    },
-    {
-      id: 'onboarding_platform',
-      label: 'Onboarding Platform',
-      status: input.coLivingOnboardingReady ? 'integrated' : 'partial',
-      capabilities: [
-        {
-          name: 'Customer, organisation & property onboarding',
-          ready: true,
-          note: 'Connected to shared identity and client entitlements',
-        },
-        {
-          name: 'Co-living & tenancy migration workflows',
-          ready: input.coLivingOnboardingReady,
-          note: input.coLivingOnboardingReady ? 'Migrations and workflows active' : 'Apply co-living onboarding migration',
-        },
-        {
-          name: 'Lease documentation & payment setup',
-          ready: input.stripePaymentsEnabled || input.appEnv === 'local',
-          note: input.stripePaymentsEnabled
-            ? input.stripeTestMode
-              ? 'Stripe test mode configured'
-              : 'Stripe live mode configured'
-            : 'Configure Stripe test-mode billing keys',
-        },
-      ],
-    },
-    {
-      id: 'booking_portal',
-      label: 'Booking Portal',
-      status: input.guestBookingsEnabled && input.stripePaymentsEnabled ? 'integrated' : 'partial',
-      capabilities: [
-        {
-          name: 'Guest & registered customer booking flow',
-          ready: input.guestBookingsEnabled,
-          note: input.guestBookingsEnabled ? 'Unified service catalogue & availability active' : 'Set GUEST_BOOKINGS_ENABLED=true',
-        },
-        {
-          name: 'Stripe test-mode checkout & reconciliation',
-          ready: input.stripePaymentsEnabled && input.stripeTestMode,
-          note: input.stripePaymentsEnabled && input.stripeTestMode
-            ? 'Safe test-mode Stripe payments active'
-            : 'Verify STRIPE_SECRET_KEY uses test mode in staging',
-        },
-        {
-          name: 'Google Calendar sync & work orders',
-          ready: input.googleCalendarEnabled,
-          note: input.googleCalendarEnabled ? 'Calendar sync enabled' : 'Optional: enable GOOGLE_CALENDAR_ENABLED',
-        },
-      ],
-    },
-    {
-      id: 'shared_services',
-      label: 'Google Cloud & Shared Infrastructure',
-      status:
-        input.cloudSqlConfigured && Boolean(input.gcsBucket) && input.recaptchaConfigured
-          ? 'integrated'
-          : 'config_required',
-      capabilities: [
-        {
-          name: 'Cloud SQL PostgreSQL 17 connectivity',
-          ready: input.cloudSqlConfigured,
-          note: input.cloudSqlConfigured ? 'Connection configured' : 'Set CLOUD_SQL_CONNECTION_NAME or DATABASE_URL',
-        },
-        {
-          name: 'Cloud Storage document buckets',
-          ready: Boolean(input.gcsBucket),
-          note: input.gcsBucket ? 'Bucket configured' : 'Set GCS_DOCUMENTS_BUCKET',
-        },
-        {
-          name: 'reCAPTCHA Enterprise bot protection',
-          ready: input.recaptchaConfigured,
-          note: input.recaptchaConfigured ? 'Site key configured' : 'Set RECAPTCHA_ENTERPRISE_SITE_KEY',
-        },
-        {
-          name: 'Transactional email notifications',
-          ready: input.emailProvider === 'resend' || input.appEnv === 'local',
-          note: input.emailProvider ? `Provider: ${input.emailProvider}` : 'Configure EMAIL_PROVIDER',
-        },
-      ],
-    },
-  ];
+const active = (status: string | undefined) =>
+  !['cancelled', 'completed', 'closed', 'ended', 'voided'].includes(status ?? '');
 
-  const missingForStaging: string[] = [];
-  if (!input.cloudSqlConfigured) missingForStaging.push('Cloud SQL PostgreSQL 17 connection (DATABASE_URL / CLOUD_SQL_CONNECTION_NAME)');
-  if (!input.gcsBucket) missingForStaging.push('Cloud Storage bucket (GCS_DOCUMENTS_BUCKET)');
-  if (!input.recaptchaConfigured) missingForStaging.push('reCAPTCHA Enterprise site key (RECAPTCHA_ENTERPRISE_SITE_KEY)');
-  if (!input.stripePaymentsEnabled) missingForStaging.push('Stripe test-mode credentials (STRIPE_SECRET_KEY)');
+export function portalJourneys({
+  workspace: w, staffRole, properties = [], tenancies = [], bookings = [], workOrders = [],
+}: PortalJourneyContext): PortalJourney[] {
+  // Historical commercial/strata memberships can browse existing records, but
+  // may not be offered new services by a journey shortcut.
+  if (RETIRED_WORKSPACES.has(w.kind)) return [];
+  const base = w.href;
+  const hasProperty = properties.some(p => p.sector === 'residential');
+  const activeTenancies = tenancies.filter(t => active(t.status)).length;
+  const activeBookings = bookings.filter(b => active(b.status)).length;
+  const activeOrders = workOrders.filter(o => active(o.status)).length;
+  if (w.kind === 'landlord' || w.kind === 'property-manager') {
+    const journeys: PortalJourney[] = [{
+      id: 'property-onboarding',
+      title: 'Customer and property onboarding',
+      description: 'Use your verified owner or agency relationship to set up properties.',
+      detail: hasProperty
+        ? `${properties.length} authorised property record(s) available in this workspace.`
+        : 'Add an authorised residential property before arranging property-specific services.',
+      actions: [{label: 'Manage properties', href: base + '/properties'}],
+    }];
+    if (w.role !== 'viewer') {
+      journeys.push({
+        id: 'service-bookings',
+        title: 'Book and manage inspections',
+        description: 'Select a service and property, then follow its booking and payment state.',
+        detail: `${activeBookings} current booking(s). Confirmed visits flow into authorised work records.`,
+        actions: [
+          ...(hasProperty ? [{label: 'Book a service', href: base + '/book'}] : []),
+          {label: 'View bookings', href: base + '/bookings'},
+          {label: 'View service progress', href: base + '/work-orders'},
+        ],
+      });
+      journeys.push({
+        id: 'tenancy-onboarding',
+        title: 'Tenancy onboarding and resident access',
+        description: 'Review tenancies, invite the correct residents and manage their authorised records.',
+        detail: `${activeTenancies} current tenancy record(s). Tenant accounts require verified invitations.`,
+        actions: [
+          {label: 'Manage tenancies', href: base + '/tenancies'},
+          {label: 'Review documents', href: base + '/documents'},
+          ...(w.role === 'owner' || w.role === 'admin'
+            ? [{label: 'Resident invitations', href: base + '/resident-invitations'}] : []),
+        ],
+      });
+    }
+    return journeys;
+  }
+  if (w.kind === 'tenant') return [{
+    id: 'resident-tenancy',
+    title: 'Your tenancy and property requests',
+    description: 'Use only your invited tenancy and the records issued to your membership.',
+    detail: `${activeTenancies} visible tenancy record(s). Your permissions do not include applicant assessment, ownership or billing.`,
+    actions: [
+      {label: 'View my tenancy', href: base + '/tenancies'},
+      {label: 'Property requests', href: base + '/requests'},
+      {label: 'Issued documents', href: base + '/documents'},
+    ],
+  }];
+  if (w.kind !== 'staff') return [];
+  const journeys: PortalJourney[] = [];
+  if (staffRole === 'administrator' || staffRole === 'operations_manager') {
+    journeys.push({
+      id: 'rental-applications',
+      title: 'Rental applications to tenancy handover',
+      description: 'Review applications and verified lessor decisions before preparing an authorised tenancy.',
+      detail: 'Open a submitted case for review, statutory documents and its linked tenancy handover.',
+      actions: [
+        {label: 'Rental application queue', href: base + '/rental-applications'},
+        {label: 'Leasing administration', href: base + '/leasing'},
+        {label: 'Tenancy records', href: base + '/tenancies'},
+      ],
+    });
+    journeys.push({
+      id: 'service-delivery',
+      title: 'Booking through service delivery',
+      description: 'Review confirmed appointments, work-order allocation and issued reports.',
+      detail: `${activeBookings} booking(s) and ${activeOrders} open work order(s) in this operations scope.`,
+      actions: [
+        {label: 'Booking schedule', href: base + '/bookings'},
+        {label: 'Work orders', href: base + '/work-orders'},
+        {label: 'Report review', href: base + '/reports'},
+      ],
+    });
+  } else if (staffRole === 'inspector') {
+    journeys.push({
+      id: 'staff-delivery',
+      title: 'Assigned service delivery',
+      description: 'Work on your assigned visits, jobs and reports within your staff permissions.',
+      detail: `${activeOrders} visible open work order(s).`,
+      actions: [
+        {label: 'My schedule', href: base + '/bookings'},
+        {label: 'Work orders', href: base + '/work-orders'},
+        {label: 'Reports', href: base + '/reports'},
+      ],
+    });
+  }
+  return journeys;
+}
 
-  return {
-    overall: missingForStaging.length === 0 ? 'ready_for_staging' : 'action_required',
-    portals,
-    missingForStaging,
-  };
+/** Only server-returned workspace memberships can produce an entry point. */
+export function portalJourneyEntry(w: Workspace, staffRole?: Principal['staffRole']): string | null {
+  return portalJourneys({workspace:w,staffRole}).length ? w.href + '/portal-journeys' : null;
 }

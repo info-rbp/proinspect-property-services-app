@@ -1,0 +1,120 @@
+name: S2-002 automated application checks
+
+on:
+  pull_request:
+    branches:
+      - integration/master-application-consolidation
+      - main
+  push:
+    branches:
+      - integration/master-application-consolidation
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: s2-002-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  application-and-postgres:
+    name: Frozen install, application build, unit and PostgreSQL verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: synthetic-local-only
+          POSTGRES_DB: proinspect_spike
+          POSTGRES_INITDB_ARGS: --locale=C --encoding=UTF8
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d proinspect_spike"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 15
+    steps:
+      - name: Checkout exact PR source without hydrating unavailable historical LFS media
+        uses: actions/checkout@v4
+        env:
+          GIT_LFS_SKIP_SMUDGE: '1'
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          lfs: false
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Record exact tested source
+        run: |
+          set -euo pipefail
+          printf 'Testing commit: %s\n' "$(git rev-parse HEAD)"
+          printf 'Expected commit: %s\n' "${{ github.event.pull_request.head.sha || github.sha }}"
+          test "$(git rev-parse HEAD)" = "${{ github.event.pull_request.head.sha || github.sha }}"
+
+      - name: Install pinned pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: '10.17.1'
+
+      - name: Install pinned Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.0'
+          cache: pnpm
+
+      - name: Verify pinned development tool versions
+        run: |
+          set -euo pipefail
+          test "$(node --version)" = "v22.22.0"
+          test "$(pnpm --version)" = "10.17.1"
+
+      - name: Install dependencies from frozen lockfile
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify handbook, route inventory, types, Node unit suites, Python schema and both builds
+        run: pnpm check
+
+      - name: Verify migration source checksums and forward-only translations
+        run: |
+          set -euo pipefail
+          python3 scripts/migration/postgres-schema.py --check
+          python3 scripts/migration/postgres-schema.py --check-forward
+
+      - name: Verify standard Google Node.js bundle and private document adapter contracts
+        run: |
+          set -euo pipefail
+          node --experimental-strip-types --test tests/migration/node-proof.test.mjs tests/migration/encryption.test.ts
+          node --test tests/migration/google-storage-contract.test.mjs
+
+      - name: Prepare allowlisted disposable PostgreSQL databases
+        env:
+          S2_PG_ADMIN_URL: postgresql://postgres:synthetic-local-only@127.0.0.1:5432/postgres
+        run: node scripts/qa/s2-002-databases.mjs
+
+      - name: Verify booking and finance transactions against disposable PostgreSQL 17
+        env:
+          SPIKE_DATABASE_URL: postgresql://postgres:synthetic-local-only@127.0.0.1:5432/proinspect_spike
+        run: node --test tests/migration/postgres.test.mjs
+
+      - name: Verify complete PostgreSQL domain parity and forward migrations
+        env:
+          PHASE2_DATABASE_URL: postgresql://postgres:synthetic-local-only@127.0.0.1:5432/proinspect_phase2
+        run: node --test tests/migration/phase2.test.mjs
+
+      - name: Publish exact-SHA S2-002 summary
+        if: always()
+        env:
+          CHECK_RESULT: ${{ job.status }}
+        run: |
+          {
+            printf '### S2-002 automated application checks\n'
+            printf -- '- Source SHA: `%s`\n' "$(git rev-parse HEAD)"
+            printf -- '- Outcome: **%s**\n' "$CHECK_RESULT"
+            printf -- '- Scope: frozen installation, handbook/inventory, typecheck, domain tests, Python schema, builds, Node bundle, Cloud Storage contract, PostgreSQL 17 10-test transaction suite and 9-test phase-2 parity.\n'
+            printf -- '- Exclusions: Playwright browser acceptance (S2-003), secret scanning (S2-SEC-001), hosted Google Cloud and live payment activation.\n'
+            printf -- '- The imported residential WebP is an unresolved historical Git LFS pointer; source checks intentionally avoid LFS media hydration and this is **not** proof that the asset is available for release.\n'
+          } >> "$GITHUB_STEP_SUMMARY"

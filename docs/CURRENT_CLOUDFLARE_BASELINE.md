@@ -1,5 +1,7 @@
 # Current Cloudflare baseline — 15 December 2026
 
+> Historical evidence only. Superseded as the target architecture by [ADR-0002](architecture/ADR-0002-google-cloud-only.md). Do not use this document to initiate Cloudflare deployments, provisioning, DNS or resource changes. Existing live infrastructure remains untouched pending a separate decommissioning decision.
+
 ## Preserved sources
 
 - Protected main: 7f43970a968dd1fbd234f2e733d06d016f352eb1 (historical Modular catalogue and platform source).

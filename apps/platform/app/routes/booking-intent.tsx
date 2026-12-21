@@ -2,12 +2,12 @@ import { Link, useLoaderData, type LoaderFunctionArgs } from 'react-router';
 import { loadApi } from '../lib/api.server';
 import { bookingIntent } from '../../../../packages/domain/booking-intent';
 import type { Workspace } from '../../../../packages/domain/index';
-export const meta = () => [{ title: 'Book a Service | ProInspect' }];
+import { bookableWorkspaceChoices } from '../../../../packages/booking/workspace-entry';
 export async function loader({request,context,params}:LoaderFunctionArgs) {
   const serviceId=bookingIntent(params.serviceId), suffix=serviceId?'/'+serviceId:'';
   try {
     const session=await loadApi(request,context,'/api/session');
-    const options=(session.workspaces as Workspace[]).filter(w=>['landlord','property-manager'].includes(w.kind));
+    const options=bookableWorkspaceChoices(session.workspaces as Workspace[]);
     return {options,suffix,signedIn:true};
   } catch { return {options:[] as Workspace[],suffix,signedIn:false}; }
 }
@@ -18,7 +18,7 @@ export default function BookingChoice() {
   return <main id="main" className="auth-page"><section className="panel stack">
     <p className="eyebrow">Book a ProInspect service · UX-BOOK v1.0.0</p>
     <h1>Book using your ProInspect account</h1>
-    <p>One-off service customers can create a free account without a subscription. Every confirmed booking is linked to a verified customer and an authorised property.</p>
+    <p>One-off service customers can create a free account without a subscription. Bookings use your authorised residential, commercial or strata account and are linked to an eligible property.</p>
     {options.length>0 ? <>
       <div className="workspace-grid">
         {options.map(w=><article key={w.href} className="workspace-card">
