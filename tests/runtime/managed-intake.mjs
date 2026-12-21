@@ -38,7 +38,7 @@ const policyHash=createHash('sha256').update(JSON.stringify(MANAGED_RENTAL_POLIC
 const report={synthetic:true,productionDataAccessed:false,liveEmailSent:false,checks:[],status:'FAIL'};
 const mf=new Miniflare({serviceBindings:documentsMode?{PRIVATE_DOCUMENT_SCANNER:scanner}:{},modules:true,scriptPath:'artifacts/managed-intake-worker.mjs',compatibilityDate:'2026-07-01',compatibilityFlags:['nodejs_compat'],
  d1Databases:{DB:'isolated-managed-intake'},r2Buckets:{DOCUMENTS:'isolated-managed-documents',RESTRICTED_DOCUMENTS:'isolated-managed-restricted'},
- bindings:{APP_ENV:'production',APP_ORIGIN:'http://localhost',BUILD_SHA:source,ISOLATED_MANAGED_INTAKE:'true',DATA_ENCRYPTION_KEY:key,EMAIL_PROVIDER:temporaryMode?'resend':'local',RESEND_API_KEY:'synthetic-not-a-provider-key',EMAIL_FROM:'synthetic@example.invalid',RENTAL_APPLICATIONS_ENABLED:'true',RENTAL_RETENTION_AUTOPURGE_ENABLED:'true',RENTAL_SCANNER_ENABLED:'false',RENTAL_SCANNER_WEBHOOK_SECRET:'synthetic-legacy-scanner-secret-not-production',RENTAL_APPS_SCRIPT_ENABLED:'false',OPERATIONS_EMAIL:'operations@example.invalid',MARKETING_TURNSTILE_SECRET_KEY:'synthetic-turnstile-secret'},
+ bindings:{APP_ENV:'production',APP_ORIGIN:'http://localhost',BUILD_SHA:source,ISOLATED_MANAGED_INTAKE:'true',DATA_ENCRYPTION_KEY:key,EMAIL_PROVIDER:temporaryMode?'resend':'local',RESEND_API_KEY:'synthetic-not-a-provider-key',EMAIL_FROM:'synthetic@example.invalid',RENTAL_APPLICATIONS_ENABLED:'true',RENTAL_RETENTION_AUTOPURGE_ENABLED:'true',RENTAL_SCANNER_ENABLED:'false',RENTAL_SCANNER_WEBHOOK_SECRET:'synthetic-legacy-scanner-secret-not-production',RENTAL_APPS_SCRIPT_ENABLED:'false',OPERATIONS_EMAIL:'operations@example.invalid',ALLOW_LEGACY_TURNSTILE:'true',MARKETING_TURNSTILE_SITE_KEY:'synthetic-site',MARKETING_TURNSTILE_SECRET_KEY:'synthetic-turnstile-secret'},
  outboundService:async request=>{
   const url=new URL(request.url);
   if(temporaryMode&&url.hostname==='api.resend.com'){const body=await request.json();sentMail.push(body);return mailMode==='fail'?new Response('Synthetic failure',{status:503}):Response.json({id:'synthetic-provider-receipt'});}
@@ -93,7 +93,7 @@ try{
   const page=await call('/__test/start-page?slug=managed-synthetic');
   assert.equal(page.detailsOnly,!documentsMode&&!temporaryMode);assert.equal(page.collectionNotice.recipient,'ProInspect Property Services Pty Ltd');
   assert.deepEqual(page.collectionNotice.retention,{draft:14,submitted:90,withdrawn:30});
-  await call('/__test/start',{listingId:'lst_managed_synthetic',name:'Fictional Applicant',email:'applicant@example.invalid',consent:true,turnstile:'synthetic'});
+  await call('/__test/start',{listingId:'lst_managed_synthetic',name:'Fictional Applicant',email:'applicant@example.invalid',consent:true,turnstile:'synthetic-token'});
   const row=await first("SELECT id,envelope FROM outbox_events WHERE kind='rental.application.started'");
   token=new URL((await unseal(key,'outbox:'+row.id,row.envelope)).href).pathname.split('/').pop();
   const app=await first("SELECT id,retained_until FROM rental_applications");applicationId=app.id;
@@ -245,7 +245,7 @@ try{
   await call('/__test/management-tag',{listingId:'lst_managed_synthetic',input:{provider:'external',reference:'SYNTHETIC-EXTERNAL-INSTRUCTION',version:1}});
   assert.equal((await call('/__test/start-page?slug=managed-synthetic')).enabled,false);
   assert.equal((await call('/__test/listing-ready?slug=managed-synthetic')).ready,false,'External management closes the property-page native application link too');
-  await call('/__test/start',{listingId:'lst_managed_synthetic',name:'Blocked Applicant',email:'blocked@example.invalid',consent:true,turnstile:'synthetic'},404);
+  await call('/__test/start',{listingId:'lst_managed_synthetic',name:'Blocked Applicant',email:'blocked@example.invalid',consent:true,turnstile:'synthetic-token'},404);
   assert.equal((await first('SELECT COUNT(*) AS n FROM rental_applications')).n,0);
  });
  report.status='PASS';

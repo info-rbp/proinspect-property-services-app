@@ -54,7 +54,7 @@ test('all public page families use the shared responsive layout without horizont
 
 test('marketing contact form preserves scoped service request and signed submission elements', async ({ page }) => {
   await page.goto('/contact?service=routine-inspection');
-  await expect(page.getByRole('heading', { name: 'Let’s talk about your property.' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'How can we help with your property?' })).toBeVisible();
   await expect(page.getByRole('form', { name: 'Property enquiry' })).toBeVisible();
   await expect(page.getByLabel('Service (optional)')).toHaveValue('routine-inspection');
   await expect(page.getByRole('checkbox', { name: /agree to ProInspect/i })).toBeVisible();
@@ -63,9 +63,9 @@ test('marketing contact form preserves scoped service request and signed submiss
 
 test('category and engagement navigation use canonical URLs rather than obsolete filters', async ({ page }) => {
   await page.goto('/');
-  const category = page.locator('#property-services .pi-inline-link').filter({hasText:'Explore Our Residential Solutions'});
+  const category = page.locator('#home-residential .pi-inline-link').filter({hasText:'Explore Residential'});
   await expect(category).toHaveAttribute('href', '/residential');
-  await expect(page.getByRole('link', { name: /Discover the ProInspect Approach/i })).toHaveAttribute('href', '/about');
+  await expect(page.getByRole('link', { name: /Learn how ProInspect works/i })).toHaveAttribute('href', '/about');
   await expect(page.locator('.pi-home-principles article')).toHaveCount(3);
   await category.click();
   await expect(page).toHaveURL(/\/residential$/);

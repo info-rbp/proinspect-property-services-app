@@ -44,7 +44,7 @@ test('marketing small text colours reach WCAG AA text contrast in their common c
   assert.match(stylesheet, /:focus-visible/);
   assert.match(stylesheet, /forced-colors: active/);
   assert.match(stylesheet, /prefers-reduced-motion:reduce/);
-  assert.match(stylesheet, /@media\(max-width:1100px\)/);
+  assert.match(stylesheet, /@media\(max-width:1023px\)\s*\{\s*\.site \.mkt-footer-top\s*\{\s*grid-template-columns:1\.5fr 1fr 1fr/);
 });
 
 test('customer data cannot enter public marketing images without reviewed local assets', () => {

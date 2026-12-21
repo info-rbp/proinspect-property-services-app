@@ -65,13 +65,15 @@ test('the existing unified Worker remains compatible with Contact Us and the ind
   assert.match(publicLayout, /appOrigin: ''/);
   assert.match(publicLayout, /<MarketingHeader appOrigin=\{appOrigin\}/);
   const chrome = source('apps/marketing/app/components/site-chrome.tsx');
-  assert.match(chrome, /PUBLIC_NAVIGATION/);
-  assert.match(chrome, /PUBLIC_NAVIGATION\.filter\(\(?item\)?\s*=>\s*item\.href\s*!==\s*'\/contact'\)/);
-  assert.match(chrome, /navItems\.map/);
+  for (const label of ['Mobile site navigation', 'Primary navigation']) {
+    const nav = chrome.split('aria-label="' + label + '"')[1]?.split('</nav>')[0];
+    assert.ok(nav, label);
+    assert.match(nav, /PRIMARY_NAVIGATION\.map/);
+    assert.match(nav, /to=\{item\.href\}/);
+    assert.match(nav, /aria-current=\{current\(item\.href\)\}/);
+  }
   assert.match(chrome, /to="\/contact">\s*Contact Us/);
-  assert.match(chrome, /WEBSITE_PRIMARY/);
-  assert.match(chrome, /const children = standalone \? undefined : SECONDARY_NAVIGATION/);
-  assert.match(chrome, /href="\/client">\s*Sign In \/ Sign Up/);
+  assert.match(chrome, /to="\/client">\s*My ProInspect/);
   const preview=JSON.parse(source('apps/marketing/wrangler.jsonc')).env['website-preview'];
   assert.equal(preview.name,'proinspect-website');
   assert.notEqual(preview.vars.APP_ORIGIN,connected.vars.APP_ORIGIN);

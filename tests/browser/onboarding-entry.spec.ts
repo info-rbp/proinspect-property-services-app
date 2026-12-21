@@ -251,7 +251,8 @@ test('one-off inspection entry remains free and adds a property without creating
   await page.goto('/signup?service=property-condition-report');
   await page.getByRole('radio', { name: /I need a one-off inspection/ }).check();
   await verifyEmail(page, email());
-  await expect(page).toHaveURL(/\/onboarding\?flow=ONB-RES-OWNER&service=property-condition-report$/);
+  await expect(page).toHaveURL(/\/onboarding\?flow=ONB-RES-OWNER&service=property-condition-report&intent=one_off_inspection$/);
+  await expect(page.getByText('One-off inspection setup.')).toBeVisible();
   await page.getByLabel('Your full name', { exact: true }).fill('Synthetic Inspection Owner');
   await page.getByRole('checkbox', { name: /I own and self-manage/ }).check();
   await page.getByRole('button', { name: 'Continue to add your property' }).click();

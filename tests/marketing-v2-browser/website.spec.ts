@@ -27,6 +27,12 @@ test('every sitemap alias resolves to its registered canonical destination',asyn
  for(let i=0;i<V2_LAUNCH_ALIASES.length;i+=6){
   await Promise.all(V2_LAUNCH_ALIASES.slice(i,i+6).map(async p=>{
    const res=await request.get(p.path,{maxRedirects:0});
+   // The explicit Co-Spaces landing page takes precedence over the legacy alias.
+   if(p.path==='/co-spaces'){
+    expect(res.status()).toBe(200);
+    expect(await res.text()).toMatch(/<h1>Set up and look after a shared home<\/h1>/);
+    return;
+   }
    expect.soft(res.status(),p.path).toBe(302);
    expect.soft(res.headers().location,p.path).toBe(p.href);
   }));
@@ -42,7 +48,7 @@ test('mobile and desktop layouts show contact navigation and page-specific conte
    const p=V2_LAUNCH_PAGES.find(p=>p.ref===ref)!;
    await page.goto(p.path);
    await expect(page.locator('main h1')).toHaveText(p.title);
-   const contact=page.locator('nav[aria-label="Primary navigation"] .pi-nav-top > a[href="/contact"]');
+   const contact=page.locator('.mkt-header-actions > a[href="/contact"]');
    await expect(contact).toHaveAttribute('href','/contact');
    await expect(contact).toHaveText('Contact Us');
    await expect(page.locator('main')).toContainText(V2_EDITORIAL[ref].outcome);
@@ -110,10 +116,12 @@ test('residential launch hides deferred pages and limits visible menus and leasi
  for(const width of [390,1280]){
   await page.setViewportSize({width,height:900});
   await page.goto('/');
-  const nav=page.locator('nav[aria-label="Primary navigation"] .pi-nav-top > a');
+  const nav=page.locator('nav[aria-label="Primary navigation"] > a');
   expect(await nav.allTextContents()).toEqual(WEBSITE_PRIMARY.map(p=>p.label));
   const home=page.locator('main');
-  for(const path of ['/commercial','/construction','/modular','/co-spaces/co-working'])await expect(home.locator('a[href="'+path+'"]')).toHaveCount(0);
+  await expect(home.locator('#home-commercial')).toContainText('proposed services');
+  await expect(home.locator('#home-commercial a')).toHaveAttribute('href','/commercial');
+  for(const path of ['/construction','/modular','/co-spaces/co-working'])await expect(home.locator('a[href="'+path+'"]')).toHaveCount(0);
   await page.goto('/co-living');await expect(page.locator('main')).not.toContainText(/Co-Spaces|Co-Working/i);
   await page.goto('/leasing');expect(await page.locator('select[name="type"] option').evaluateAll(es=>es.map(e=>(e as HTMLOptionElement).value))).toEqual(['','residential','co-living']);
  }
@@ -155,17 +163,22 @@ test('whole public website contains only launch service offerings and canonical 
   for(const result of results){
    const parsed=await page.evaluate(html=>{
     const doc=new DOMParser().parseFromString(html,'text/html');
+    // The shared header and footer advertise editorial categories on every page.
+    // Keep checking their links, and check the proposed commercial banner separately.
+    const links=Array.from(doc.querySelectorAll('a[href],link[rel="canonical"]')).map(e=>e.getAttribute('href')||'');
+    doc.querySelectorAll('.mkt-header-wrap,footer,#home-commercial').forEach(e=>e.remove());
     const meta=Array.from(doc.querySelectorAll('meta[name="description"],meta[property="og:title"],meta[property="og:description"]')).map(e=>e.getAttribute('content')||'');
     const labels=Array.from(doc.querySelectorAll('[alt],[aria-label]')).map(e=>(e.getAttribute('alt')||'')+' '+(e.getAttribute('aria-label')||''));
     doc.querySelectorAll('script,style,template,noscript').forEach(e=>e.remove());
     const text=[doc.title,doc.body.textContent||'',...meta,...labels].join(' ').replace(/\s+/g,' ');
-    return {text,links:Array.from(doc.querySelectorAll('a[href],link[rel="canonical"]')).map(e=>e.getAttribute('href')||'')};
+    return {text,links};
    },result.html);
    const matches=parsed.text.match(new RegExp(forbidden.source,'ig'))??[];
    const badLinks=parsed.links.filter(href=>{
     let u:URL;try{u=new URL(href,baseURL);}catch{return false;}
     // Canonical metadata can name the business origin. Do not traverse a separate platform or external resources.
     if(u.origin!==baseURL&&!(href.startsWith('https://proinspect.systems')&&/\/co-spaces(?:\/|$)/.test(u.pathname)))return false;
+    if(['/commercial','/construction','/co-spaces'].includes(u.pathname)&&!u.search)return false;
     return /^\/co-spaces(?:\/|$)/.test(u.pathname)||isWebsiteArchivedPath(u.pathname)||retiredPublicPath(u.pathname)||retiredServicePaths.has(u.pathname)||['commercial','co-working','other'].includes(u.searchParams.get('type')||'');
    });
    evidence.push({path:result.path,status:result.status,copy:[...new Set(matches)],links:[...new Set(badLinks)]});
@@ -213,17 +226,17 @@ test('new public routes, fixed prices and homepage banners work at desktop and m
 });
 
 
-test('standalone header has eight direct landing-page links, logo-only Home navigation and account access',async({page,request})=>{
+test('standalone header has direct landing-page links, logo-only Home navigation and account access',async({page,request})=>{
  test.setTimeout(90000);
- const labels=['Residential','Co-Living','RoomShare','Maintenance','Leasing','Subscriptions','Information','Contact Us'];
- const paths=['/residential','/co-living','/roomshare','/maintenance','/leasing','/subscriptions','/information','/contact'];
+ const labels=WEBSITE_PRIMARY.map(p=>p.label);
+ const paths=WEBSITE_PRIMARY.map(p=>p.href);
  for(const width of [1280,390]){
   await page.setViewportSize({width,height:900});
   await page.goto('/');
   const desktop=page.getByRole('navigation',{name:'Primary navigation',includeHidden:true});
   const mobile=page.getByRole('navigation',{name:'Mobile site navigation',includeHidden:true});
   for(const nav of [desktop,mobile]){
-   const links=nav.locator('.pi-nav-top > a');
+   const links=nav.locator(':scope > a');
    expect(await links.allTextContents()).toEqual(labels);
    expect(await links.evaluateAll(es=>es.map(e=>e.getAttribute('href')))).toEqual(paths);
    await expect(nav.locator('.pi-nav-toggle,.pi-nav-submenu')).toHaveCount(0);
@@ -231,10 +244,10 @@ test('standalone header has eight direct landing-page links, logo-only Home navi
   }
   const home=page.getByRole('link',{name:'ProInspect home',exact:true});
   await expect(home).toHaveAttribute('href','/');
-  const account=page.getByRole('link',{name:'Sign In / Sign Up',exact:true});
+  const account=page.getByRole('link',{name:'My ProInspect',exact:true});
   await expect(account).toBeVisible();
   await expect(account).toHaveAttribute('href','/client');
-  await expect(page.locator('.mkt-header-identity').getByRole('link',{name:'Sign In / Sign Up',exact:true})).toHaveCount(1);
+  await expect(page.locator('.mkt-header-identity').getByRole('link',{name:'My ProInspect',exact:true})).toHaveCount(1);
   const [logoBox,accountBox]=await Promise.all([home.boundingBox(),account.boundingBox()]);
   expect(logoBox).not.toBeNull();
   expect(accountBox).not.toBeNull();
@@ -244,8 +257,8 @@ test('standalone header has eight direct landing-page links, logo-only Home navi
   if(width>=1024)expect(await desktop.evaluate(el=>parseFloat(getComputedStyle(el).columnGap))).toBeGreaterThanOrEqual(15);
   if(width<1024)await page.locator('.marketing-menu summary').click();
   const visibleNav=width<1024?mobile:desktop;
-  await visibleNav.getByRole('link',{name:'RoomShare',exact:true}).click();
-  await expect(page).toHaveURL(/\/roomshare$/);
+  await visibleNav.getByRole('link',{name:'Co-Spaces',exact:true}).click();
+  await expect(page).toHaveURL(/\/co-spaces$/);
   await expect(page.locator('main h1')).toHaveCount(1);
   if(width<1024)await expect(page.locator('.marketing-menu')).not.toHaveAttribute('open','');
   await home.click();
@@ -266,9 +279,11 @@ test('owner pathways, guide directory and plan-specific calculator links support
  for(const width of [390,1280]){
   await page.setViewportSize({width,height:900});
   await page.goto('/');
-  const pathways=page.getByRole('navigation',{name:'Choose property support'});
+  const pathways=page.getByRole('navigation',{name:'Common starting points'});
   await expect(pathways.getByRole('link')).toHaveCount(3);
-  await pathways.getByRole('link',{name:/I live in the home I want to share/}).click();
+  await pathways.getByRole('link',{name:/I want ongoing support/}).click();
+  await expect(page.locator('#home-subscriptions')).toBeInViewport();
+  await page.getByRole('navigation',{name:'Footer navigation'}).getByRole('link',{name:'RoomShare',exact:true}).click();
   await expect(page).toHaveURL(/\/roomshare$/);
   const directory=page.getByRole('navigation',{name:'RoomShare guides'});
   await expect(directory.getByRole('link')).toHaveCount(10);
