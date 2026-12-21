@@ -5,7 +5,7 @@ const entry=(path,extra={})=>({path,mode:'100644',...extra});
 test('routine public content qualifies but unknown or sensitive changes do not',()=>{
  for(const path of ['apps/marketing/app/routes/home.tsx','apps/marketing/app/components/commercial-landing.tsx','packages/ui/marketing-service-pages.css','apps/marketing/app/components/images/photo.webp','tests/browser/service-pages.spec.ts'])
   assert.equal(classifyPlatformDelta([entry(path)]).lane,'public-platform');
- for(const path of ['apps/platform/worker/api.ts','apps/platform/app/root.tsx','apps/platform/wrangler.jsonc','apps/marketing/app/routes/leasing-property.tsx','packages/auth/session.ts','packages/marketing/public-facts.ts','database/migrations/0068.sql','pnpm-lock.yaml','apps/private-document-scanner/container/drop-privileges.py','.github/workflows/verify.yml','scripts/release/production-release.mjs'])
+ for(const path of ['apps/platform/worker/api.ts','apps/platform/app/root.tsx','apps/marketing/app/routes/leasing-property.tsx','packages/auth/session.ts','packages/marketing/public-facts.ts','database/migrations/0068.sql','pnpm-lock.yaml','.github/workflows/verify.yml','scripts/release/production-release.mjs'])
   assert.equal(classifyPlatformDelta([entry('apps/marketing/app/routes/home.tsx'),entry(path)]).lane,'controlled',path);
  assert.equal(classifyPlatformDelta([entry('apps/marketing/app/routes/home.tsx',{mode:'120000'})]).lane,'controlled');
  assert.equal(classifyPlatformDelta([entry('apps/marketing/app/routes/home.tsx',{mode:null})]).lane,'controlled');

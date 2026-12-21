@@ -1,38 +1,52 @@
 # ProInspect
 
-A clean Cloudflare-native rebuild: one identity, one relationship-aware property graph, one operational engine and purpose-built workspaces.
+ProInspect is a property-services platform for public marketing, leasing, customer workspaces and operational staff workflows.
 
-The repository now contains the original booking-to-report workflow plus connected Landlord, Tenant, Property Manager, Commercial, Strata Manager, Building, Council and Staff operations. Access follows approved relationships, not a public role selector. See [BUILD_STATUS.md](docs/BUILD_STATUS.md) for implemented behaviour and explicit remaining limits.
+The target runtime uses:
 
-**Cloudflare Workers Builds deploys `apps/platform` directly from `main` to the existing `proinspect-platform` Worker.** GitHub Actions remains verification-only. The first live deployment provisions new resources but does not migrate historical data or attach DNS.
+- Node.js 22.22.0
+- pnpm 10.17.1
+- React 19 and React Router 8
+- TypeScript and Vite
+- PostgreSQL 17
+- Google Cloud Storage, Cloud Tasks and Firebase Identity Toolkit adapters
+- Google Cloud Run or another approved Google Compute target
 
-## Current deployment baselines (15 December 2026)
-
-The independent marketing preview and production platform are separate Workers. Reconciliation preserves the deployed marketing source `b9aecc88e5b2995af0f9e5fa14840017fc93bc9c` and the deployed platform prelaunch source `ca6c31b0e1c661698e5fe1b29cbd2c0ea4f2eafe`. See [current deployment boundaries](docs/CURRENT_CLOUDFLARE_BASELINE.md) before releasing. The older unified deployment instructions below are historical; do not switch build branches or production routes as part of source reconciliation.
+The public site and authenticated application are designed to share one origin and one relationship-aware domain model. Workspace selection does not grant authority; verified user relationships and exact membership, tenancy or staff grants do.
 
 ## Applications
 
-- apps/marketing: canonical public service content and route modules, reused by the deployed platform SSR router (not a separate deployed website).
-- apps/platform: the single deployed Worker, public marketing homepage, sign-in, all workspaces and operational API.
-- packages: shared domain, authorization, encryption, catalogue and design system.
-- database/migrations: numbered relational D1 migrations.
-
-Target domain: proinspect.systems for both marketing and all customer accounts. The existing Worker.dev alias is usable until that custom hostname is attached.
+- `apps/platform`: public routes, sign-in, registration, customer portals and operational application APIs
+- `apps/marketing`: public marketing and leasing route modules reused by the platform
+- `packages/`: shared authentication, authorisation, domain, booking, finance, onboarding, reporting and UI packages
+- `database/migrations/`: source migration history
+- `database/postgres/`: PostgreSQL 17 baseline and forward migrations
+- `infra/gcp/`: Google Cloud infrastructure and build foundation
+- `docs/`: architecture, domain, launch and verification records
 
 ## Start locally
 
-Use Node 22.22+ within the Node 22 line and the pinned package manager.
+Use the pinned Node 22 toolchain:
 
 ```sh
 corepack enable
 pnpm install --frozen-lockfile
 pnpm local:init
 pnpm dev
-# Another terminal:
+```
+
+In another terminal:
+
+```sh
 pnpm dev:marketing
 ```
 
-`pnpm local:init --test-fixtures` creates synthetic test data only. It cannot be applied remotely and is not approved pricing or real staff provisioning. Local secrets are generated into ignored .dev.vars files.
+Both local development servers start independently:
+
+- Platform: `http://127.0.0.1:5173/`
+- Marketing: `http://127.0.0.1:5174/`
+
+`pnpm local:init --test-fixtures` creates synthetic local data only. It must not be used for live customer data or an approved pricing/communications release.
 
 ## Verify
 
@@ -40,34 +54,27 @@ pnpm dev:marketing
 pnpm check
 pnpm test:integration
 pnpm exec playwright install --with-deps chromium
-pnpm local:init --test-fixtures
 pnpm test:browser
 ```
 
-CI builds both Workers, tests local D1/R2/Durable Object workflows, checks upload dry-runs and exercises the browser journey. Reports and screenshots are retained in verification artifacts.
+CI verifies source inventory, TypeScript, Node and schema tests, application builds and migration checks. Browser and integration suites use local or disposable fixtures.
 
-## Deploy
+## Google Cloud and deployment
 
-Use Cloudflare's existing Git connection to `main`, not a GitHub Actions connection workflow. The platform build is `CLOUDFLARE_ENV=connected pnpm --dir apps/platform build`; deploy is `pnpm --dir apps/platform exec wrangler deploy`. The connected environment is **production**, with automatic D1/R2/Queue provisioning. [Deployment instructions](docs/DEPLOYMENT.md) cover initial database migrations and runtime secrets.
+Google Cloud is the exclusive target deployment environment. PostgreSQL transactions and the Google adapters under `apps/platform/node/google/` are the target runtime integration path.
 
-## Authoritative contracts
+Production infrastructure, database migration, DNS cutover, live payment activation and customer communications require separate owner approval. Deployment scripts intentionally fail closed until an approved Google Cloud release workflow is configured.
 
-- [Public website design guide](docs/PUBLIC_WEBSITE_DESIGN_GUIDE.md) — governing public presentation and component patterns, with the PCR service-page reference.
-- [Architecture](docs/ARCHITECTURE.md)
-- [Domain model](docs/DOMAIN_MODEL.md)
-- [Authorization](docs/AUTHORIZATION.md)
-- [Portal definitions](docs/PORTALS.md)
-- [Launch sequence](docs/LAUNCH_SCOPE.md)
-- [Implemented and outstanding capabilities](docs/BUILD_STATUS.md)
+See:
 
-The old repositories are references only. No Firebase/Firestore, Express, Google Calendar or GCP deployment runtime was brought into this rebuild. Historical import and hosted release remain separate approval steps. [Connected workflows](docs/CONNECTED_WORKFLOWS.md) and [integration contracts](docs/INTEGRATIONS.md) explain the new cross-portal behaviour.
+- `docs/ARCHITECTURE.md`
+- `docs/DOMAIN_MODEL.md`
+- `docs/AUTHORIZATION.md`
+- `docs/PORTALS.md`
+- `docs/LAUNCH_SCOPE.md`
+- `docs/architecture/ADR-0002-google-cloud-only.md`
+- `docs/consolidation/CLOUDFLARE_TO_GOOGLE_CLOUD_INVENTORY.md`
 
-## Scope review and environment configuration
+## Historical Cloudflare material
 
-Read [the scope review](docs/SCOPE_REVIEW.md) for implemented workflows and deliberate remaining gaps. [GitHub configuration](docs/GITHUB_CONFIGURATION.md) lists the exact core and optional secrets, public settings, Worker targets and external integration properties. `pnpm config:list` is safe offline; `pnpm config:check` validates supplied process variables without printing values or contacting providers. Runtime secrets must be configured on the Cloudflare Worker; GitHub-only secrets are not passed to Cloudflare Builds.
-## Google Admin portal testing aliases
-
-Eight owner-created `@proinspect.systems` email aliases can be prepared as isolated test Landlord, Property Manager, Strata Manager, Tenant, Resident, Council, Commercial and Staff accounts using the explicit one-time SQL and verification instructions in [Portal testing](docs/PORTAL_TESTING.md). This source addition does **not** auto-provision live D1 or bypass verified email sign-in. There is no Cloudflare Actions connection workflow.
-
-
-For the one-time GitHub API-powered live D1 test-account setup (not a Worker deploy), see [Portal testing](docs/PORTAL_TESTING.md). GitHub Actions consumes the Cloudflare API key securely without showing the value or requiring a separate Cloudflare browser login.
+Cloudflare configuration and deployment evidence have been retained only where separately recorded as historical reference. They must not be used to provision resources, deploy the application or infer production readiness. Existing live Cloudflare infrastructure is untouched.

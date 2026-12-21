@@ -121,3 +121,11 @@ Paths below are relative to the repository root. The platform application paths 
 | `docs/qa/S2-001_SOURCE_INVENTORY.json`, `docs/consolidation/PROGRESS_REGISTER.md` | Refresh the test catalogue and record changes and verification. |
 
 Local verification passed the repository check, 450 Node tests, schema suite, PostgreSQL forward comparison and production builds. A 390 px Chromium smoke test with a synthetic authenticated owner imported the supplied CSV, rendered five review tiles and opened the property dashboard. The checked-out package has no lint script. No live Firebase, mail delivery or production operations were exercised.
+
+## 2026-12-21 — Active Cloudflare runtime removal
+
+- Replaced the root README and product runtime description with the Google Cloud, Node.js and PostgreSQL target architecture.
+- Removed active Wrangler configurations for platform, marketing and the residential campaign, plus the standalone private-document-scanner Cloudflare application and marketing Worker entrypoint.
+- Removed direct `@cloudflare/workers-types`, `miniflare` and `wrangler` dependencies from the root manifest. The local initialization script no longer applies D1 migrations or invokes Wrangler; it prepares local environment files and directs PostgreSQL setup through the disposable PostgreSQL 17 verification script.
+- Removed the private-scanner package copy from the Google Node container build and updated the Node-origin browser tests.
+- Historical Cloudflare configurations, scripts and evidence remain present only as explicit reference material and deployment commands remain disabled or fail closed. Retired Worker implementation modules are not yet fully migrated; the Google application target remains incomplete until route/domain parity is verified.

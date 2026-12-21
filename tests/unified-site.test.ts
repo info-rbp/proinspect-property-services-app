@@ -4,8 +4,6 @@ import { readFileSync } from 'node:fs';
 import { SERVICE_SEEDS } from '../packages/service-catalogue/index.ts';
 import { ENGAGEMENTS, GUIDES } from '../packages/marketing/content.ts';
 import { isPublicSitePath, shouldIndexPublicPage } from '../apps/platform/app/lib/public-routes.ts';
-// @ts-expect-error Cloudflare deployment utility is intentionally plain JavaScript.
-import { directConfiguration } from '../scripts/deploy/prepare-direct.mjs';
 
 const source = (file: string) => readFileSync(file, 'utf8');
 
@@ -50,17 +48,7 @@ test('public marketing pages are indexable only on the canonical domain, private
   }
 });
 
-test('the existing unified Worker remains compatible with Contact Us and the independent website', () => {
-  const wrangler = JSON.parse(source('apps/platform/wrangler.jsonc'));
-  const connected = directConfiguration(wrangler, {appOrigin: 'https://proinspect.systems'}).env.connected;
-  assert.equal(connected.name, 'proinspect-platform');
-  assert.equal(connected.vars.APP_ENV, 'production');
-  assert.equal(connected.vars.APP_ORIGIN, 'https://proinspect.systems');
-  assert.equal(connected.vars.MARKETING_ORIGIN, connected.vars.APP_ORIGIN);
-  assert.equal(connected.vars.PLATFORM_ORIGIN, connected.vars.APP_ORIGIN);
-  assert.ok(JSON.parse(source('config/environment.json')).variables.MARKETING_TURNSTILE_SITE_KEY.targets.includes('platform'));
-  assert.equal(connected.r2_buckets.find((b: {binding: string}) => b.binding === 'RESTRICTED_DOCUMENTS')?.bucket_name,
-    'proinspect-platform-restricted-documents');
+test('the public and authenticated applications share one canonical Node origin', () => {
   const publicLayout = source('apps/platform/app/routes/public-layout.tsx');
   assert.match(publicLayout, /appOrigin: ''/);
   assert.match(publicLayout, /<MarketingHeader appOrigin=\{appOrigin\}/);
@@ -72,22 +60,10 @@ test('the existing unified Worker remains compatible with Contact Us and the ind
   assert.match(chrome, /WEBSITE_PRIMARY/);
   assert.match(chrome, /const children = standalone \? undefined : SECONDARY_NAVIGATION/);
   assert.match(chrome, /href="\/client">\s*Sign In \/ Sign Up/);
-  const preview=JSON.parse(source('apps/marketing/wrangler.jsonc')).env['website-preview'];
-  assert.equal(preview.name,'proinspect-website');
-  assert.notEqual(preview.vars.APP_ORIGIN,connected.vars.APP_ORIGIN);
-  assert.equal(preview.vars.APP_ENV,'staging');
-  const staging=wrangler.env.staging;
-  assert.equal(preview.vars.PLATFORM_ORIGIN,staging.vars.APP_ORIGIN);
-  assert.notEqual(preview.vars.PLATFORM_ORIGIN,connected.vars.APP_ORIGIN);
-  assert.equal(staging.vars.APP_ENV,'staging');
-  assert.equal(staging.vars.STRIPE_PAYMENTS_ENABLED,'false');
-  assert.notEqual(staging.d1_databases[0].database_name,connected.d1_databases[0].database_name);
-  assert.ok(!preview.d1_databases&&!preview.r2_buckets&&!preview.queues&&!preview.durable_objects);
-  assert.ok(!preview.route&&!preview.routes);
-  assert.equal(preview.vars.PCR_LAUNCH_ENABLED,'false');
+  assert.ok(JSON.parse(source('config/environment.json')).variables.MARKETING_TURNSTILE_SITE_KEY.targets.includes('platform'));
 });
 
-test('the original contact form uses a signed in-process receiver instead of a second Worker', () => {
+test('the original contact form uses a signed same-origin receiver', () => {
   const contact = source('apps/platform/app/routes/public-contact.tsx');
   assert.match(contact, /submitContact\(args, async/);
   assert.match(contact, /receiveEnquiry\(env, new Request/);
@@ -101,12 +77,7 @@ test('the original contact form uses a signed in-process receiver instead of a s
 });
 
 
-test('unified worker preserves browser POST origin for marketing forms without leaking account paths', () => {
-  const sourceText = source('apps/platform/worker/app.ts');
-  assert.match(sourceText, /headers\.set\('Referrer-Policy', 'strict-origin'\)/);
-  assert.doesNotMatch(sourceText, /headers\.set\('Referrer-Policy', 'no-referrer'\)/);
-  // Referrer-Policy: no-referrer forces Chromium navigation POSTs to send
-  // Origin: null; React Router rejects those form submissions before action().
-  // strict-origin sends only the origin and keeps the framework's CSRF checks intact.
+test('marketing forms preserve browser POST origin without leaking account paths', () => {
+  // Native forms submit on the same origin and must not leak account paths.
   assert.match(source('apps/marketing/app/routes/contact.tsx'), /<Form method=\"post\" reloadDocument/);
 });

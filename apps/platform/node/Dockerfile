@@ -4,7 +4,6 @@ RUN npm install --global pnpm@10.17.1
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/platform/package.json apps/platform/package.json
 COPY apps/marketing/package.json apps/marketing/package.json
-COPY apps/private-document-scanner/package.json apps/private-document-scanner/package.json
 RUN pnpm install --frozen-lockfile
 COPY apps apps
 COPY packages packages
