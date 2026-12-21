@@ -129,3 +129,9 @@ Local verification passed the repository check, 450 Node tests, schema suite, Po
 - Removed direct `@cloudflare/workers-types`, `miniflare` and `wrangler` dependencies from the root manifest. The local initialization script no longer applies D1 migrations or invokes Wrangler; it prepares local environment files and directs PostgreSQL setup through the disposable PostgreSQL 17 verification script.
 - Removed the private-scanner package copy from the Google Node container build and updated the Node-origin browser tests.
 - Historical Cloudflare configurations, scripts and evidence remain present only as explicit reference material and deployment commands remain disabled or fail closed. Retired Worker implementation modules are not yet fully migrated; the Google application target remains incomplete until route/domain parity is verified.
+
+## 2026-12-21 — Feature branch merged into main
+
+- `feature/client-onboarding-six` was merged into `main` at merge commit `3f9d92e` after resolving overlapping Cloudflare and application updates.
+- Post-merge launch fixes were added on `fix/post-merge-app-launch` and merged into `main`; the fix resolved Firebase package declarations and malformed sign-in JSX introduced during the merge.
+- The built Node foundation server was launched locally at `http://127.0.0.1:3001/`; `/about` returned HTTP 200 and rendered the ProInspect public application in Chromium.
