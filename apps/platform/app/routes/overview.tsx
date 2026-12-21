@@ -3,9 +3,16 @@ import { Link, useLoaderData, type LoaderFunctionArgs } from 'react-router';
 import { loadApi } from '../lib/api.server';
 import { useWorkspace } from '../lib/workspace';
 import { Dashboard, type StaffReport } from '../components/Dashboard';
+import { ClientDashboard } from '../components/ClientDashboard';
+import { PageHeading, Metric, EmptyState, Badge } from '../../../../packages/ui/components';
+import type { WorkspaceData, RecordRow } from '../lib/workspace';
+import { displayDate } from '../../../../packages/domain/index';
 
 export async function loader({ request, context, params }: LoaderFunctionArgs) {
-  if (params.kind==='landlord'||params.kind==='property-manager') return { setup:await progress(request,context),staffReports: [] as StaffReport[] };
+  if (params.kind==='landlord'||params.kind==='property-manager') {
+    try { return { setup:await progress(request,context),staffReports: [] as StaffReport[] }; }
+    catch(error) { console.error(JSON.stringify({event:'local.progress.unavailable',message:String(error?.message ?? error)})); return {setup:null,staffReports: [] as StaffReport[]}; }
+  }
   if (params.kind !== 'staff') return { staffReports: [] as StaffReport[] };
   const result = await loadApi(request, context,
     '/api/w/staff/' + encodeURIComponent(String(params.scopeId)) + '/reports') as { reports?: StaffReport[] };

@@ -1,6 +1,19 @@
-import { Outlet, useLoaderData, type LoaderFunctionArgs } from 'react-router';
+import { useEffect, useRef, useState } from 'react';
+import {
+  Form,
+  Link,
+  NavLink,
+  Outlet,
+  useLoaderData,
+  useLocation,
+  useNavigation,
+  useRouteError,
+  type LoaderFunctionArgs,
+} from 'react-router';
 import { loadApi } from '../lib/api.server';
 import type { WorkspaceData } from '../lib/workspace';
+import { ClientServiceTabs } from '../components/ClientServiceTabs';
+import { RETIRED_WORKSPACES } from '../../../../packages/domain/residential-policy';
 import { portalFamily, PORTAL_FAMILIES, effectiveExperienceLabels } from '../../../../packages/domain/portal-experience';
 import { getNavigationProfile, MORE_TOOL_GROUPS } from '../../../../packages/domain/portal-navigation';
 import { portalJourneyEntry } from '../../../../packages/operations/portal-integration';
@@ -10,6 +23,11 @@ export async function loader({ request, context, params }: LoaderFunctionArgs) {
     context,
     `/api/w/${params.kind}/${params.scopeId}`,
   )) as unknown as WorkspaceData;
+}
+export function ErrorBoundary() {
+  const error = useRouteError();
+  if (typeof window !== 'undefined') console.error(error);
+  return <main id="main" className="auth-page"><section className="panel stack"><p className="eyebrow">Unable to open this page</p><h1>Something went wrong</h1><p>Your records have not been changed. Return to your workspaces or sign in again.</p><Link className="button" to="/workspaces">Open workspaces</Link><Link className="button secondary" to="/signin">Sign in</Link></section></main>;
 }
 export default function WorkspaceLayout() {
   const data = useLoaderData<typeof loader>(),

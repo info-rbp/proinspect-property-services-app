@@ -135,3 +135,11 @@ Local verification passed the repository check, 450 Node tests, schema suite, Po
 - `feature/client-onboarding-six` was merged into `main` at merge commit `3f9d92e` after resolving overlapping Cloudflare and application updates.
 - Post-merge launch fixes were added on `fix/post-merge-app-launch` and merged into `main`; the fix resolved Firebase package declarations and malformed sign-in JSX introduced during the merge.
 - The built Node foundation server was launched locally at `http://127.0.0.1:3001/`; `/about` returned HTTP 200 and rendered the ProInspect public application in Chromium.
+
+## 2026-12-21 — Local application mode and workspace recovery
+
+- Added `RUN_MODE=application` to `apps/platform/node/server.mjs`, connecting the Node server to a loopback PostgreSQL database with schema migrations and synthetic local demo accounts. HTML pages use the React Router server listener with a PostgreSQL runtime context; `/api/*` stays on the platform API adapter.
+- Local demo sign-in uses the `local` environment and synthetic password hash only; live Firebase, payments, email delivery and production infrastructure remain inactive.
+- Restored missing imports in `routes/workspace.tsx`, `routes/overview.tsx`, `routes/start.tsx` and `components/ClientDashboard.tsx` that were lost during the feature merge, and added a friendly workspace error boundary.
+- Verified in Chromium that demo sign-in redirects to `/workspaces`, and that landlord, property-manager, tenant and staff workspaces plus their key sub-pages (properties, bookings, requests, documents, finance, work orders, reports) render with HTTP 200 and no error boundary.
+- Remaining known gaps: legacy tests still reference removed Wrangler/Worker modules and need migration; the public build does not run full production parity checks; local demo rate-limit rows must be cleared only during automated testing.

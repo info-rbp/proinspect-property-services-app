@@ -1,7 +1,7 @@
 import { RETIRED_WORKSPACES } from '../../../../packages/domain/residential-policy';
 import { Link } from 'react-router';
 import type { WorkspaceData } from '../lib/workspace';
-import { Badge } from '../../../../packages/ui/components';
+import { Badge, Metric, PageHeading } from '../../../../packages/ui/components';
 import { displayDate } from '../../../../packages/domain/index';
 export function ClientDashboard({data,setup}:{data:WorkspaceData,setup?:Awaited<ReturnType<typeof import('../lib/client-setup.server').progress>>}){
  const w=data.workspace,base=w.href;

@@ -34,9 +34,13 @@ export function loader({ request, context }: LoaderFunctionArgs) {
     bookingIntent(url.searchParams.get('service'));
   return {
     staging: stagingAccess(request, env),
+    preview: url.searchParams.get('preview') === 'design',
+    signup: url.searchParams.get('signup') === '1',
+    flow: url.searchParams.get('flow'),
     returnTo: returnTo === '/start' ? withService(returnTo, serviceId) : returnTo,
     siteKey: env.TURNSTILE_SITE_KEY,
     local: isLocal(request, env),
+    demo: localDemoEnabled(request, env),
   };
 }
 export async function action({ request, context }: ActionFunctionArgs) {
@@ -50,7 +54,7 @@ export async function action({ request, context }: ActionFunctionArgs) {
     form.delete('access');
     if (form.get('password')) {
       const cookie = await localDemoSignIn(request, env, form.get('email'), form.get('password'));
-      return redirectDocument('/start', { status: 303, headers: { 'Set-Cookie': cookie } });
+      return redirectDocument(returnTo, { status: 303, headers: { 'Set-Cookie': cookie } });
     }
     if (stagingAccess(request, env)) {
       requireOrigin(request, env);
@@ -128,34 +132,40 @@ export default function SignIn() {
         <section className="panel auth-panel">
           <h2>Sign In</h2>
           <p>
-            {settings.staging
-              ? 'Use an approved staging email.'
-              : 'Enter your email to receive a secure sign-in link.'}
+            {settings.demo
+              ? 'Use a synthetic local account. No email or live provider is used.'
+              : settings.staging
+                ? 'Use an approved staging email.'
+                : 'Enter your email to receive a secure sign-in link.'}
           </p>
           <Form method="post" className="form" reloadDocument={settings.staging}>
             <input type="hidden" name="returnTo" value={settings.returnTo} />
-            {!settings.staging && (
+            {settings.demo ? (
+              <>
+                <Field label="Demo email address" name="email">
+                  <input id="email" name="email" type="email" autoComplete="username" required defaultValue="client@proinspect.test" />
+                </Field>
+                <Field label="Demo password" name="password">
+                  <input id="password" name="password" type="password" autoComplete="current-password" required />
+                </Field>
+              </>
+            ) : !settings.staging ? (
               <>
                 <Field label="Email address" name="email">
-                  <input
-                    id="email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    required
-                    placeholder="you@example.com"
-                  />
+                  <input id="email" name="email" type="email" autoComplete="email" required placeholder="you@example.com" />
                 </Field>
                 <Turnstile siteKey={settings.siteKey} />
               </>
-            )}
+            ) : null}
             <Feedback value={result} />
             <button className="primary" disabled={pending}>
-              {settings.staging
-                ? 'Continue with staging email'
-                : pending
-                  ? 'Sending link…'
-                  : 'Email sign-in link'}
+              {settings.demo
+                ? 'Sign in to demo'
+                : settings.staging
+                  ? 'Continue with staging email'
+                  : pending
+                    ? 'Sending link…'
+                    : 'Email sign-in link'}
             </button>
             {settings.local && result?.localSignInUrl && (
               <div className="notice warning">

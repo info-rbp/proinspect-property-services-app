@@ -19,10 +19,10 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
     throw redirect('/signup?stage=' + saved.current_stage);
   const target = resolvePortalEntry(session.workspaces as Workspace[], flow, service);
   if (target) throw redirect(target);
-  return { flow, service, intent, email: session.user.email };
+  return { flow, service, intent: service, email: session.user.email };
 }
 export default function Start() {
-  const { flow, service, email } = useLoaderData<typeof loader>();
+  const { flow, service, intent, email } = useLoaderData<typeof loader>();
   const invited = flow === 'ONB-INV-CORE';
   return (
     <main id="main" className="auth-page form-width">

@@ -10,6 +10,7 @@ coverage/
 playwright-report/
 test-results/
 artifacts/
+.tmp/
 *.log
 apps/marketing/app/components/images/co-working*.webp
 apps/marketing/app/components/images/modular*.webp
