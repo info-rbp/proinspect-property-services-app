@@ -22,12 +22,12 @@ export async function loader({ request, context }: LoaderFunctionArgs) {
 const signInOptions = [
   {
     title: 'Client Sign In',
-    description: 'For property owners, property managers, and existing commercial or strata clients. Access the property and organisation workspaces you are authorised to use.',
+    description: 'Sign in to your Client account with ProInspect here.',
     returnTo: '/workspaces',
   },
   {
     title: 'Tenant Sign In',
-    description: 'For tenants and co-living residents invited to a property or tenancy. Sign in using your invited email address to access your verified tenancy records.',
+    description: 'Sign in to your Tenant account with ProInspect here.',
     returnTo: '/start?flow=ONB-INV-CORE',
   },
 ] as const;
@@ -35,13 +35,21 @@ const signInOptions = [
 export default function ClientEntry() {
   return (
     <main id="main" className="auth-page pi-entry-page">
+      <Link className="button secondary pi-entry-return" to="/">Return To Website</Link>
       <div className="pi-entry-wrap">
         <div className="pi-entry-intro">
           <p className="eyebrow">ProInspect Portal</p>
           <h1>Sign in to ProInspect</h1>
-          <p>Sign In to the ProInspect system as a client or tenant or sign up today</p>
+          <p>Use the links below to sign up to an account with ProInspect or log-in to your account. From there you can submit requests, book services or see reports completed.</p>
         </div>
         <div className="pi-entry-options">
+          <article className="panel pi-entry-card">
+            <h2>Client Sign Up</h2>
+            <p>Sign Up for an account with ProInspect here.</p>
+            <div className="pi-entry-card-actions">
+              <Link className="button" to="/signup">Create a free client account</Link>
+            </div>
+          </article>
           {signInOptions.map((option) => (
             <article key={option.title} className="panel pi-entry-card">
               <h2>{option.title}</h2>
@@ -53,16 +61,8 @@ export default function ClientEntry() {
               </div>
             </article>
           ))}
-          <article className="panel pi-entry-card">
-            <h2>Client Sign Up</h2>
-            <p>New to ProInspect? Create a free client account to request inspections, manage your properties and view reports.</p>
-            <div className="pi-entry-card-actions">
-              <Link className="button" to="/signup">Create a free client account</Link>
-            </div>
-          </article>
         </div>
         <div className="pi-entry-footer">
-          <Link to="/">Return to website</Link>
           <Link to="/help-centre">Help Centre</Link>
         </div>
       </div>

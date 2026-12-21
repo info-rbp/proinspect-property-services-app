@@ -1,6 +1,11 @@
 /* Login landing: role-aware destinations without exposing or changing any authentication rule. */
-.pi-entry-page {max-width:1200px;margin-inline:auto;padding:clamp(2rem,5vw,4rem) clamp(1rem,3vw,2rem);}
-.pi-entry-wrap {width:100%;max-width:1080px;margin-inline:auto;}
+.auth-page.pi-entry-page {
+  max-width:none;
+  grid-template-rows:auto 1fr;
+  padding:clamp(1rem,3vw,2rem);
+}
+.pi-entry-return {justify-self:end;}
+.pi-entry-wrap {align-self:center;width:100%;max-width:1080px;margin-inline:auto;}
 .pi-entry-intro {max-width:780px;margin-bottom:2rem;}
 .pi-entry-intro h1 {font-size:clamp(2rem,4vw,3.2rem);line-height:1.13;margin-bottom:1rem;}
 .pi-entry-intro p {line-height:1.7;}
