@@ -128,8 +128,18 @@ export default function Contact() {
    </article>
    <aside className="stack mkt-contact-sidebar">
     <section className="panel mkt-contact-support-panel pi-contact-direct" id="contact-details" tabIndex={-1}><p className="eyebrow">Contact details</p><h2>Prefer to email us?</h2><a className="pi-inline-link" href="mailto:info@proinspect.systems">info@proinspect.systems <span aria-hidden="true">↗</span></a><p>ProInspect Property Services Pty Ltd<br/>ABN 52 703 550 609 · ACN 703 550 609</p><p className="small">We schedule services in approved suburbs across Perth and Peel. Ask us about other WA locations. We confirm the work, access and appointment availability before proceeding.</p></section>
-    <section className="panel mkt-contact-support-panel"><h2>What happens after you enquire?</h2><ol className="pi-contact-next"><li>We read what you’ve shared about the property.</li><li>We check whether the location and work are within scope.</li><li>We contact you about the next step. No work is booked yet.</li></ol></section>
-    <section className="panel mkt-contact-support-panel"><h2>Already a client or tenant?</h2><p>Use your authorised workspace for existing property requests and records. Tenancy decisions and urgent repairs should go to your responsible landlord or property manager.</p><p>Existing workspace access is provided separately.</p><p><Link to="/tenants">Find tenant information</Link></p></section>
+    <section className="panel mkt-contact-support-panel">
+     <h2>What happens after you enquire?</h2>
+     <p>We’ll contact you within 2–3 business days after you send your enquiry.</p>
+    </section>
+    <section className="panel mkt-contact-support-panel">
+     <h2>Already a Client?</h2>
+     <p>Submit a request through <a href="/client">your account</a> or contact your account manager directly.</p>
+    </section>
+    <section className="panel mkt-contact-support-panel">
+     <h2>Already a tenant?</h2>
+     <p>Reach out to us through your <a href="/client">Tenancy Portal</a> or email us at <a href="mailto:tenancy@proinspect.systems" style={{overflowWrap:'anywhere'}}>tenancy@proinspect.systems</a> with your address.</p>
+    </section>
    </aside>
   </div></section>
  </div>;
