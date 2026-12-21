@@ -171,14 +171,12 @@ export default function SignIn() {
           <p className="auth-foot">
             Have an invitation? Open the original link and use the email it was sent to. Looking for
             a rental? <Link to="/properties-for-lease">View properties and apply</Link>.
-          </details>
+          </p>
           <p className="auth-foot">
             <Link to="/privacy">Privacy information</Link> ·{' '}
             <Link to="/contact">Get help signing in</Link>
           </p>
         </section>
-        </div>
-        </div>
       </div>
     </main>
   );
