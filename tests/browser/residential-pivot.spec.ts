@@ -70,7 +70,7 @@ for (const width of [320, 390, 1440])
           .getByRole('navigation', { name: 'Mobile site navigation' })
           .getByRole('link')
           .allTextContents(),
-      ).toEqual(['Book Now','Contact Us',...labels]);
+      ).toEqual(['Contact Us',...labels]);
       await expect(page.getByRole('navigation', {name: 'Mobile site navigation'}).getByRole('link', {name: 'My ProInspect'})).toHaveCount(0);
       await expect(page.locator('.mkt-header-book')).toHaveAttribute('href','/client');
       await page.keyboard.press('Escape');
