@@ -4,9 +4,9 @@ import { readFileSync } from 'node:fs';
 import { WORKSPACES } from '../packages/domain/index.ts';
 import { PORTAL_MENU_PROFILES, MORE_TOOL_GROUPS } from '../packages/domain/portal-navigation.ts';
 
-const layout = readFileSync('apps/platform/app/routes/workspace.tsx', 'utf8');
+const layout = readFileSync('apps/platform/app/components/WorkspaceShell.tsx', 'utf8');
 const sidebar = readFileSync('apps/platform/app/lib/workspace-sidebar.ts', 'utf8');
-const overview = readFileSync('apps/platform/app/routes/overview.tsx', 'utf8');
+const overview = readFileSync('apps/platform/app/routes/overview.tsx', 'utf8') + readFileSync('apps/platform/app/components/Dashboard.tsx', 'utf8');
 const css = readFileSync('packages/ui/portal.css', 'utf8');
 const docs = readFileSync('docs/PORTALS.md', 'utf8');
 

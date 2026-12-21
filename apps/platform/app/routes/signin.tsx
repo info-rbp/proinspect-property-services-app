@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react';
+import { DesignDashboard, designAccount, restoredDemo, rememberDemo, type DesignAccount } from '../components/DesignDashboard';
 import './account-access.css';
 import {
   Form,
@@ -103,8 +105,15 @@ export default function SignIn() {
   const title = signup ? 'Create your free account' : tenant ? 'Tenant Sign In' : admin ? 'Admin Sign In' : 'Client Sign In';
   const password = !signup && !staging;
   const demo = password && settings.demo && !preview;
+  const browserDemo = password && !demo;
+  const [account, setAccount] = useState<DesignAccount | null>(null);
+  const [error, setError] = useState('');
+  useEffect(() => {
+    if (browserDemo) setAccount(restoredDemo());
+  }, [browserDemo]);
   const result = useActionData<any>();
   const pending = useNavigation().state !== 'idle';
+  if (account && browserDemo) return <DesignDashboard email={account} exit={() => { rememberDemo(null); setAccount(null); }} />;
   const suffix = preview ? '&preview=design' : '';
   return (
     <main id="main" className={'auth-page pi-access' + (signup ? ' auth-page-signup' : '')}>
@@ -118,10 +127,24 @@ export default function SignIn() {
           <p className="eyebrow">ProInspect Portal</p>
           <h1>{title}</h1>
           <p>{signup ? 'Choose how you’ll use ProInspect.' : tenant ? 'Use the email address associated with your tenancy invitation.' : admin ? 'Access your authorised staff workspace.' : 'Manage your properties, book services and view reports.'}</p>
-          {preview && <p role="status">Design preview · Sign-in and registration are disabled.</p>}
+          {preview && !browserDemo && <p role="status">Design preview · Sign-in and registration are disabled.</p>}
           {staging && !preview && <p>Continue with your approved staging email.</p>}
-          <Form method="post" className="form" reloadDocument={staging}>
-            <fieldset className="pi-access-fields" disabled={preview}>
+          <Form method="post" className="form" reloadDocument={staging} onSubmit={async event => {
+            const submitter = (event.nativeEvent as SubmitEvent).submitter;
+            if (!browserDemo || submitter?.getAttribute('value') === 'email') return;
+            event.preventDefault();
+            const form = event.currentTarget;
+            setError('');
+            try {
+              const selected = await designAccount(form.querySelector<HTMLInputElement>('#email')!.value,
+                form.querySelector<HTMLInputElement>('#password')!.value);
+              if (selected) { rememberDemo(selected); setAccount(selected); }
+              else setError('Check your demo email address and password.');
+            } catch {
+              setError('Open the demo over HTTPS or localhost to continue.');
+            }
+          }}>
+            <fieldset className="pi-access-fields" disabled={preview && !browserDemo}>
             <input type="hidden" name="returnTo" value={settings.returnTo} />
             <input type="hidden" name="mode" value={settings.signup ? 'signup' : 'signin'} />
             {settings.signup && settings.chooseRole && (
@@ -178,21 +201,22 @@ export default function SignIn() {
             </Field>
             {password && (
               <Field label="Password" name="password">
-                <input id="password" name={demo ? "password" : undefined} type="password" disabled={!demo} placeholder="Enter your password" autoComplete="current-password" maxLength={128}
-                  required={demo} />
+                <input id="password" name={demo ? "password" : undefined} type="password" placeholder="Enter your password" autoComplete="current-password" maxLength={128}
+                  required />
               </Field>
             )}
             {!preview && <Turnstile siteKey={settings.siteKey} />}</>}
+            {error && <p role="alert">{error}</p>}
             <Feedback value={result} />
-            {password && <button type={demo ? "submit" : "button"} className="primary" disabled={!demo || pending}>
+            {password && <button type="submit" className="primary" disabled={pending}>
               {pending && demo ? 'Signing in…' : 'Sign in'}
             </button>}
-            {!preview && password && <p className="small">{demo
+            {password && <p className="small">{demo
               ? 'For other accounts, leave the password blank and request an email link.'
-              : 'Password sign-in is not available yet. Use a secure email link below.'}</p>}
+              : 'Passwords open a sample dashboard only. Use demo credentials, never your personal password.'}</p>}
             {signup && <p className="small">Verify your email to continue. No payment details are required.</p>}
             {(!preview || signup) && <button type="submit" className={password ? 'button secondary' : 'primary'}
-              disabled={pending} formNoValidate={demo} name="access" value="email">
+              disabled={pending} formNoValidate={password} name="access" value="email">
               {staging ? 'Continue with staging email' : pending ? 'Sending link…' : 'Email sign-in link'}
             </button>}
             </fieldset>

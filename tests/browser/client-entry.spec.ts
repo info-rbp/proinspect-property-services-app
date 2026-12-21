@@ -44,10 +44,45 @@ test('design previews retain portal context and cannot submit credentials', asyn
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       label.startsWith('Create') ? 'Create your free account' : label,
     );
-    await expect(page.locator('#email')).toBeDisabled();
-    if (!label.startsWith('Create')) await expect(page.locator('#password')).toBeDisabled();
-    await expect(page.locator('form button')).toBeDisabled();
+    if (label.startsWith('Create')) {
+      await expect(page.locator('#email')).toBeDisabled();
+      await expect(page.locator('form button')).toBeDisabled();
+    } else {
+      await expect(page.locator('#email')).toBeEnabled();
+      await expect(page.locator('#password')).toBeEnabled();
+      await expect(page.locator('form button')).toBeEnabled();
+    }
     const response = await page.request.post(page.url(), { form: { email: 'preview@example.test' } });
     expect(response.status()).toBe(403);
   }
+});
+
+test('sample dashboards never grant a session or send a password', async ({ page }) => {
+  test.skip(!process.env.DESIGN_DEMO_PASSWORD, 'Requires the design demo password');
+  await page.goto('/signin');
+  // A configured local server has its own database-backed demo accounts.
+  if (await page.locator('#password').getAttribute('name')) await page.goto('/signin?preview=design');
+  const posts: string[] = [];
+  page.on('request', request => { if (request.method() === 'POST') posts.push(request.url()); });
+  const submit = page.getByRole('button', {name:'Sign in',exact:true});
+  await page.locator('#email').fill('client@proinspect.systems');
+  await page.locator('#password').fill('incorrect');
+  await submit.click();
+  await expect(page.getByRole('alert')).toBeVisible();
+  for (const [email, title] of [
+    ['client@proinspect.systems', 'Your property overview'],
+    ['tenant@proinspect.systems', 'Tenancy overview'],
+    ['admin@proinspect.ystems', "Today's work"],
+  ]) {
+    await page.locator('#email').fill(email);
+    await page.locator('#password').fill(process.env.DESIGN_DEMO_PASSWORD!);
+    await submit.click();
+    await expect(page.getByRole('heading',{level:1})).toHaveText(title);
+    await page.reload();
+    await expect(page.getByRole('heading',{level:1})).toHaveText(title);
+    expect((await page.request.get('/api/w/staff/operations')).status()).toBe(401);
+    await page.getByRole('button',{name:'Sign out'}).click();
+    await expect(page.locator('#password')).toHaveValue('');
+  }
+  expect(posts).toEqual([]);
 });
