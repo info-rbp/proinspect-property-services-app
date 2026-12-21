@@ -1,5 +1,6 @@
 import { Link } from 'react-router';
 import { ClientDashboard } from '../components/ClientDashboard';
+import { TenantDashboard } from './TenantDashboard';
 import { type WorkspaceData, type RecordRow } from '../lib/workspace';
 import { PageHeading, Metric, Badge, EmptyState } from '../../../../packages/ui/components';
 import { displayDate } from '../../../../packages/domain/index';
@@ -67,6 +68,7 @@ function StaffToday({ data, reports }: { data: WorkspaceData; reports: StaffRepo
 export function Dashboard({data: d, staffReports}: {data: WorkspaceData; staffReports: StaffReport[]}) {
   const w = d.workspace;
   if (w.kind === 'staff') return <StaffToday data={d} reports={staffReports} />;
+  if (w.kind === 'tenant') return <TenantDashboard data={d} />;
   if (w.kind === 'commercial-occupant') return <>
     <PageHeading eyebrow="Resident & Member / Commercial" title="My commercial premises"
       description="Your invited premises, submitted issues and current access term. Only your verified commercial occupancy is shown."/>
@@ -166,21 +168,17 @@ export function Dashboard({data: d, staffReports}: {data: WorkspaceData; staffRe
     <>
       <PageHeading
         eyebrow={
-          w.kind === 'tenant' ? 'Your tenancy'
-            : w.kind === 'property-manager' ? 'Property management'
+          w.kind === 'property-manager' ? 'Property management'
             : w.kind === 'commercial' ? 'Commercial operations'
             : 'Residential property operations'
         }
         title={
           w.kind === 'property-manager' ? 'Managed portfolio'
             : w.kind === 'commercial' ? 'Commercial portfolio'
-            : w.kind === 'tenant' ? 'Tenancy overview'
             : 'Property overview'
         }
         description={
-          w.kind === 'tenant'
-            ? 'Review maintenance requests, scheduled inspections and documents issued to your tenancy.'
-            : w.kind === 'property-manager'
+          w.kind === 'property-manager'
               ? 'Monitor assigned properties, client requests, scheduled work and operational decisions.'
               : w.kind === 'commercial'
                 ? 'Track your commercial properties, inspections, lease obligations and related work.'
@@ -202,7 +200,7 @@ export function Dashboard({data: d, staffReports}: {data: WorkspaceData; staffRe
           />
           <Metric
             label="Upcoming"
-            value={w.kind === 'tenant' ? d.inspections.length : upcoming.length}
+            value={upcoming.length}
             detail="Scheduled property visits"
           />
           <Metric label="Open requests" value={active.length} detail="Being reviewed or actioned" />
@@ -253,7 +251,7 @@ export function Dashboard({data: d, staffReports}: {data: WorkspaceData; staffRe
                 className="small"
                 to={`${w.href}/properties`}
               >
-                {w.kind === 'tenant' ? '' : 'View all →'}
+                View all →
               </Link>
             </div>
             {d.properties.length ? (
@@ -262,9 +260,7 @@ export function Dashboard({data: d, staffReports}: {data: WorkspaceData; staffRe
                   <div>
                     <Link
                       className="record-title"
-                      to={
-                        w.kind === 'tenant' ? `${w.href}/tenancies` : `${w.href}/properties/${p.id}`
-                      }
+                      to={`${w.href}/properties/${p.id}`}
                     >
                       {p.address}
                     </Link>

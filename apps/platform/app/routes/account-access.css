@@ -1,3 +1,5 @@
+@import '../fonts/portal.css';
+
 .auth-page.pi-access {
   max-width:none;
   padding:clamp(1rem,3vw,2rem);
@@ -20,4 +22,187 @@
 @media(max-width:480px){
   .pi-access > header .button {padding:.6rem;font-size:.8rem}
   .pi-access > header .brand {font-size:1.1rem}
+}
+
+.auth-page.pi-portal-signin {
+  --signin-ink: #193a32;
+  --signin-teal: #155b50;
+  --signin-muted: #435f54;
+  --signin-ease: cubic-bezier(.24,.76,.22,1);
+  display: block;
+  padding: clamp(1rem,4vw,3.5rem);
+  background: radial-gradient(ellipse at 8% 0,#deeae1,transparent 62%),#f5f3eb;
+  color: var(--signin-ink);
+  font: 400 1rem/1.5 'DM Sans',system-ui,sans-serif;
+  overflow-wrap: anywhere;
+}
+.pi-portal-signin > header, .pi-portal-signin .pi-access-body {
+  width: min(100%,68rem);
+  margin-inline: auto;
+}
+.pi-portal-signin > header { margin-bottom: clamp(1.2rem,3vw,2.5rem); }
+.pi-portal-signin > header .brand {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 44px;
+  color: var(--signin-ink);
+  font: 700 1.4rem/1 'DM Sans',system-ui,sans-serif;
+  letter-spacing: -.055em;
+}
+.pi-portal-signin > header .brand span { color: var(--signin-muted); font-size: .75rem; letter-spacing: .095em; margin-top: .3rem; }
+.pi-portal-signin > header .button, .pi-portal-signin .pi-access-back {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  min-height: 44px;
+  color: var(--signin-teal);
+  font-size: .875rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.pi-portal-signin > header .button { border: 0; border-radius: 99px; padding-inline: .85rem; background: #fcfcf6; }
+.pi-portal-signin > header .button:hover { background: #e8efe7; }
+.pi-portal-signin :is(.pi-access-back,header .button) svg { width: 1rem; height: 1rem; flex: none; }
+.pi-portal-signin .pi-access-back { margin-bottom: .55rem; }
+.pi-portal-signin .pi-access-back:hover { text-decoration: underline; text-underline-offset: .2em; }
+.pi-signin-layout { display: grid; grid-template-columns: minmax(0,.84fr) minmax(0,1.16fr); gap: clamp(.9rem,2.7vw,2rem); }
+.pi-signin-aside, .pi-signin-shell {
+  min-width: 0;
+  padding: .4rem;
+  border-radius: 1.8rem;
+  background: #dbe6db;
+  box-shadow: 0 0 0 1px #21473814, 0 18px 41px -32px #173c3266;
+}
+.pi-signin-aside { display: grid; }
+.pi-signin-aside-core {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding: clamp(1.5rem,3.6vw,2.7rem);
+  border-radius: 1.4rem;
+  background: radial-gradient(ellipse at 77% 78%,#315d4e,transparent 62%),#143731;
+  box-shadow: inset 0 1px 0 #ffffff24;
+  color: #fff7e7;
+}
+.pi-signin-aside-core > p { margin: 0; }
+.pi-signin-aside .pi-signin-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: .48rem;
+  padding: .36rem .7rem;
+  color: #ecf4e8;
+  background: #ffffff17;
+  border-radius: 99px;
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+.pi-signin-badge svg { width: 1rem; height: 1rem; }
+.pi-signin-aside .pi-signin-aside-title {
+  margin-top: clamp(1.5rem,3vw,2.6rem);
+  color: #fff7e7;
+  font: 430 clamp(2.65rem,4.7vw,4.45rem)/.99 'Fraunces',Georgia,serif;
+  letter-spacing: -.05em;
+}
+.pi-signin-aside .pi-signin-aside-copy { max-width: 31ch; margin-block: 1rem 1.2rem; color: #dde9df; }
+.pi-access-art { width: 100%; height: auto; max-height: 15rem; margin-top: auto; color: #dfcda4; }
+.pi-signin-shell { background: #e5e8de; }
+.pi-portal-signin .auth-panel {
+  height: 100%;
+  padding: clamp(1rem,3.25vw,2.35rem);
+  border: 0;
+  border-radius: 1.4rem;
+  background: #fdfbf5;
+  box-shadow: inset 0 1px 0 #fff;
+}
+.pi-portal-signin .auth-panel h1 {
+  color: var(--signin-ink);
+  font: 480 clamp(2.15rem,3.7vw,3.55rem)/1.03 'Fraunces',Georgia,serif;
+  letter-spacing: -.045em;
+}
+.pi-portal-signin .auth-panel :is(p,.auth-foot,.field label) { color: var(--signin-muted); font-size: .9375rem; }
+.pi-portal-signin .auth-panel .eyebrow { color: var(--signin-teal); font-size: .75rem; }
+.pi-portal-signin .auth-panel .field label { color: var(--signin-ink); font-weight: 700; }
+.pi-portal-signin .pi-access-fields { gap: .85rem; }
+.pi-portal-signin .field input {
+  min-width: 0;
+  min-height: 49px;
+  border: 1px solid #839a8d;
+  border-radius: .85rem;
+  background: #fffefa;
+  color: var(--signin-ink);
+  font-family: inherit;
+  font-size: 1rem;
+  box-shadow: inset 0 1px 3px #30463613;
+}
+.pi-portal-signin input::placeholder { color: #5e7469; opacity: 1; }
+.pi-portal-signin :is(a,button,input,summary):focus-visible { outline: 3px solid #177e6b; outline-offset: 3px; }
+.pi-signin-password { position: relative; }
+.pi-portal-signin .pi-signin-password input { padding-inline-end: 5.2rem; }
+.pi-portal-signin .pi-signin-reveal {
+  position: absolute;
+  inset: auto .22rem .16rem auto;
+  width: auto;
+  min-width: 4.25rem;
+  min-height: 44px;
+  padding: .2rem .65rem;
+  border: 0;
+  border-radius: .68rem;
+  background: #eaf0e7;
+  color: var(--signin-teal);
+  font: 700 .875rem 'DM Sans',system-ui,sans-serif;
+}
+.pi-portal-signin .pi-signin-reveal:hover { background: #dae8dd; }
+.pi-portal-signin .auth-panel .pi-signin-note {
+  padding: .6rem .85rem;
+  border-radius: .7rem;
+  background: #f2ead7;
+  color: #58491f;
+  font-size: .875rem;
+}
+.pi-portal-signin .pi-access-fields button[type="submit"] {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: .55rem;
+  min-height: 48px;
+  border: 0;
+  border-radius: 99px;
+  padding: .35rem .45rem .35rem 1rem;
+  background: #17564b;
+  color: #fffaf0;
+  font: 700 .9375rem/1.3 'DM Sans',system-ui,sans-serif;
+  transition: background-color .35s var(--signin-ease),transform .45s var(--signin-ease);
+}
+.pi-portal-signin .pi-access-fields button[type="submit"]:not(:disabled):hover { background: #104239; }
+.pi-portal-signin .pi-access-fields button[type="submit"]:not(:disabled):active { transform: scale(.98); }
+.pi-portal-signin .pi-access-fields button.secondary { color: var(--signin-teal); background: #eaf0e7; }
+.pi-portal-signin .pi-access-fields button.secondary:not(:disabled):hover { background: #dceade; }
+.pi-signin-button-icon { display: grid; place-items: center; flex: 0 0 1.9rem; height: 1.9rem; border-radius: 50%; background: #ffffff28; transition: transform .45s var(--signin-ease); }
+.pi-signin-button-icon svg { width: 1rem; height: 1rem; }
+.pi-portal-signin .secondary .pi-signin-button-icon { background: #245b451a; }
+.pi-portal-signin button:not(:disabled):hover .pi-signin-button-icon { transform: translateX(.12rem); }
+.pi-signin-divider { display: flex; align-items: center; gap: .65rem; text-align: center; }
+.pi-signin-divider::before, .pi-signin-divider::after { content: ''; flex: 1 1 .75rem; height: 1px; background: #c7d2c7; }
+.pi-portal-signin [role="alert"] { color: #8e3122; }
+.pi-portal-signin .auth-foot a, .pi-portal-signin summary { color: var(--signin-teal); font-weight: 700; }
+.pi-portal-signin .auth-foot a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: .2em; }
+.pi-portal-signin summary { align-content: center; min-height: 44px; }
+.pi-portal-signin .auth-foot { margin-block: .3rem; }
+.pi-portal-signin details.auth-foot { margin-top: .7rem; }
+@keyframes pi-signin-arrive { from { opacity: .85; transform: translateY(.55rem); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: no-preference) {
+  .pi-signin-aside,.pi-signin-shell { animation: pi-signin-arrive .82s var(--signin-ease) both; }
+  .pi-signin-shell { animation-delay: 60ms; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pi-portal-signin .pi-access-fields button[type="submit"],.pi-signin-button-icon { transition: none; transform: none; }
+}
+@media (max-width: 767px) {
+  .auth-page.pi-portal-signin { padding: 1.05rem 1rem 2rem; }
+  .pi-signin-layout { grid-template-columns: minmax(0,1fr); }
+  .pi-signin-aside { display: none; }
 }

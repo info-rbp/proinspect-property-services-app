@@ -63,7 +63,7 @@ test('client and invited tenant entry are distinct and unapproved reports are co
  const client=page.locator('.pi-entry-card').filter({hasText:'Client Sign In'});
  await expect(client.getByRole('link',{name:'Client Sign In'})).toHaveAttribute('href','/signin?returnTo=%2Fworkspaces');
  await expect(client.getByRole('link')).toHaveCount(1);
- await expect(page.locator('.pi-entry-card h2')).toHaveText(['Client Sign Up','Client Sign In','Tenant Sign In']);
+ await expect(page.locator('.pi-entry-card h2')).toHaveText(['Client Sign In','Tenant Sign In','Client Sign Up']);
  const signup=page.locator('.pi-entry-card').filter({hasText:'Client Sign Up'});
  await expect(signup.getByRole('link',{name:'Create a free client account'})).toHaveAttribute('href','/signup');
  const tenant=page.locator('.pi-entry-card').filter({hasText:'Tenant Sign In'});

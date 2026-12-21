@@ -50,7 +50,13 @@ test('design previews retain portal context and cannot submit credentials', asyn
     } else {
       await expect(page.locator('#email')).toBeEnabled();
       await expect(page.locator('#password')).toBeEnabled();
-      await expect(page.locator('form button')).toBeEnabled();
+      await expect(page.locator('form button[type=submit]')).toBeEnabled();
+      const reveal = page.getByRole('button', {name: 'Show password', exact: true});
+      await reveal.click();
+      await expect(page.locator('#password')).toHaveAttribute('type', 'text');
+      await expect(reveal).toHaveAttribute('aria-pressed', 'true');
+      await reveal.click();
+      await expect(page.locator('#password')).toHaveAttribute('type', 'password');
     }
     const response = await page.request.post(page.url(), { form: { email: 'preview@example.test' } });
     expect(response.status()).toBe(403);
@@ -86,3 +92,30 @@ test('sample dashboards never grant a session or send a password', async ({ page
   }
   expect(posts).toEqual([]);
 });
+
+for (const [role, heading, summary, sections] of [
+  ['client', 'Your property overview', 'Workspace at a glance',
+    ['My properties', 'Needs your attention', 'Upcoming appointments', 'Recent activity']],
+  ['tenant', 'Tenancy overview', 'Tenancy at a glance',
+    ['Open requests', 'My tenancy', 'Latest documents', 'Upcoming inspections']],
+] as const) {
+  test(`restored ${role} preview shows the correct dashboard on mobile and desktop`, async ({ page }) => {
+    await page.addInitScript(email => {
+      sessionStorage.setItem('proinspect:design-dashboard', email);
+    }, role + '@proinspect.systems');
+    await page.goto('/signin?preview=design');
+    await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+    const metrics = page.getByRole('navigation', { name: summary }).getByRole('link');
+    await expect(metrics).toHaveCount(4);
+    for (const name of sections) {
+      await expect(page.getByRole('heading', { level: 2, name, exact: true })).toBeVisible();
+    }
+    for (const width of [320, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.evaluate(() => document.fonts.ready.then(() => undefined));
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    }
+    await metrics.first().click();
+    await expect(page.getByText(/Linked pages are unavailable in this preview/)).toBeVisible();
+  });
+}

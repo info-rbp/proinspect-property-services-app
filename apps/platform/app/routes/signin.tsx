@@ -97,6 +97,34 @@ export async function action({ request, context }: ActionFunctionArgs) {
     return data({ error: result.message, fields: result.fields }, { status: response.status });
   }
 }
+function AccessIcon({name}: {name: 'back' | 'arrow' | 'mail' | 'lock'}) {
+  const paths = {
+    back: 'M19 12H5m6-6-6 6 6 6',
+    arrow: 'M5 12h14m-6-6 6 6-6 6',
+    mail: 'M3 6h18v12H3V6Zm0 1 9 6 9-6',
+    lock: 'M6 10h12v10H6V10Zm2 0V7a4 4 0 0 1 8 0v3m-4 4v2',
+  };
+  return <svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round"><path d={paths[name]}/></svg>;
+}
+
+function AccessArtwork() {
+  return <svg aria-hidden="true" className="pi-access-art" viewBox="0 0 390 256" fill="none">
+    <g stroke="currentColor" strokeWidth=".65" opacity=".42">
+      <circle cx="195" cy="128" r="103"/><circle cx="195" cy="128" r="118" strokeDasharray="2 6"/>
+      <path d="M25 52h340M25 204h340M67 20v216m256-216v216M30 128h330M195 8v240" strokeDasharray="3 7"/>
+    </g>
+    <g stroke="currentColor" strokeWidth="1.1" strokeLinejoin="round">
+      <path d="M106 205V109a89 89 0 0 1 178 0v96z" fill="#224943"/>
+      <path d="M118 205v-96a77 77 0 0 1 154 0v96m-142 0v-96a65 65 0 0 1 130 0v96"/>
+      <path d="M142 205v-96a53 53 0 0 1 106 0v96z" fill="#315b4e"/>
+      <path d="M152 118h86m-86 5h86m-43-65v60m-39-40 39 40 39-40M152 196h86m-86-62h86v53h-86z"/>
+      <path d="M91 205h208m-219 8h230m-243 8h256"/>
+      <circle cx="195" cy="160" r="12" fill="#123a34"/>
+      <path d="M195 156v8m-3 0h6M63 90v12m-6-6h12m255 43v12m-6-6h12"/>
+    </g>
+  </svg>;
+}
+
 export default function SignIn() {
   const settings = useLoaderData<typeof loader>();
   const { preview, signup, staging } = settings;
@@ -104,29 +132,41 @@ export default function SignIn() {
   const admin = settings.returnTo.startsWith('/w/staff/');
   const title = signup ? 'Create your free account' : tenant ? 'Tenant Sign In' : admin ? 'Admin Sign In' : 'Client Sign In';
   const password = !signup && !staging;
+  const portalSignIn = !signup && !admin;
   const demo = password && settings.demo && !preview;
   const browserDemo = password && !demo;
   const [account, setAccount] = useState<DesignAccount | null>(null);
   const [error, setError] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   useEffect(() => {
     if (browserDemo) setAccount(restoredDemo());
   }, [browserDemo]);
   const result = useActionData<any>();
   const pending = useNavigation().state !== 'idle';
-  if (account && browserDemo) return <DesignDashboard email={account} exit={() => { rememberDemo(null); setAccount(null); }} />;
+  if (account && browserDemo) return <DesignDashboard email={account} exit={() => { rememberDemo(null); setAccount(null); setShowPassword(false); }} />;
   const suffix = preview ? '&preview=design' : '';
   return (
-    <main id="main" className={'auth-page pi-access' + (signup ? ' auth-page-signup' : '')}>
+    <main id="main" className={'auth-page pi-access' + (signup ? ' auth-page-signup' : '') + (portalSignIn ? ' pi-portal-signin' : '')}>
       <header>
         <Link className="brand" to="/">ProInspect<span>PROPERTY SERVICES</span></Link>
-        <Link className="button secondary" to="/">Return To Website</Link>
+        <Link className="button secondary" to="/">{portalSignIn && <AccessIcon name="back"/>}Return To Website</Link>
       </header>
       <div className="pi-access-body">
-        <Link className="pi-access-back" to={preview ? '/client?preview=design' : '/client'}>← Back to portal options</Link>
-        <section className="panel auth-panel">
+        <Link className="pi-access-back" to={preview ? '/client?preview=design' : '/client'}>{portalSignIn ? <AccessIcon name="back"/> : '← '}Back to portal options</Link>
+        <div className={portalSignIn ? 'pi-signin-layout' : undefined}>
+        {portalSignIn && <aside className="pi-signin-aside" aria-label={tenant ? 'Tenant portal information' : 'Client portal information'}>
+          <div className="pi-signin-aside-core">
+            <p className="pi-signin-badge"><AccessIcon name="lock"/>{tenant ? 'Tenant portal' : 'Client portal'}</p>
+            <p className="pi-signin-aside-title">Welcome back.</p>
+            <p className="pi-signin-aside-copy">{tenant ? 'Find the requests, inspection details and documents shared with your tenancy.' : 'Find your property records, service bookings and reports in one place.'}</p>
+            <AccessArtwork/>
+          </div>
+        </aside>}
+        <div className={portalSignIn ? 'pi-signin-shell' : undefined}>
+        <section className="panel auth-panel" aria-labelledby="account-access-heading">
           <p className="eyebrow">ProInspect Portal</p>
-          <h1>{title}</h1>
-          <p>{signup ? 'Choose how you’ll use ProInspect.' : tenant ? 'Use the email address associated with your tenancy invitation.' : admin ? 'Access your authorised staff workspace.' : 'Manage your properties, book services and view reports.'}</p>
+          <h1 id="account-access-heading">{title}</h1>
+          <p>{signup ? 'Choose how you’ll use ProInspect.' : tenant ? 'Use the email address from your tenancy invitation.' : admin ? 'Access your authorised staff workspace.' : 'Use the email address linked to your client account.'}</p>
           {preview && !browserDemo && <p role="status">Design preview · Sign-in and registration are disabled.</p>}
           {staging && !preview && <p>Continue with your approved staging email.</p>}
           <Form method="post" className="form" reloadDocument={staging} onSubmit={async event => {
@@ -199,25 +239,39 @@ export default function SignIn() {
                 placeholder="you@example.com"
               />
             </Field>
-            {password && (
+            {password && portalSignIn && (
+              <div className="pi-signin-password">
+                <Field label="Password" name="password">
+                  <input id="password" name={demo ? "password" : undefined} type={showPassword ? 'text' : 'password'} autoComplete="current-password" maxLength={128} aria-describedby="portal-password-note" required />
+                </Field>
+                <button type="button" className="pi-signin-reveal" aria-controls="password" aria-pressed={showPassword} aria-label="Show password" onClick={() => setShowPassword(value => !value)}>{showPassword ? 'Hide' : 'Show'}</button>
+              </div>
+            )}
+            {password && !portalSignIn && (
               <Field label="Password" name="password">
                 <input id="password" name={demo ? "password" : undefined} type="password" placeholder="Enter your password" autoComplete="current-password" maxLength={128}
                   required />
               </Field>
             )}
+            {password && portalSignIn && <p className="pi-signin-note" id="portal-password-note">{demo
+              ? 'Use the local demo password, or request an email link.'
+              : 'The password is for the sample dashboard only. Never enter your personal password here.'}</p>}
             {!preview && <Turnstile siteKey={settings.siteKey} />}</>}
             {error && <p role="alert">{error}</p>}
             <Feedback value={result} />
             {password && <button type="submit" className="primary" disabled={pending}>
               {pending && demo ? 'Signing in…' : 'Sign in'}
+              {portalSignIn && <span className="pi-signin-button-icon"><AccessIcon name="arrow"/></span>}
             </button>}
-            {password && <p className="small">{demo
+            {password && !portalSignIn && <p className="small">{demo
               ? 'For other accounts, leave the password blank and request an email link.'
               : 'Passwords open a sample dashboard only. Use demo credentials, never your personal password.'}</p>}
             {signup && <p className="small">Verify your email to continue. No payment details are required.</p>}
+            {password && portalSignIn && !preview && <p className="pi-signin-divider">Or sign in without a password</p>}
             {(!preview || signup) && <button type="submit" className={password ? 'button secondary' : 'primary'}
               disabled={pending} formNoValidate={password} name="access" value="email">
               {staging ? 'Continue with staging email' : pending ? 'Sending link…' : 'Email sign-in link'}
+              {portalSignIn && <span className="pi-signin-button-icon"><AccessIcon name="mail"/></span>}
             </button>}
             </fieldset>
             {settings.local && result?.localSignInUrl && (
@@ -259,6 +313,8 @@ export default function SignIn() {
             <Link to="/contact">Get help signing in</Link>
           </p>
         </section>
+        </div>
+        </div>
       </div>
     </main>
   );
