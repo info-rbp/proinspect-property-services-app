@@ -1,7 +1,6 @@
 packages:
   - apps/platform
   - apps/marketing
-  - apps/private-document-scanner
 onlyBuiltDependencies:
   - esbuild
   - sharp

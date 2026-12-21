@@ -1,3 +1,31 @@
+# Private networking for Cloud SQL PostgreSQL 17 (required by org policy sql.restrictPublicIp)
+resource "google_compute_network" "postgres" {
+  name                    = "${local.name_prefix}-private-sql"
+  auto_create_subnetworks = false
+}
+
+resource "google_compute_subnetwork" "postgres" {
+  name                     = "${local.name_prefix}-run-sql"
+  region                   = var.region
+  ip_cidr_range            = "10.39.0.0/26"
+  private_ip_google_access = true
+  network                  = google_compute_network.postgres.id
+}
+
+resource "google_compute_global_address" "database_range" {
+  name          = "${local.name_prefix}-sql-range"
+  purpose       = "VPC_PEERING"
+  address_type  = "INTERNAL"
+  prefix_length = 24
+  network       = google_compute_network.postgres.id
+}
+
+resource "google_service_networking_connection" "postgres" {
+  network                 = google_compute_network.postgres.id
+  service                 = "servicenetworking.googleapis.com"
+  reserved_peering_ranges = [google_compute_global_address.database_range.name]
+}
+
 resource "google_sql_database_instance" "postgres" {
   name                = "${local.name_prefix}-pg17"
   database_version    = "POSTGRES_17"
@@ -6,6 +34,7 @@ resource "google_sql_database_instance" "postgres" {
 
   settings {
     tier              = var.db_tier
+    edition           = var.environment == "production" ? "ENTERPRISE_PLUS" : "ENTERPRISE"
     availability_type = var.environment == "production" ? "REGIONAL" : "ZONAL"
     disk_autoresize   = true
     disk_size         = 20
@@ -21,8 +50,9 @@ resource "google_sql_database_instance" "postgres" {
     }
 
     ip_configuration {
-      ipv4_enabled = false
-      ssl_mode     = "ENCRYPTED_ONLY"
+      ipv4_enabled    = false
+      private_network = google_compute_network.postgres.id
+      ssl_mode        = "ENCRYPTED_ONLY"
     }
 
     insights_config {
@@ -30,7 +60,10 @@ resource "google_sql_database_instance" "postgres" {
     }
   }
 
-  depends_on = [google_project_service.enabled]
+  depends_on = [
+    google_project_service.enabled,
+    google_service_networking_connection.postgres,
+  ]
 }
 
 resource "google_sql_database" "app" {
