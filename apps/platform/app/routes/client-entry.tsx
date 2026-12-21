@@ -1,4 +1,4 @@
-import { Link, redirect, type LoaderFunctionArgs } from 'react-router';
+import { Link, redirect, useSearchParams, type LoaderFunctionArgs } from 'react-router';
 import { principal } from '../../../../packages/auth/server';
 import { platformEnv } from '../../../../packages/database/context';
 
@@ -33,6 +33,8 @@ const signInOptions = [
 ] as const;
 
 export default function ClientEntry() {
+  const [search] = useSearchParams();
+  const preview = search.get('preview') === 'design';
   return (
     <main id="main" className="auth-page pi-entry-page">
       <Link className="button secondary pi-entry-return" to="/">Return To Website</Link>
@@ -47,7 +49,7 @@ export default function ClientEntry() {
             <h2>Client Sign Up</h2>
             <p>Sign Up for an account with ProInspect here.</p>
             <div className="pi-entry-card-actions">
-              <Link className="button" to="/signup">Create a free client account</Link>
+              <Link className="button" to={preview ? '/signup?preview=design' : '/signup'}>Create a free client account</Link>
             </div>
           </article>
           {signInOptions.map((option) => (
@@ -55,7 +57,7 @@ export default function ClientEntry() {
               <h2>{option.title}</h2>
               <p>{option.description}</p>
               <div className="pi-entry-card-actions">
-                <Link className="button" to={'/signin?returnTo=' + encodeURIComponent(option.returnTo)}>
+                <Link className="button" to={'/signin?returnTo=' + encodeURIComponent(option.returnTo) + (preview ? '&preview=design' : '')}>
                   {option.title}
                 </Link>
               </div>

@@ -1,0 +1,23 @@
+.auth-page.pi-access {
+  max-width:none;
+  padding:clamp(1rem,3vw,2rem);
+  grid-template-rows:auto 1fr;
+  gap:1.5rem;
+}
+.pi-access > header {display:flex;align-items:center;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.pi-access-body {align-self:center;width:min(100%,480px);min-width:0;margin:auto}
+.auth-page-signup .pi-access-body {width:min(100%,740px)}
+.pi-access-back {display:inline-block;margin-bottom:1rem;font-size:.9rem;font-weight:600}
+.pi-access .auth-panel {width:100%;max-width:none;padding:clamp(1.2rem,4vw,2.25rem)}
+.pi-access .auth-panel h1 {font-size:clamp(1.8rem,4vw,2.35rem);line-height:1.15;margin:.4rem 0 .65rem}
+.pi-access .auth-panel .eyebrow {color:var(--teal);margin:0}
+.pi-access-fields {display:grid;gap:1rem;border:0;padding:0;min-width:0;margin:0}
+.pi-access-fields input:disabled {background:var(--canvas)}
+.pi-access-fields button {justify-content:center;width:100%}
+.pi-access-fields p {margin:0}
+.pi-access summary {cursor:pointer;color:var(--teal)}
+.pi-access [role=status] {background:var(--teal-light);padding:.7rem;border-radius:8px}
+@media(max-width:480px){
+  .pi-access > header .button {padding:.6rem;font-size:.8rem}
+  .pi-access > header .brand {font-size:1.1rem}
+}

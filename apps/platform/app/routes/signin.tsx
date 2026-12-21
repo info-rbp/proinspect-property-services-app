@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import './account-access.css';
 import {
   Form,
   Link,
@@ -37,6 +37,7 @@ export function loader({ request, context }: LoaderFunctionArgs) {
     bookingIntent(destination.searchParams.get('service')) ??
     bookingIntent(url.searchParams.get('service'));
   return {
+    preview: url.searchParams.get('preview') === 'design',
     signup: false,
     demo: localDemoEnabled(request, env),
     staging: stagingAccess(request, env),
@@ -53,6 +54,8 @@ export function loader({ request, context }: LoaderFunctionArgs) {
 }
 export async function action({ request, context }: ActionFunctionArgs) {
   try {
+    if (new URL(request.url).searchParams.get('preview') === 'design')
+      return data({ error: 'Design preview cannot submit credentials.' }, { status: 403 });
     const form = await request.formData();
     let returnTo = authDestination(form.get('returnTo'));
     const destination = new URL(returnTo, request.url);
@@ -72,6 +75,8 @@ export async function action({ request, context }: ActionFunctionArgs) {
       }
     }
     const env = platformEnv(context);
+    if (form.get('access') === 'email') form.delete('password');
+    form.delete('access');
     if (form.get('password')) {
       const cookie = await localDemoSignIn(request, env, form.get('email'), form.get('password'));
       return redirectDocument('/start', { status: 303, headers: { 'Set-Cookie': cookie } });
@@ -92,41 +97,31 @@ export async function action({ request, context }: ActionFunctionArgs) {
 }
 export default function SignIn() {
   const settings = useLoaderData<typeof loader>();
-  const demo = settings.demo && !settings.signup;
-  const [hasPassword, setHasPassword] = useState(false);
+  const { preview, signup, staging } = settings;
+  const tenant = settings.flow === 'ONB-INV-CORE';
+  const admin = settings.returnTo.startsWith('/w/staff/');
+  const title = signup ? 'Create your free account' : tenant ? 'Tenant Sign In' : admin ? 'Admin Sign In' : 'Client Sign In';
+  const password = !signup && !staging;
+  const demo = password && settings.demo && !preview;
   const result = useActionData<any>();
   const pending = useNavigation().state !== 'idle';
+  const suffix = preview ? '&preview=design' : '';
   return (
-    <main id="main" className={settings.signup ? "auth-page auth-page-signup" : "auth-page"}>
-      <Link className="brand" to="/">
-        ProInspect<span>PROPERTY SERVICES</span>
-      </Link>
-      <div className="auth-grid">
-        <section className="auth-copy">
-          <p className="eyebrow">Your ProInspect account</p>
-          <h1>{settings.signup ? 'Property support starts with you.' : 'Welcome back to ProInspect.'}</h1>
-          <p>
-            {settings.signup
-              ? 'Book property inspections, manage your property records and follow work in one secure place.'
-              : 'Return to the properties and services you are authorised to manage or access.'}
-          </p>
-          {settings.signup ? (
-            <ol className="signup-steps" aria-label="Account setup steps">
-              <li><strong>Verify your email</strong><span>No password to remember.</span></li>
-              <li><strong>Tell us a little about yourself</strong><span>Only the details needed to set up your account.</span></li>
-              <li><strong>Add your property</strong><span>Arrange a service when you are ready.</span></li>
-            </ol>
-          ) : <p>One email gives you access to your existing authorised ProInspect workspaces.</p>}
-        </section>
+    <main id="main" className={'auth-page pi-access' + (signup ? ' auth-page-signup' : '')}>
+      <header>
+        <Link className="brand" to="/">ProInspect<span>PROPERTY SERVICES</span></Link>
+        <Link className="button secondary" to="/">Return To Website</Link>
+      </header>
+      <div className="pi-access-body">
+        <Link className="pi-access-back" to={preview ? '/client?preview=design' : '/client'}>← Back to portal options</Link>
         <section className="panel auth-panel">
-          <h2>{settings.signup ? 'Create your free account' : 'Sign in to your account'}</h2>
-          <p>
-            {settings.staging ? 'Use an approved staging test email. Cloudflare will send you a one-time code.' : settings.signup
-              ? 'Create a free account with your email address. We will send you a secure sign-in link; no payment details are needed.'
-              : demo ? 'Use your local demo email and password. For other accounts, leave the password blank to receive a sign-in link.'
-              : 'Enter your email and we will send a secure one-time link. No password to remember.'}
-          </p>
-          <Form method="post" className="form" reloadDocument={settings.staging}>
+          <p className="eyebrow">ProInspect Portal</p>
+          <h1>{title}</h1>
+          <p>{signup ? 'Choose how you’ll use ProInspect.' : tenant ? 'Use the email address associated with your tenancy invitation.' : admin ? 'Access your authorised staff workspace.' : 'Manage your properties, book services and view reports.'}</p>
+          {preview && <p role="status">Design preview · Sign-in and registration are disabled.</p>}
+          {staging && !preview && <p>Continue with your approved staging email.</p>}
+          <Form method="post" className="form" reloadDocument={staging}>
+            <fieldset className="pi-access-fields" disabled={preview}>
             <input type="hidden" name="returnTo" value={settings.returnTo} />
             <input type="hidden" name="mode" value={settings.signup ? 'signup' : 'signin'} />
             {settings.signup && settings.chooseRole && (
@@ -181,17 +176,26 @@ export default function SignIn() {
                 placeholder="you@example.com"
               />
             </Field>
-            {demo && (
+            {password && (
               <Field label="Password" name="password">
-                <input id="password" name="password" type="password" autoComplete="current-password" maxLength={128}
-                  onChange={event => setHasPassword(Boolean(event.currentTarget.value))} />
+                <input id="password" name={demo ? "password" : undefined} type="password" disabled={!demo} placeholder="Enter your password" autoComplete="current-password" maxLength={128}
+                  required={demo} />
               </Field>
             )}
-            <Turnstile siteKey={settings.siteKey} /></>}
+            {!preview && <Turnstile siteKey={settings.siteKey} />}</>}
             <Feedback value={result} />
-            <button className="primary" disabled={pending}>
-              {settings.staging ? 'Continue with staging email' : demo && hasPassword ? (pending ? 'Signing in…' : 'Sign in') : pending ? 'Sending link…' : 'Email sign-in link'}
-            </button>
+            {password && <button type={demo ? "submit" : "button"} className="primary" disabled={!demo || pending}>
+              {pending && demo ? 'Signing in…' : 'Sign in'}
+            </button>}
+            {!preview && password && <p className="small">{demo
+              ? 'For other accounts, leave the password blank and request an email link.'
+              : 'Password sign-in is not available yet. Use a secure email link below.'}</p>}
+            {signup && <p className="small">Verify your email to continue. No payment details are required.</p>}
+            {(!preview || signup) && <button type="submit" className={password ? 'button secondary' : 'primary'}
+              disabled={pending} formNoValidate={demo} name="access" value="email">
+              {staging ? 'Continue with staging email' : pending ? 'Sending link…' : 'Email sign-in link'}
+            </button>}
+            </fieldset>
             {settings.local && result?.localSignInUrl && (
               <div className="notice warning">
                 <p>Local development only. This link is never returned in a hosted environment.</p>
@@ -203,7 +207,7 @@ export default function SignIn() {
             {settings.signup ? (
               <>
                 Already registered?{' '}
-                <Link reloadDocument to={'/signin?returnTo=' + encodeURIComponent(settings.returnTo)}>
+                <Link reloadDocument to={'/signin?returnTo=' + encodeURIComponent(settings.returnTo) + suffix}>
                   Sign in with your existing email
                 </Link>
                 .
@@ -211,21 +215,21 @@ export default function SignIn() {
             ) : (
               <>
                 New to ProInspect?{' '}
-                <Link reloadDocument to={'/signup?returnTo=' + encodeURIComponent(settings.returnTo)}>
+                <Link reloadDocument to={'/signup?returnTo=' + encodeURIComponent(settings.returnTo) + suffix}>
                   Create a free account
                 </Link>
                 .
               </>
             )}
           </p>
-          <p className="auth-foot">
+          {signup && <p className="auth-foot">
             Registration is free and never starts a subscription. Property management access requires
             approval. Tenant and resident access is invitation-only and requires a verified invitation.
-          </p>
-          <p className="auth-foot">
+          </p>}
+          <details className="auth-foot"><summary>Invitation and rental help</summary>
             Have an invitation? Open the original link and use the email it was sent to. Looking for
             a rental? <Link to="/properties-for-lease">View properties and apply</Link>.
-          </p>
+          </details>
           <p className="auth-foot">
             <Link to="/privacy">Privacy information</Link> ·{' '}
             <Link to="/contact">Get help signing in</Link>

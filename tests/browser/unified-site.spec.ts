@@ -16,7 +16,7 @@ test('public industry pages lead into one secure Client Portal entry',async({pag
  await expect(page.getByRole('heading',{name:'Sign in to ProInspect'})).toBeVisible();
  await page.getByRole('link',{name:'Client Sign In'}).first().click();
  await expect(page).toHaveURL(origin+'/signin?returnTo=%2Fworkspaces');
- await expect(page.getByRole('heading',{name:'Welcome back to ProInspect.'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Client Sign In'})).toBeVisible();
  await page.getByRole('link',{name:'Create a free account'}).click();
  await expect(page).toHaveURL(origin+'/signup?returnTo=%2Fworkspaces');
  await expect(page.locator('input[name=returnTo]')).toHaveValue('/workspaces');
