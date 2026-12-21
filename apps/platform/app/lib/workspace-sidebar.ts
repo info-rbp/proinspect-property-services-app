@@ -190,14 +190,19 @@ export function buildWorkspaceSidebarItems(
     ([path]) => !RETIRED_TOOLS.has(path) && (!isRetiredWorkspace || RETIRED_WORKSPACE_ALLOWED_PATHS.has(path)),
   );
 
-  const navigationProfile = getNavigationProfile(w.kind);
-  const primaryPaths = [
-    ...navigationProfile.primary,
-    ...(w.kind === 'landlord' && (w.experienceTags ?? []).some((tag) => ['co_living', 'student_living'].includes(tag))
-      ? ['co-living']
-      : []),
-  ];
+  if (isClientPortal(w.kind)) {
+    items.push(['account-services','Settings',''], ['experience-settings','Portal preferences','']);
+    const labels: Record<string,string> = {
+      '': 'Dashboard', properties: 'My Properties', bookings: 'Bookings & Services',
+      requests: 'Requests & Maintenance', documents: 'Documents & Reports',
+      finance: 'Billing & Payments', 'account-services': 'Settings',
+    };
+    const primary = getNavigationProfile(w.kind).primary.filter(key => items.some(([path]) => path === key))
+      .map((path): SidebarNavItem => [path,labels[path], '']);
+    return { items, primary, secondary: items.filter(([path]) => !(path in labels)) };
+  }
 
+  const primaryPaths = getNavigationProfile(w.kind).primary;
   const primary = items
     .filter(([path]) => primaryPaths.includes(path))
     .map(([path, label, icon]): SidebarNavItem => [
@@ -208,4 +213,23 @@ export function buildWorkspaceSidebarItems(
   const secondary = items.filter(([path]) => !primaryPaths.includes(path));
 
   return { items, primary, secondary };
+}
+
+export function isClientPortal(kind: string) {
+  return kind === 'landlord' || kind === 'property-manager';
+}
+
+// Group only links already admitted by the workspace policy.
+const clientGroups: Record<string, string[]> = {
+  properties: ['co-living-onboardings','co-living','resident-invitations','tenancies','owner-invitations','portfolio','outsourcing'],
+  bookings: ['book','booking-changes','portal-journeys'],
+  requests: ['work-orders'],
+  documents: ['reports','document-operations','document-requests','service-agreements','records','reporting'],
+  finance: ['billing','contractor-payments','stripe-subscribe'],
+  'account-services': ['team','experience-settings'],
+};
+
+export function clientSection(path: string) {
+  const segment = path.split('/')[0];
+  return Object.keys(clientGroups).find(key => clientGroups[key].includes(segment)) ?? segment;
 }

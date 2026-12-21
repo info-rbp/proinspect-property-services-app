@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildWorkspaceSidebarItems } from '../apps/platform/app/lib/workspace-sidebar.ts';
+import {
+  clientSection,
+  buildWorkspaceSidebarItems,
+} from '../apps/platform/app/lib/workspace-sidebar.ts';
 
 function makeData(overrides: {
   kind: string;
@@ -32,15 +35,17 @@ function makeData(overrides: {
   };
 }
 
-test('landlord sees residential management tools and optional co-living tag promotes co-living', () => {
+test('landlord sees residential management tools and tagged co-living stays contextual', () => {
   const base = buildWorkspaceSidebarItems(makeData({ kind: 'landlord' }));
   assert.ok(base.items.some(([p]) => p === 'properties'));
   assert.ok(base.items.some(([p]) => p === 'bookings'));
   assert.ok(!base.items.some(([p]) => p === 'co-living'));
   assert.ok(!base.items.some(([p]) => p === 'outsourcing'));
 
-  const coLiving = buildWorkspaceSidebarItems(makeData({ kind: 'landlord', experienceTags: ['co_living'] }));
-  assert.ok(coLiving.primary.some(([p]) => p === 'co-living'));
+  const coLiving = buildWorkspaceSidebarItems(
+    makeData({ kind: 'landlord', experienceTags: ['co_living'] }),
+  );
+  assert.ok(coLiving.secondary.some(([p]) => p === 'co-living'));
 });
 
 test('property-manager owner sees outsourcing and owner invitations', () => {
@@ -52,7 +57,10 @@ test('property-manager owner sees outsourcing and owner invitations', () => {
 
 test('commercial-occupant and building-manager use dedicated compact link sets with retired tools removed', () => {
   const occupant = buildWorkspaceSidebarItems(makeData({ kind: 'commercial-occupant' }));
-  assert.deepEqual(occupant.items.map(([p]) => p), ['']);
+  assert.deepEqual(
+    occupant.items.map(([p]) => p),
+    [''],
+  );
 
   const buildingMgr = buildWorkspaceSidebarItems(makeData({ kind: 'building-manager' }));
   assert.ok(!buildingMgr.items.some(([p]) => p === 'facilities'));
@@ -62,9 +70,28 @@ test('commercial-occupant and building-manager use dedicated compact link sets w
 
 test('retired commercial and strata-manager workspaces keep only read-safe historical links', () => {
   for (const kind of ['commercial', 'strata-manager']) {
-    const res = buildWorkspaceSidebarItems(makeData({ kind, role: 'owner', properties: [{ sector: 'commercial' }], amenitiesEnabled: true }));
+    const res = buildWorkspaceSidebarItems(
+      makeData({
+        kind,
+        role: 'owner',
+        properties: [{ sector: 'commercial' }],
+        amenitiesEnabled: true,
+      }),
+    );
     for (const [path] of res.items) {
-      assert.ok(['', 'records', 'reports', 'documents', 'billing', 'finance', 'bookings', 'work-orders'].includes(path), `${kind} leaked ${path}`);
+      assert.ok(
+        [
+          '',
+          'records',
+          'reports',
+          'documents',
+          'billing',
+          'finance',
+          'bookings',
+          'work-orders',
+        ].includes(path),
+        `${kind} leaked ${path}`,
+      );
     }
   }
 });
@@ -88,4 +115,38 @@ test('staff administrator sees primary labels and operations tools while inspect
   assert.ok(inspector.items.some(([p]) => p === 'properties'));
   assert.ok(!inspector.items.some(([p]) => p === 'enquiries'));
   assert.ok(!inspector.items.some(([p]) => p === 'administration'));
+});
+
+test('client navigation groups every authorised tool and keeps billing controls role scoped', () => {
+  for (const kind of ['landlord', 'property-manager']) {
+    for (const role of ['owner', 'viewer']) {
+      const { primary, secondary, items } = buildWorkspaceSidebarItems(makeData({ kind, role }));
+      assert.deepEqual(
+        primary.map(([, label]) => label),
+        [
+          'Dashboard',
+          'My Properties',
+          'Bookings & Services',
+          'Requests & Maintenance',
+          'Documents & Reports',
+          'Billing & Payments',
+          'Settings',
+        ],
+      );
+      const paths = primary.map(([path]) => path);
+      for (const [path] of secondary) assert.ok(paths.includes(clientSection(path)), path);
+      for (const key of [
+        'team',
+        'billing',
+        'contractor-payments',
+        'resident-invitations',
+        'document-operations',
+      ])
+        assert.equal(
+          items.some(([path]) => path === key),
+          role === 'owner',
+        );
+      assert.ok(!items.some(([path]) => path === 'administration'));
+    }
+  }
 });

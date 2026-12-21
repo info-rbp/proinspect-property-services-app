@@ -22,7 +22,7 @@ test('Residential owner completes four-step setup and sees the property dashboar
   await page.goto(base+'/properties');
   await expect(page.getByRole('heading',{name:'Add your residential property'})).toBeVisible();
   await expect(page.getByRole('navigation',{name:'Property setup progress'})).toBeVisible();
-  await page.getByLabel('Street address, including unit number').fill('75 Synthetic Profile Crescent');
+  await page.getByLabel('Street address, including unit number').fill('75 Synthetic Profile Crescent '+randomUUID().slice(0,8));
   await page.getByLabel('Suburb',{exact:true}).fill('Ashby');
   await page.getByLabel('WA postcode').fill('6065');
   await page.getByLabel('Property type').selectOption('Townhouse');
@@ -74,7 +74,7 @@ test('existing owner can complete a minimal property profile without recreating 
     data:{displayName:'Existing Owner',clientName:'Existing Owner Account'}});
   const client=(await account.json()).clientId;
   const created=await page.request.post('/api/w/landlord/'+client+'/properties',{
-    headers:{Origin:origin},data:{address:'16 Existing Road',suburb:'Perth',postcode:'6000',
+    headers:{Origin:origin},data:{address:'16 Existing Road '+randomUUID().slice(0,8),suburb:'Perth',postcode:'6000',
       propertyType:'House',selfManaged:true},
   });
   expect(created.ok()).toBe(true);
@@ -100,4 +100,20 @@ test('existing owner can complete a minimal property profile without recreating 
   expect(saved.profile.carSpaces).toBe(1);
   expect(saved.tenancy.occupancyStatus).toBe('vacant');
   expect(saved.profile.version).toBe(1);
+  const second=await page.request.post('/api/w/landlord/'+client+'/properties',{
+    headers:{Origin:origin},data:{address:'29 Example Lane '+randomUUID().slice(0,8),
+      suburb:'Perth',postcode:'6000',propertyType:'House',selfManaged:true},
+  });
+  expect(second.ok()).toBe(true);
+  const other=(await second.json()).propertyId;
+  const base='/w/landlord/'+client;
+  await page.goto(base+'/properties/'+id);
+  await page.getByLabel('Switch property').selectOption(other);
+  await expect(page).toHaveURL(origin+base+'/properties/'+other);
+  await expect(page.getByRole('heading',{level:1})).toContainText('29 Example Lane');
+  await page.goto(base+'/bookings');
+  await page.getByLabel('Filter by property').selectOption(other);
+  await expect(page.getByRole('link',{name:'Book a service',exact:false})).toHaveAttribute('href',base+'/book?property='+other);
+  await page.goto(base+'/book?propertyId='+other);
+  await expect(page.locator('#propertyId')).toHaveValue(other);
 });

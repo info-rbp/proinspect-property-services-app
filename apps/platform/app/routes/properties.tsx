@@ -61,9 +61,12 @@ export default function Properties() {
     ? ['Office', 'Retail', 'Warehouse', 'Industrial', 'Mixed-use', 'Other']
     : ['House', 'Apartment', 'Townhouse', 'Villa', 'Other'];
   return <>
-    <PageHeading eyebrow="Your portfolio" title={d.workspace.kind === 'staff' ? 'Properties' : 'My properties'} description="Manage each property, arrange services and keep its inspections, requests and issued reports together."/>
+    <PageHeading eyebrow="Your portfolio" title={d.workspace.kind === 'staff' ? 'Properties' : 'My properties'} description="Manage each property, arrange services and keep its inspections, requests and issued reports together.">
+      {d.workspace.kind==='landlord' && ['owner','admin'].includes(d.workspace.role) && d.properties.length>0 &&
+        <a className="button" href="#add-property">Add Property</a>}
+    </PageHeading>
     <div className="stack"><Feedback value={result}/>
-      {d.properties.length ? <div className="grid-3">{d.properties.map(p => <article className="panel property-card" key={p.id}><div className="property-avatar" aria-hidden="true">⌂</div><div><h3>{p.address}</h3><p>{p.suburb} {p.state} {p.postcode}</p></div><footer><span>{p.property_type}</span><Link to={`${d.workspace.href}/properties/${p.id}`}>Open property →</Link></footer></article>)}</div> : <section className="panel"><EmptyState title="No properties yet" description={commercial ? 'Add the commercial property you own and self-manage to start booking included services.' : 'Add the residential rental property you own and self-manage to start booking services.'}/></section>}
+      {d.properties.length ? <div className="grid-3">{d.properties.map(p => <article className="panel property-card" key={p.id}><div className="property-avatar" aria-hidden="true">⌂</div><div><h3>{p.address}</h3><p>{p.suburb} {p.state} {p.postcode}</p></div><footer><span>{p.property_type}</span><Link to={`${d.workspace.href}/properties/${p.id}`}>Open property →</Link></footer></article>)}</div> : <section className="panel"><EmptyState title="No properties yet" description={d.workspace.kind==='property-manager'?'Assigned properties will appear once your management authority is verified.':d.workspace.role==='viewer'?'Ask your account administrator about property access.':commercial ? 'Add the commercial property you own and self-manage to start booking included services.' : 'Add the residential rental property you own and self-manage to start booking services.'}/></section>}
       {d.workspace.kind==='staff'&&d.user.staffRole==='administrator'&&
         <section className="panel form-width" id="staff-add-property">
           <div className="panel-header"><h2>Add canonical property</h2></div>

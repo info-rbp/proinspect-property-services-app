@@ -107,7 +107,7 @@ export default function Book() {
   const [interactive, setInteractive] = useState(false);
   useEffect(() => { setInteractive(true); }, []);
   const [serviceId, setServiceId] = useState(requestedService || '');
-  const [propertyId, setPropertyId] = useState(search.get('property') || properties[0]?.id || '');
+  const [propertyId, setPropertyId] = useState(search.get('property') || search.get('propertyId') || properties[0]?.id || '');
   // The service ID is authoritative for deep links; category is only navigation.
   const requestedCategory = bookingCategoryForService(d.services.find(s => s.id === requestedService));
   const [categoryId, setCategoryId] = useState<BookingCategoryId | null>(

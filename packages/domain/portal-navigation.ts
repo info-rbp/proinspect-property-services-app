@@ -14,12 +14,12 @@ export interface MenuProfile {
 
 export const PORTAL_MENU_PROFILES: Record<WorkspaceKind, MenuProfile> = {
   landlord: {
-    tag: 'NAV-RES-OWNER', version: '1.1.0', label: 'Residential owner',
-    primary: ['', 'properties', 'bookings', 'requests', 'tenancies', 'reports', 'billing'],
+    tag: 'NAV-RES-OWNER', version: '1.2.0', label: 'Residential owner',
+    primary: ['', 'properties', 'bookings', 'requests', 'documents', 'finance', 'account-services'],
   },
   'property-manager': {
-    tag: 'NAV-RES-AGENCY', version: '1.1.0', label: 'Residential property manager',
-    primary: ['', 'properties', 'bookings', 'tenancies', 'requests', 'reports', 'finance'],
+    tag: 'NAV-RES-AGENCY', version: '1.2.0', label: 'Residential property manager',
+    primary: ['', 'properties', 'bookings', 'requests', 'documents', 'finance', 'account-services'],
   },
   commercial: {
     tag: 'NAV-COM-MANAGER', version: '1.1.0', label: 'Commercial owner / manager',

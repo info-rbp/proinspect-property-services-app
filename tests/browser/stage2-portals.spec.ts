@@ -61,9 +61,10 @@ test('new free Landlord retains a distinct, compact portal without Staff privile
     await expect(nav.getByRole('link', { name: 'My properties' })).toBeVisible();
     await expect(nav.getByRole('link', { name: 'Work Orders', exact: true })).toHaveCount(0);
     await expect(nav.getByRole('link', { name: 'Release acceptance' })).toHaveCount(0);
-    await nav.locator('.side-nav-more summary').click();
-    await expect(nav.getByRole('link', { name: 'Browse all records' })).toBeVisible();
-    await nav.getByRole('button', { name: 'Close menu' }).click();
+    await expect(nav.locator('.side-nav a')).toHaveCount(7);
+    await nav.getByRole('link',{name:'Documents & Reports'}).click();
+    await expect(page.getByRole('link',{name:'Browse all records'})).toBeVisible();
+    await expect(page.getByRole('link',{name:'Document preparation'})).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 2)).toBe(true);
   } finally { await context.close(); }
 });
