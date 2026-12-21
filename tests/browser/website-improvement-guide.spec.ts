@@ -52,5 +52,5 @@ test('Website Improvement Guide: responsive desktop and mobile visual review evi
   await expect(page.locator('.marketing-menu summary')).toBeVisible();
   await page.locator('.marketing-menu summary').click();
   await expect(page.getByRole('navigation',{name:'Mobile site navigation'}).getByRole('link',{name:'Who We Help'})).toHaveCount(0);
-  await expect(page.getByRole('navigation',{name:'Mobile site navigation'}).getByRole('link',{name:'Information'})).toBeVisible();
+  await expect(page.getByRole('navigation',{name:'Mobile site navigation'}).getByRole('link',{name:'Managed Solutions'})).toBeVisible();
 });

@@ -22,7 +22,7 @@ test('marketing is server rendered and responsive', async ({ page, request }) =>
   expect(response.status()).toBe(200);
   const html = await response.text();
   expect(html).toContain('Routine Inspection');
-  expect(html).toContain('What is a Routine Inspection?');
+  expect(html).toContain('What is Routine Inspection?');
   expect(html).toContain('rel="canonical"');
   expect(html).not.toContain('<title>Service not found');
   await page.goto('http://127.0.0.1:5173');

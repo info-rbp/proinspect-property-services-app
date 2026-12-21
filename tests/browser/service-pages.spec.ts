@@ -75,7 +75,7 @@ for (const width of [390, 1440]) {
 }
 
 for (const width of [320, 390, 768, 1024, 1440, 1920]) {
-  test(`secondary navigation supports keyboard, focus return and dismissal at ${width}px`, async ({
+  test(`primary navigation supports keyboard and mobile dismissal at ${width}px`, async ({
     page,
     browserName,
   }) => {
@@ -91,53 +91,32 @@ for (const width of [320, 390, 768, 1024, 1440, 1920]) {
       'aria-current',
       'page',
     );
-    const toggle = nav.locator('button[aria-label="Residential pages"]');
-    await toggle.focus();
-    await page.keyboard.press('Enter');
-    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-    // macOS Safari uses Option-Tab to include links with its default keyboard preference.
+    const links = nav.locator(':scope > a');
+    expect(await links.allTextContents()).toEqual(PUBLIC_NAVIGATION.map(item => item.label));
+    expect(await links.evaluateAll(nodes => nodes.map(node => node.getAttribute('href'))))
+      .toEqual(PUBLIC_NAVIGATION.map(item => item.href));
+    await links.first().focus();
     await page.keyboard.press(
       browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab',
     );
-    await expect(
-      nav.getByRole('link', { name: 'Residential services', exact: true }),
-    ).toBeFocused();
-    await page.keyboard.press('Escape');
-    await expect(toggle).toBeFocused();
-    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    await page.keyboard.press('ArrowDown');
-    await expect(
-      nav.getByRole('link', { name: 'Residential services', exact: true }),
-    ).toBeFocused();
-    await page.keyboard.press('Escape');
-    for (const button of await nav.getByRole('button').all()) {
-      await button.click();
-      const id = await button.getAttribute('aria-controls');
-      const submenu = page.locator('#' + id);
-      await expect(submenu).toBeVisible();
-      const box = await submenu.boundingBox();
-      expect(box!.x).toBeGreaterThanOrEqual(0);
-      expect(box!.x + box!.width).toBeLessThanOrEqual(width + 1);
-      await page.keyboard.press('Escape');
-    }
-    await expect(nav.getByRole('button', { name: 'Modular pages' })).toHaveCount(1);
-    await expect(nav.getByRole('button', { name: 'Construction pages' })).toHaveCount(0);
-    await toggle.click();
-    await page.mouse.click(5, 200);
-    await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await expect(links.nth(1)).toBeFocused();
     if (mobile) {
+      const summary = menu.locator('summary');
+      await page.keyboard.press('Escape');
+      await expect(summary).toBeFocused();
       await expect(menu).not.toHaveAttribute('open', '');
-      await menu.locator('summary').click();
+      await page.keyboard.press('Enter');
+      await expect(nav).toBeVisible();
+      await page.mouse.click(4, 850);
+      await expect(menu).not.toHaveAttribute('open', '');
+      await summary.click();
     }
-    const tenantToggle = nav.locator('button[aria-label="Tenants pages"]');
-    await tenantToggle.click();
-    await nav.getByRole('link', { name: 'Maintenance and urgent assistance', exact: true }).click();
-    await expect(page).toHaveURL(/\/tenants#maintenance-help$/);
-    await expect(tenantToggle).toHaveAttribute('aria-expanded', 'false');
+    const leasing = nav.getByRole('link', { name: 'Leasing', exact: true });
+    await leasing.focus();
+    await page.keyboard.press('Enter');
+    await expect(page).toHaveURL(/\/leasing$/);
     if (mobile) await expect(menu).not.toHaveAttribute('open', '');
-    const heading = page.locator('#maintenance-help h2');
-    await expect(heading).toBeVisible();
-    await expect.poll(async () => (await heading.boundingBox())!.y).toBeGreaterThan(105);
+    await expect(page.locator('.mkt-site-links a[href="/leasing"]')).toHaveAttribute('aria-current', 'page');
   });
 }
 
@@ -172,16 +151,16 @@ test('public service pages preserve terms, enquiry-only offers and private tenan
   await expect(page.locator('main')).toContainText('24-month initial term');
   await expect(page.locator('main')).toContainText('Existing signed agreements are not amended');
   await page.goto('/commercial');
-  await expect(page.locator('main')).toContainText('not currently available booking products');
+  await expect(page.locator('main')).toContainText('commercial bookings and paid plans aren’t open');
   await expect(page.locator('main a[href*="book"], main a[href*="checkout"]')).toHaveCount(0);
   await page.goto('/co-spaces');
-  await expect(page.getByRole('link', { name: 'Explore Co-Living solutions' })).toHaveAttribute(
+  await expect(page.getByRole('link', { name: 'See how Co-Living works' })).toHaveAttribute(
     'href',
     '/co-living',
   );
-  await expect(page.getByRole('link', { name: 'Explore Co-Working solutions' })).toHaveAttribute(
+  await expect(page.locator('#available-spaces').getByRole('link', { name: 'Browse Co-Living listings' })).toHaveAttribute(
     'href',
-    '/co-spaces/co-working',
+    '/leasing?type=co-living',
   );
   await page.goto('/maintenance');
   await expect(page.locator('#property-care-process')).toContainText(
@@ -255,7 +234,7 @@ test('PCR has service-specific scope, labelled evidence, preparation and related
 
 test('primary design keeps public page boundaries, genuine listings and proposed subscription disclosures', async ({ page, request }) => {
   test.setTimeout(120000);
-  for (const entry of PUBLIC_NAVIGATION.filter(n=>n.href!=='/contact')) {
+  for (const entry of PUBLIC_NAVIGATION) {
     const response=await request.get(entry.href);
     expect(response.status(),entry.href).toBe(200);
     const html=await response.text();

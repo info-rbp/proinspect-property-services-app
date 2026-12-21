@@ -13,6 +13,7 @@ import { showPrelaunch } from '../lib/prelaunch';
 import './prelaunch.css';
 
 export const meta = () => [
+ {tagName:'link' as const,rel:'canonical',href:'https://proinspect.systems/'},
  {title:'Property Solutions. Built Around You. | ProInspect Property Services'},
  {name:'description',content:'Launching January 2027. Property services and connected technology for landlords, property investors and property management firms in Western Australia. Register for exclusive early-bird offers.'},
 ];

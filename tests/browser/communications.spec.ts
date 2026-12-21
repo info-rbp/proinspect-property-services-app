@@ -7,7 +7,7 @@ async function login(c:BrowserContext,email:string){const start=await post(c,'/a
 test('public enquiry reaches authorised Staff triage and a recorded email reply',async({page,browser})=>{
  const refName='Enquiry Browser '+randomUUID().slice(0,8);
  await page.goto('http://127.0.0.1:5173/contact?service=routine-inspection');
- await expect(page.getByRole('heading',{level:1})).toHaveText('Let’s talk about your property.');
+ await expect(page.getByRole('heading',{level:1})).toHaveText('How can we help with your property?');
  await expect(page.getByLabel('Service (optional)',{exact:true})).toHaveValue('routine-inspection');
  await page.getByLabel('Your name',{exact:true}).fill(refName);
  await page.getByLabel('Email address',{exact:true}).fill('browser-'+randomUUID()+'@proinspect.test');
@@ -17,7 +17,7 @@ test('public enquiry reaches authorised Staff triage and a recorded email reply'
  mkdirSync('artifacts/screenshots',{recursive:true});await page.screenshot({path:'artifacts/screenshots/marketing-enquiry-mobile.png',fullPage:true});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2)).toBe(true);
  await page.getByRole('button',{name:'Send enquiry',exact:true}).click();
- await expect(page.getByRole('heading',{name:'Your enquiry has been received.'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'We received your enquiry'})).toBeVisible();
  const reference=(await page.getByRole('status').innerText()).match(/ENQ-[A-F0-9]{12}/)![0];
  const staff=await browser.newContext({baseURL:origin});
  try{

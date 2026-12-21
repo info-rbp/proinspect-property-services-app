@@ -11,14 +11,20 @@ test('public industry pages lead into one secure Client Portal entry',async({pag
  await expect(page.locator('body')).toHaveClass(/site/);
  await page.getByRole('navigation',{name:'Primary navigation'}).getByRole('link',{name:'Residential'}).click();
  await expect(page).toHaveURL(origin+'/residential');
- await page.locator('.mkt-header-actions').getByRole('link',{name:'Sign Up / Sign In'}).click();
+ await page.locator('.mkt-header-actions').getByRole('link',{name:'My ProInspect'}).click();
  await expect(page).toHaveURL(origin+'/client');
- await expect(page.getByRole('heading',{name:'One secure account. The right workspace for you.'})).toBeVisible();
- await page.getByRole('link',{name:'Sign in with email'}).first().click();
- await expect(page).toHaveURL(origin+'/signin');
+ await expect(page.getByRole('heading',{name:'Sign in to ProInspect'})).toBeVisible();
+ await page.getByRole('link',{name:'Client Sign In'}).first().click();
+ await expect(page).toHaveURL(origin+'/signin?returnTo=%2Fworkspaces');
  await expect(page.getByRole('heading',{name:'Welcome back to ProInspect.'})).toBeVisible();
  await page.getByRole('link',{name:'Create a free account'}).click();
- await expect(page).toHaveURL(/\/signup\?returnTo=/);
+ await expect(page).toHaveURL(origin+'/signup?returnTo=%2Fworkspaces');
+ await expect(page.locator('input[name=returnTo]')).toHaveValue('/workspaces');
+ await expect(page.getByRole('textbox',{name:'Email address'})).toBeVisible();
+ // Direct client registration offers role selection, unlike a preserved workspace destination.
+ await page.goto('/client');
+ await page.getByRole('link',{name:'Create a free client account'}).click();
+ await expect(page).toHaveURL(origin+'/signup');
  await expect(page.getByRole('group',{name:'What brings you to ProInspect?'})).toBeVisible();
  await expect(page.getByRole('radio',{name:/I own a residential property/})).toBeVisible();
 });

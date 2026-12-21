@@ -100,16 +100,16 @@ try {
    }
    assert.equal((await first("SELECT status FROM notice_deliveries WHERE notice_id='notice_history'")).status,'suppressed');
  });
- const hosted=new Miniflare({modules:true,scriptPath:'artifacts/communications-worker.mjs',compatibilityDate:'2026-07-01',compatibilityFlags:['nodejs_compat'],d1Databases:{DB:'hosted-security'},r2Buckets:{DOCUMENTS:'docs',RESTRICTED_DOCUMENTS:'private'},durableObjects:{SCHEDULER:{className:'BookingScheduler',useSQLite:true}},bindings:{APP_ENV:'staging',APP_ORIGIN:'https://platform.example.test',MARKETING_ORIGIN:'https://marketing.example.test',DATA_ENCRYPTION_KEY:key,ENQUIRY_GATEWAY_SECRET:gateway,MARKETING_TURNSTILE_SECRET_KEY:'synthetic-turnstile'},outboundService:async request=>{
- assert.equal(new URL(request.url).origin,'https://challenges.cloudflare.com');const form=new URLSearchParams(await request.text()),token=form.get('response');return Response.json({success:token!=='expired',hostname:token==='wrong-host'?'attacker.example':'marketing.example.test',action:token==='wrong-action'?'login':'enquiry'});
+ const hosted=new Miniflare({modules:true,scriptPath:'artifacts/communications-worker.mjs',compatibilityDate:'2026-07-01',compatibilityFlags:['nodejs_compat'],d1Databases:{DB:'hosted-security'},r2Buckets:{DOCUMENTS:'docs',RESTRICTED_DOCUMENTS:'private'},durableObjects:{SCHEDULER:{className:'BookingScheduler',useSQLite:true}},bindings:{APP_ENV:'staging',APP_ORIGIN:'https://platform.example.test',MARKETING_ORIGIN:'https://marketing.example.test',DATA_ENCRYPTION_KEY:key,ENQUIRY_GATEWAY_SECRET:gateway,ALLOW_LEGACY_TURNSTILE:'true',MARKETING_TURNSTILE_SITE_KEY:'synthetic-site',MARKETING_TURNSTILE_SECRET_KEY:'synthetic-turnstile'},outboundService:async request=>{
+ assert.equal(new URL(request.url).origin,'https://challenges.cloudflare.com');const form=new URLSearchParams(await request.text()),token=form.get('response');return Response.json({success:token!=='expired-token',hostname:token==='wrong-host'?'attacker.example':'marketing.example.test',action:token==='wrong-action'?'login':'enquiry'});
  }});
  try{
  const hdb=await hosted.getD1Database('DB');for(const q of JSON.parse(execFileSync('python3',['scripts/schema-statements.py'],{encoding:'utf8'})))await hdb.prepare(q).run();
  const send=async token=>{const packet=envelope({...input,serviceId:undefined,requestKey:randomUUID()},{origin:'https://marketing.example.test',turnstile:token});return hosted.dispatchFetch('https://platform.example.test/api/public/enquiries',{method:'POST',...packet});};
- await check('hosted enquiry requires a security token rather than accepting local bypass',async()=>{assert.equal((await send(undefined)).status,503);});
- await check('hosted enquiry rejects expired or wrong-host Turnstile results',async()=>{assert.equal((await send('expired')).status,403);assert.equal((await send('wrong-host')).status,403);});
+ await check('hosted enquiry requires a security token rather than accepting local bypass',async()=>{assert.equal((await send(undefined)).status,403);});
+ await check('hosted enquiry rejects expired or wrong-host Turnstile results',async()=>{assert.equal((await send('expired-token')).status,403);assert.equal((await send('wrong-host')).status,403);});
  await check('hosted enquiry rejects a valid token for the wrong action',async()=>{assert.equal((await send('wrong-action')).status,403);});
- await check('hosted enquiry accepts only the expected hostname and action',async()=>{const r=await send('valid');assert.equal(r.status,201);assert.match((await r.json()).reference,/^ENQ-/);});
+ await check('hosted enquiry accepts only the expected hostname and action',async()=>{const r=await send('valid-token');assert.equal(r.status,201);assert.match((await r.json()).reference,/^ENQ-/);});
  }finally{await hosted.dispose();}
  writeFileSync('artifacts/communications-results.json',JSON.stringify({passed:checks.length,checks,externalServices:'deterministic test doubles only; no deployment'},null,2));console.log(`PASS ${checks.length} communications checks`);
 }finally{await mf.dispose();}

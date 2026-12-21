@@ -5,15 +5,15 @@ test('homepage editorial structure follows the expanded rebuild strategy',async(
  const hero=page.locator('.pi-editorial-hero-home');
  await expect(hero.getByRole('heading',{level:1})).toContainText('Property Solutions.');
  await expect(hero.locator('h1 br')).toHaveCount(1);
- await expect(hero.getByRole('link',{name:'Learn More About ProInspect'})).toHaveAttribute('href','/about');
- await expect(hero.getByRole('link',{name:'Contact Us'})).toHaveAttribute('href','/contact');
- await expect(page.locator('.pi-home-service-card')).toHaveCount(7);
- await expect(page.getByRole('heading',{name:'Properties Available'})).toBeVisible();
- await expect(page.getByRole('heading',{name:'Maintenance',exact:true})).toBeVisible();
+ await expect(hero.getByRole('link',{name:'Browse residential services'})).toHaveAttribute('href','/residential/services');
+ await expect(hero.getByRole('link',{name:'Explore Our Services'})).toHaveAttribute('href','/#home-services');
+ await expect(page.locator('.pi-website-banner')).toHaveCount(5);
+ await expect(page.getByRole('heading',{name:'Find a place to rent'})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Repairs and property upkeep',exact:true})).toBeVisible();
  await expect(page.getByRole('link',{name:/Explore Maintenance/})).toHaveAttribute('href','/maintenance');
  await expect(page.getByRole('link',{name:/Explore Our Subscriptions/})).toHaveAttribute('href','/subscriptions');
  await expect(page.locator('.pi-home-principles article')).toHaveCount(3);
- await expect(page.locator('main a.mkt-button-light').filter({hasText:'Contact Us'})).toHaveAttribute('href','/contact');
+ await expect(page.locator('main a.mkt-button-light').filter({hasText:'Contact ProInspect'})).toHaveAttribute('href','/contact');
  await expect(page.locator('.mkt-footer-group')).toHaveCount(0);
  await expect(page.locator('.pi-footer-legal a')).toHaveCount(0);
 });
@@ -57,12 +57,14 @@ test('Residential discovery, legal gating and responsive reflow work at small an
  await page.goto('/residential/subscriptions');
  await expect(page.locator('meta[name=robots]')).toHaveAttribute('content',/noindex/);
 });
-test('historic roles remain sign-in-only and unapproved reports are correctly labelled',async({page})=>{
+test('client and invited tenant entry are distinct and unapproved reports are correctly labelled',async({page})=>{
  await page.goto('/client');
- await expect(page.getByRole('heading',{name:'Existing Commercial and Strata Clients'})).toBeVisible();
- const legacy=page.locator('.pi-entry-card').filter({hasText:'Existing Commercial and Strata Clients'});
- await expect(legacy.getByRole('link',{name:'Sign in with email'})).toHaveAttribute('href','/signin');
- await expect(legacy.getByRole('link',{name:'Create a free account'})).toHaveCount(0);
+ const client=page.locator('.pi-entry-card').filter({hasText:'existing commercial or strata clients'});
+ await expect(client.getByRole('link',{name:'Client Sign In'})).toHaveAttribute('href','/signin?returnTo=%2Fworkspaces');
+ await expect(client.getByRole('link',{name:'Create a free client account'})).toHaveAttribute('href','/signup');
+ const tenant=page.locator('.pi-entry-card').filter({hasText:'Tenant Sign In'});
+ await expect(tenant.getByRole('link')).toHaveCount(1);
+ await expect(tenant.getByRole('link')).toHaveAttribute('href','/signin?returnTo=%2Fstart%3Fflow%3DONB-INV-CORE');
  await page.goto('/example-reports');
  await expect(page.getByText(/ILLUSTRATIVE EXAMPLE/).first()).toBeVisible();
  await page.goto('/help-centre');

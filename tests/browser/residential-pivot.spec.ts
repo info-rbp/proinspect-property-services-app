@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 const labels = [
-  'Residential','Commercial','Co-Spaces','Maintenance','Modular','Construction',
-  'Tenants','Leasing','Subscriptions','Information',
+  'Residential','Commercial','Co-Spaces','Maintenance','Construction',
+  'Leasing','Managed Solutions',
 ];
 for (const width of [320, 390, 1440])
   test(`Residential public journeys at ${width}px`, async ({ page }) => {
@@ -50,15 +50,16 @@ for (const width of [320, 390, 1440])
     }
     await page.goto('/residential');
     const subscription = page.locator('#subscription-support');
-    await expect(subscription.getByRole('heading', { name: 'Existing Residential All Inclusive Subscription' })).toBeVisible();
-    await expect(subscription).toContainText('AUD $50 + GST per week per property ($55 including GST)');
-    await expect(subscription).toContainText('An initial 24-month term and 60 days’ written cancellation notice.');
-    await expect(subscription).toContainText('Creating an account does not activate a paid subscription.');
-    await subscription.getByRole('link', { name: 'Existing Residential pricing and terms' }).click();
-    await expect(page).toHaveURL(/\/residential\/subscriptions$/);
-    await expect(page.getByRole('heading', { name: 'Residential All Inclusive Subscription', exact: true })).toBeVisible();
-    await expect(page.locator('.pi-plan-disclosure').filter({ hasText: 'An initial 24-month term' })).toBeVisible();
-    await expect(page.locator('.pi-plan-disclosure').filter({ hasText: 'AUD $50 + GST per week per property' })).toBeVisible();
+    await expect(subscription).toContainText('Residential Outsourced Subscription');
+    await expect(subscription).toContainText('$275.00/property');
+    await expect(subscription).toContainText('/ month incl. GST');
+    await expect(subscription).toContainText('Enquiries do not start a paid plan.');
+    await expect(subscription.getByRole('link', { name: 'Review subscription terms' })).toHaveAttribute('href', '/subscription-terms');
+    await subscription.getByRole('link', { name: 'Residential Outsourced pricing and terms' }).click();
+    await expect(page).toHaveURL(/\/subscriptions\/residential-outsourced$/);
+    await expect(page.getByRole('heading', { name: 'Residential Outsourced Subscription', level: 1 })).toBeVisible();
+    await expect(page.locator('#plan-content')).toContainText('$275.00');
+    await expect(page.locator('.pi-website-disclosure')).toContainText('Existing agreements retain their own terms.');
     await page.goto('/residential');
     await expect(page.locator('body')).not.toContainText('$150');
     await expect(page.locator('body')).not.toContainText('$20');
@@ -69,8 +70,8 @@ for (const width of [320, 390, 1440])
           .getByRole('navigation', { name: 'Mobile site navigation' })
           .getByRole('link')
           .allTextContents(),
-      ).toEqual(labels);
-      await expect(page.getByRole('navigation', {name: 'Mobile site navigation'}).getByRole('link', {name: 'Sign Up / Sign In'})).toHaveCount(0);
+      ).toEqual(['Book Now','Contact Us',...labels]);
+      await expect(page.getByRole('navigation', {name: 'Mobile site navigation'}).getByRole('link', {name: 'My ProInspect'})).toHaveCount(0);
       await expect(page.locator('.mkt-header-book')).toHaveAttribute('href','/client');
       await page.keyboard.press('Escape');
       await expect(

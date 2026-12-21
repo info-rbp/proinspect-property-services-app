@@ -73,7 +73,7 @@ test('both marketing route trees expose the same conversion and audience pages',
     assert.match(read('packages/marketing/audiences.ts'),new RegExp("'"+slug+"':"));
   assert.match(read('apps/marketing/app/routes/about.tsx'),/who-we-help/);
   assert.doesNotMatch(read('packages/marketing/public-navigation.ts'),/Who We Help/);
-  assert.match(ui,/PUBLIC_NAVIGATION/);
+  assert.match(ui,/PRIMARY_NAVIGATION/);
   assert.match(read('packages/marketing/public-navigation.ts'),/Leasing/);
   assert.match(a,/route\('co-living\/:topic'/);
   assert.match(b,/route\('co-living\/:topic'/);

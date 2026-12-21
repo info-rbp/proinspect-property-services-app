@@ -43,12 +43,14 @@ test('unapproved plan is present as information but not for sale or search index
   expect(response.status()).toBe(200);
   const html=await response.text();
   expect(html).toContain('noindex, nofollow');
-  expect(html).toContain('AUD $50 + GST');
+  expect(html).toContain('AUD $275 including GST');
   expect(html).not.toContain('Residential Inspection Only');
   await page.goto('/residential-property-support');
   await page.getByText('What are the subscription price and term?').click();
-  await expect(page.locator('details[open]')).toContainText('60 days');
-  await expect(page.getByRole('link',{name:/Create account \/ Sign in/})).toHaveAttribute('href','/signin');
+  await expect(page.locator('details[open]')).toContainText('Minimum commitment, notice and early-exit terms require agreement.');
+  await expect(page.locator('details[open]')).toContainText('There is no paid checkout on this page.');
+  await expect(page.locator('main a[href*="checkout"]')).toHaveCount(0);
+  await expect(page.getByRole('link',{name:'My ProInspect',exact:true})).toHaveAttribute('href','/client');
 });
 test('sitemap excludes draft terms, residential price proposal and leasing records',async({request})=>{
   const res=await request.get('/sitemap.xml');

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PUBLIC_NAVIGATION } from '../packages/marketing/public-navigation.ts';
+import { PRIMARY_NAVIGATION } from '../packages/marketing/public-navigation.ts';
 import { readFileSync } from 'node:fs';
 import { listingInput,leadInput,safeApplicationUrl,propertyUrl,displayPrice,handoffDisclaimer,listingApplicationAction } from '../packages/marketing/leasing.ts';
 const text=(p:string)=>readFileSync(p,'utf8');
@@ -10,8 +10,8 @@ test('leasing is marketing-only, with separated residential/commercial public ro
  const layout=text('apps/platform/app/routes/public-layout.tsx');
  assert.ok(layout.includes('MarketingHeader'));
  const chrome=text('apps/marketing/app/components/site-chrome.tsx');
- assert.ok(chrome.includes('PUBLIC_NAVIGATION'));
- assert.ok(PUBLIC_NAVIGATION.some(item => item.href === '/leasing'));
+ assert.ok(chrome.includes('PRIMARY_NAVIGATION'));
+ assert.ok(PRIMARY_NAVIGATION.some(item => item.href === '/leasing'));
  const home=text('apps/marketing/app/routes/home.tsx');
  assert.match(home,/id:'home-leasing'[^\n]+href:'\/leasing'/);
  assert.match(home,/to=\{item\.href\}/);

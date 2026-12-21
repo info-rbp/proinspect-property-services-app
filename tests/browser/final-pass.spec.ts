@@ -48,10 +48,8 @@ test('marketing category, engagement and guide routes render with mobile navigat
   await page.goto('http://127.0.0.1:5173/resources');
   await page.locator('.marketing-menu summary').click();
   const nav = page.getByRole('navigation', { name: 'Mobile site navigation' });
-  const information = nav.getByRole('button', { name: 'Information pages', exact: true });
-  await information.click();
-  await expect(information).toHaveAttribute('aria-expanded', 'true');
-  const contact = nav.getByRole('link', { name: 'Contact us', exact: true });
+  await expect(nav.getByRole('link', { name: 'Managed Solutions' })).toHaveAttribute('href', '/subscriptions');
+  const contact = nav.getByRole('link', { name: 'Contact Us', exact: true });
   await expect(contact).toBeVisible();
   await expect(contact).toHaveAttribute('href', '/contact');
   await contact.click();

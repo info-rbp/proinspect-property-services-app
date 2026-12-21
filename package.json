@@ -1,6 +1,7 @@
 {
   "name": "proinspect",
   "private": true,
+  "packageManager": "pnpm@10.17.1",
   "type": "module",
   "engines": {
     "node": ">=22.22.0 <23"
