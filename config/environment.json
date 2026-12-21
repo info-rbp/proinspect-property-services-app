@@ -1,6 +1,10 @@
 {
   "version": 1,
   "secrets": {
+    "LOCAL_DEMO_PASSWORD_HASH": {
+      "targets": ["local"],
+      "group": "local-demo"
+    },
     "CLOUDFLARE_API_TOKEN": {
       "targets": [
         "ci"

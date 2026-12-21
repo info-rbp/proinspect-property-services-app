@@ -64,6 +64,7 @@ export default function ClientEntry() {
         </div>
         <div className="pi-entry-footer">
           <Link to="/help-centre">Help Centre</Link>
+          <Link to="/w/staff/operations">Admin Portal</Link>
         </div>
       </div>
     </main>

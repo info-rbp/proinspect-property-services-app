@@ -29,7 +29,7 @@ export default {
     context.set(runtimeContext, { env, ctx, nonce: btoa(crypto.randomUUID()) });
     if (['GET','HEAD'].includes(request.method) && isWebsiteArchivedPath(url.pathname)) return new Response('Not found',{status:404,headers:{'X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff','Cache-Control':'no-store'}});
     // Only allow explicitly known operational GET/HEAD handoffs; do not forward POSTs, tokens, cookies or arbitrary URLs.
-    if (['GET','HEAD'].includes(request.method) && ['/client','/signin','/open-home/check-in','/rental-application/recover'].includes(url.pathname)) {
+    if (['GET','HEAD'].includes(request.method) && ['/client','/signin','/w/staff/operations','/open-home/check-in','/rental-application/recover'].includes(url.pathname)) {
       const origin=platformOrigin(env.PLATFORM_ORIGIN,request.url);
       if (!origin) return new Response('The separate application is not configured for this preview.',{status:503,headers:{'X-Robots-Tag':'noindex, nofollow'}});
       return Response.redirect(new URL(url.pathname,origin),302);

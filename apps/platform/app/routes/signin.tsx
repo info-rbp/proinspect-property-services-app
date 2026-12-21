@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   Form,
   Link,
@@ -10,7 +11,7 @@ import {
   redirectDocument,
 } from 'react-router';
 import { platformEnv } from '../../../../packages/database/context';
-import { beginSignIn, isLocal, requireOrigin } from '../../../../packages/auth/server';
+import { beginSignIn, isLocal, localDemoEnabled, localDemoSignIn, requireOrigin } from '../../../../packages/auth/server';
 import { stagingAccess } from '../../../../packages/auth/staging-access';
 import { bookingIntent } from '../../../../packages/domain/booking-intent';
 import {
@@ -37,6 +38,7 @@ export function loader({ request, context }: LoaderFunctionArgs) {
     bookingIntent(url.searchParams.get('service'));
   return {
     signup: false,
+    demo: localDemoEnabled(request, env),
     staging: stagingAccess(request, env),
     returnTo: returnTo === '/start' ? withService(returnTo, serviceId) : returnTo,
     chooseRole: destination.pathname === '/start',
@@ -70,6 +72,10 @@ export async function action({ request, context }: ActionFunctionArgs) {
       }
     }
     const env = platformEnv(context);
+    if (form.get('password')) {
+      const cookie = await localDemoSignIn(request, env, form.get('email'), form.get('password'));
+      return redirectDocument('/start', { status: 303, headers: { 'Set-Cookie': cookie } });
+    }
     if (stagingAccess(request, env)) {
       requireOrigin(request, env);
       return redirectDocument('/auth/staging?' + new URLSearchParams({returnTo}), 303);
@@ -86,6 +92,8 @@ export async function action({ request, context }: ActionFunctionArgs) {
 }
 export default function SignIn() {
   const settings = useLoaderData<typeof loader>();
+  const demo = settings.demo && !settings.signup;
+  const [hasPassword, setHasPassword] = useState(false);
   const result = useActionData<any>();
   const pending = useNavigation().state !== 'idle';
   return (
@@ -115,6 +123,7 @@ export default function SignIn() {
           <p>
             {settings.staging ? 'Use an approved staging test email. Cloudflare will send you a one-time code.' : settings.signup
               ? 'Create a free account with your email address. We will send you a secure sign-in link; no payment details are needed.'
+              : demo ? 'Use your local demo email and password. For other accounts, leave the password blank to receive a sign-in link.'
               : 'Enter your email and we will send a secure one-time link. No password to remember.'}
           </p>
           <Form method="post" className="form" reloadDocument={settings.staging}>
@@ -172,10 +181,16 @@ export default function SignIn() {
                 placeholder="you@example.com"
               />
             </Field>
+            {demo && (
+              <Field label="Password" name="password">
+                <input id="password" name="password" type="password" autoComplete="current-password" maxLength={128}
+                  onChange={event => setHasPassword(Boolean(event.currentTarget.value))} />
+              </Field>
+            )}
             <Turnstile siteKey={settings.siteKey} /></>}
             <Feedback value={result} />
             <button className="primary" disabled={pending}>
-              {settings.staging ? 'Continue with staging email' : pending ? 'Sending link…' : 'Email sign-in link'}
+              {settings.staging ? 'Continue with staging email' : demo && hasPassword ? (pending ? 'Signing in…' : 'Sign in') : pending ? 'Sending link…' : 'Email sign-in link'}
             </button>
             {settings.local && result?.localSignInUrl && (
               <div className="notice warning">

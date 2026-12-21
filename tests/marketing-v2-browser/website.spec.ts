@@ -283,7 +283,7 @@ test('owner pathways, guide directory and plan-specific calculator links support
   await expect(pathways.getByRole('link')).toHaveCount(3);
   await pathways.getByRole('link',{name:/I want ongoing support/}).click();
   await expect(page.locator('#home-subscriptions')).toBeInViewport();
-  await expect(page.getByRole('navigation',{name:'Footer navigation'}).getByRole('link')).toHaveText(['Privacy','Terms','Help Centre','Contact Us']);
+  await expect(page.getByRole('navigation',{name:'Footer navigation'}).getByRole('link')).toHaveText(['Privacy','Terms','Help Centre','Contact Us','Admin Portal']);
   await page.goto("/");
   await pathways.getByRole('link',{name:/looking to rent/}).click();
   await expect(page).toHaveURL(/\/leasing$/);

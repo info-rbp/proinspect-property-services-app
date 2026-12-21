@@ -123,6 +123,7 @@ export function MarketingFooter(_props: { appOrigin?: string } = {}) {
             <Link to="/terms">Terms</Link>
             <Link to="/help-centre">Help Centre</Link>
             <Link to="/contact">Contact Us</Link>
+            <Link reloadDocument to="/w/staff/operations">Admin Portal</Link>
           </nav>
         </div>
         <div className="mkt-footer-bottom pi-footer-legal">
