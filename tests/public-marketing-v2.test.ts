@@ -53,8 +53,8 @@ test('Co-Living is the canonical launch section and old public URLs are compatib
 
 import { WEBSITE_PRIMARY, WEBSITE_NEW_ROUTES, WEBSITE_SECONDARY, activeWebsiteCategory, isWebsiteArchivedPath } from '../packages/marketing/website-navigation.ts';
 import { WEBSITE_PLANS, WEBSITE_INCLUSIONS, websitePrice, websiteIncome } from '../packages/marketing/website-plans.ts';
-test('standalone marketing navigation and routes match the unified 7-item header without reopening retired archives',()=>{
- assert.deepEqual(WEBSITE_PRIMARY.map(p=>p.label),['Residential','Commercial','Co-Spaces','Maintenance','Construction','Leasing','Managed Solutions']);
+test('standalone marketing navigation and routes match the unified 8-item header without reopening retired archives',()=>{
+ assert.deepEqual(WEBSITE_PRIMARY.map(p=>p.label),['Residential','Commercial','Co-Spaces','Maintenance','Construction','Leasing','Managed Solutions','Contact Us']);
  assert.equal(new Set(WEBSITE_NEW_ROUTES).size,17);
  for(const path of WEBSITE_NEW_ROUTES){
   assert.equal(isWebsiteArchivedPath(path),false,path);

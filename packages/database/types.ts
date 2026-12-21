@@ -15,6 +15,7 @@ export interface Env {
   CASH_CLIENT_CREDIT_ENABLED?: string;
   PAYMENT_RECONCILIATION_ENABLED?: string;
 
+  LOCAL_DEMO_PASSWORD_HASH?: string;
   APP_ENV: 'local' | 'staging' | 'production';
   BUILD_SHA?: string;
   STRIPE_SECRET_KEY?: string;

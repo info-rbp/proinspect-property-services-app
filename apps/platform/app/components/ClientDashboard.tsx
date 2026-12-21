@@ -3,47 +3,188 @@ import { Link } from 'react-router';
 import type { WorkspaceData } from '../lib/workspace';
 import { PageHeading, Metric, Badge } from '../../../../packages/ui/components';
 import { displayDate } from '../../../../packages/domain/index';
-export function ClientDashboard({data}:{data:WorkspaceData}){
- const w=data.workspace,base=w.href;
- if(RETIRED_WORKSPACES.has(w.kind))return <section className="panel stack"><h1>Historical account records</h1><p>New services for this account type are retired. Your existing permissions continue to control access to retained records.</p><Link to={base+'/documents'}>Documents</Link><Link to={base+'/billing'}>Billing history</Link></section>;
- const openRequests=data.requests.filter(r=>!['closed','completed','cancelled'].includes(String(r.status)));
- const activeWork=data.workOrders.filter(r=>!['completed','cancelled'].includes(String(r.status)));
- const upcoming=data.bookings.filter(b=>b.status==='confirmed'&&b.starts_at>new Date().toISOString()).sort((a,b)=>String(a.starts_at).localeCompare(String(b.starts_at)));
- const pending=data.approvals.filter(a=>a.status==='pending');
- return <div className="stack">
-  <PageHeading eyebrow="Residential" title={w.kind==='property-manager'?'Your managed portfolio':'Your property overview'} description={w.name+' — property activity, decisions and next steps.'}>
-   <Link className="button" to={base+'/book'}>Book a service</Link>
-   <Link className="button secondary" to={base+'/portal-journeys'}>Connected journeys</Link>
-  </PageHeading>
-  <div className="grid-4 portal-summary">
-   <Metric label="Properties" value={data.properties.length} detail="Your authorised properties"/>
-   <Metric label="Active work" value={activeWork.length} detail="In progress with ProInspect"/>
-   <Metric label="Upcoming visits" value={upcoming.length} detail="Confirmed future appointments"/>
-   <Metric label="Open requests" value={openRequests.length} detail="Follow requests and next steps"/>
-  </div>
-  <section className="panel stack"><h2>Needs your attention</h2>
-    {pending.length ? <p>{pending.length} pending decisions. <Link to={base+'/finance'}>Review quotes and approvals</Link></p> : <p>No pending approvals in your current account view.</p>}
-    {activeWork.filter(o=>o.status==='awaiting_approval').slice(0,5).map(o=><p key={o.id}><Link to={base+'/work-orders/'+encodeURIComponent(o.id)}>{o.title}</Link> — awaiting an authorised decision</p>)}
-  </section>
-  {w.kind==='landlord'&&<section className="panel stack">
-    <h2>Co-Living property establishment</h2>
-    <p>Request an assessment, approve your property proposal and track furnishings, readiness and leasing through the six-stage Co-Living journey.</p>
-    <Link to={base+'/co-living-onboardings'}>Open Co-Living onboarding</Link>
-  </section>}
-  <section className="panel stack"><h2>Your properties</h2><p>Open a property to arrange work and review its tenancy, requests and issued reports. Adding a property is free and does not start a subscription.</p>
-    <div className="client-dashboard-grid">{data.properties.map(property=><article className="panel" key={property.id}>
-      <h3><Link to={base+'/properties/'+encodeURIComponent(property.id)}>{property.address}</Link></h3><p>{property.suburb} {property.postcode}</p>
-      <p>{activeWork.filter(o=>o.property_id===property.id).length} active jobs · {openRequests.filter(r=>r.property_id===property.id).length} open requests</p>
-      {property.sector==='residential'?<><Link to={base+'/book?propertyId='+encodeURIComponent(property.id)}>Book for this property</Link> · <Link to={base+'/tenancies?propertyId='+encodeURIComponent(property.id)}>Tenancy</Link></>:<p>Historical property record. New services are retired.</p>}
-    </article>)}</div>
-    {!data.properties.length&&<p>Add your first property, or complete your agency authority review to see your assigned portfolio.</p>}
-    <Link to={base+'/properties'}>Manage properties</Link>
-  </section>
-  <section className="panel stack"><h2>Next appointments</h2>{upcoming.slice(0,5).map(b=><div key={b.id}><strong>{b.service_name} — {b.address}</strong><p>{displayDate(b.starts_at)} · <Badge status={b.status}/></p><Link to={base+'/booking-changes?booking='+encodeURIComponent(b.id)}>Change or cancel visit</Link></div>)}{!upcoming.length&&<p>No upcoming confirmed visits. <Link to={base+'/bookings'}>View booking history</Link>.</p>}</section>
-  <div className="client-dashboard-grid">
-   <section className="panel"><h2>Service progress</h2><p>Follow scheduled work through inspection, review and issue. Draft reports remain private until approved and shared.</p><Link to={base+'/work-orders'}>View active work</Link> · <Link to={base+'/reports'}>Issued reports</Link></section>
-   <section className="panel"><h2>Maintenance and tenant requests</h2><p>Review requests and coordinate approved work. Quotes and additional expenditure need authorisation.</p><Link to={base+'/requests'}>View requests</Link></section>
-   {['owner','admin'].includes(w.role)&&<section className="panel"><h2>Property plans and invoices</h2><p>Review your approved plan, invoices and included service entitlements. Property registration does not itself start a paid subscription.</p><Link to={base+'/billing'}>Manage billing</Link></section>}
-  </div>
- </div>;
+export function ClientDashboard({ data }: { data: WorkspaceData }) {
+  const w = data.workspace,
+    base = w.href;
+  if (RETIRED_WORKSPACES.has(w.kind))
+    return (
+      <section className="panel stack">
+        <h1>Historical account records</h1>
+        <p>
+          New services for this account type are retired. Your existing permissions continue to
+          control access to retained records.
+        </p>
+        <Link to={base + '/documents'}>Documents</Link>
+        <Link to={base + '/billing'}>Billing history</Link>
+      </section>
+    );
+  const manager = w.kind === 'property-manager';
+  const canAdd = !manager && ['owner', 'admin'].includes(w.role);
+  const canBook = w.role !== 'viewer';
+  const open = data.requests.filter(
+    (r) => !['closed', 'completed', 'cancelled'].includes(r.status),
+  );
+  const now = Date.now();
+  const upcoming = data.bookings
+    .filter((b) => b.status === 'confirmed' && Date.parse(b.starts_at) > now)
+    .sort((a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at));
+  const pending = data.approvals.filter(
+    (a) =>
+      a.status === 'pending' &&
+      a.decision_scope !== 'council' &&
+      (a.decision_scope === 'named_user'
+        ? a.target_user_id === data.user.id
+        : ['owner', 'admin'].includes(w.role) && a.client_id === w.scopeId),
+  );
+  const activity = [
+    ...data.requests.map((r) => ({
+      key: 'request' + r.id,
+      title: r.title,
+      date: r.updated_at || r.created_at,
+      status: r.status,
+      path: 'requests/' + encodeURIComponent(r.id),
+    })),
+    ...data.workOrders.map((o) => ({
+      key: 'work' + o.id,
+      title: o.title,
+      date: o.updated_at || o.created_at,
+      status: o.status,
+      path: 'work-orders/' + encodeURIComponent(o.id),
+    })),
+    ...data.documents.map((doc) => ({
+      key: 'document' + doc.id,
+      title: doc.title,
+      date: doc.issued_at,
+      status: doc.status,
+      path: doc.property_id ? 'documents?propertyId=' + encodeURIComponent(doc.property_id) : 'documents',
+    })),
+  ]
+    .filter((item) => item.title && Number.isFinite(Date.parse(item.date)))
+    .sort((a, b) => Date.parse(b.date) - Date.parse(a.date))
+    .slice(0, 5);
+  const first = data.user.display_name?.trim().split(/\s+/)[0];
+  return (
+    <div className="stack client-home">
+      <PageHeading
+        eyebrow={first ? 'Welcome, ' + first : 'Welcome'}
+        title={manager ? 'Your managed portfolio' : 'Your property overview'}
+        description={
+          w.name +
+          ' · ' +
+          data.properties.length +
+          ' ' +
+          (data.properties.length === 1 ? 'property' : 'properties')
+        }
+      >
+        {canBook && (
+          <Link className="button" to={base + '/book'}>
+            Book a Service
+          </Link>
+        )}
+        {canAdd && (
+          <Link className="button secondary" to={base + '/properties#add-property'}>
+            Add Property
+          </Link>
+        )}
+      </PageHeading>
+      <div className="client-stats">
+        <Link to={base + '/properties'}>
+          <Metric label="Properties" value={data.properties.length} detail="View portfolio" />
+        </Link>
+        <Link to={base + '/bookings'}>
+          <Metric label="Upcoming bookings" value={upcoming.length} detail="View appointments" />
+        </Link>
+        <Link to={base + '/requests'}>
+          <Metric label="Active requests" value={open.length} detail="Track requests" />
+        </Link>
+        <Link to={base + '/finance'}>
+          <Metric label="Outstanding actions" value={pending.length} detail="Review approvals" />
+        </Link>
+      </div>
+      <div className="client-columns">
+        <section className="panel stack">
+          <div className="panel-header">
+            <h2>My properties</h2>
+            <Link to={base + '/properties'}>Manage properties</Link>
+          </div>
+          {data.properties.slice(0, 5).map((p) => (
+            <div className="client-row" key={p.id}>
+              <div>
+                <h3>
+                  <Link to={base + '/properties/' + encodeURIComponent(p.id)}>{p.address}</Link>
+                </h3>
+                <p>
+                  {p.suburb} {p.state} {p.postcode}
+                </p>
+              </div>
+              {canBook && p.sector === 'residential' && (
+                <Link
+                  className="button secondary small"
+                  to={base + '/book?property=' + encodeURIComponent(p.id)}
+                >
+                  Book a service
+                </Link>
+              )}
+            </div>
+          ))}
+          {!data.properties.length && (
+            <div className="client-setup">
+              <h3>{canAdd ? 'Add your first property' : 'No properties to display'}</h3>
+              <p>
+                {canAdd
+                  ? 'Start with the address and property details. Adding a property is free and does not start a subscription.'
+                  : manager
+                    ? 'Properties appear here once your management authority is verified.'
+                    : 'Ask your account administrator for property access.'}
+              </p>
+              {canAdd && <Link to={base + '/properties#add-property'}>Start property setup →</Link>}
+            </div>
+          )}
+        </section>
+        <section className="panel stack">
+          <h2>Needs your attention</h2>
+          {pending.map((a) => (
+            <Link key={a.id} to={base + '/finance'}>
+              {a.summary || 'Review pending approval'}
+            </Link>
+          ))}
+          {!pending.length && <p>No approvals are waiting for you.</p>}
+        </section>
+        <section className="panel stack">
+          <h2>Upcoming appointments</h2>
+          {upcoming.slice(0, 5).map((b) => (
+            <div key={b.id}>
+              <strong>{b.service_name}</strong>
+              <p>
+                {b.address} · {displayDate(b.starts_at)}
+              </p>
+              {canBook && (
+                <Link to={base + '/booking-changes?booking=' + encodeURIComponent(b.id)}>
+                  Change or cancel visit
+                </Link>
+              )}
+            </div>
+          ))}
+          {!upcoming.length && <p>No upcoming confirmed appointments.</p>}
+          <Link to={base + '/bookings'}>View all bookings</Link>
+        </section>
+        <section className="panel stack">
+          <h2>Recent activity</h2>
+          {activity.map((item) => (
+            <div key={item.key}>
+              <Link to={base + '/' + item.path}>{item.title}</Link>
+              <p>
+                {displayDate(item.date)} · <Badge status={item.status} />
+              </p>
+            </div>
+          ))}
+          {!activity.length && (
+            <p>Updates to documents, requests and work orders will appear here.</p>
+          )}
+          {!open.length && <p>No active requests.</p>}
+          <Link to={base + '/requests'}>View requests</Link>
+        </section>
+      </div>
+    </div>
+  );
 }

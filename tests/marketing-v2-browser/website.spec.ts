@@ -48,7 +48,7 @@ test('mobile and desktop layouts show contact navigation and page-specific conte
    const p=V2_LAUNCH_PAGES.find(p=>p.ref===ref)!;
    await page.goto(p.path);
    await expect(page.locator('main h1')).toHaveText(p.title);
-   const contact=page.locator('.mkt-header-actions > a[href="/contact"]');
+   const contact=page.locator('.mkt-site-links > a[href="/contact"]');
    await expect(contact).toHaveAttribute('href','/contact');
    await expect(contact).toHaveText('Contact Us');
    await expect(page.locator('main')).toContainText(V2_EDITORIAL[ref].outcome);
@@ -283,7 +283,11 @@ test('owner pathways, guide directory and plan-specific calculator links support
   await expect(pathways.getByRole('link')).toHaveCount(3);
   await pathways.getByRole('link',{name:/I want ongoing support/}).click();
   await expect(page.locator('#home-subscriptions')).toBeInViewport();
-  await page.getByRole('navigation',{name:'Footer navigation'}).getByRole('link',{name:'RoomShare',exact:true}).click();
+  await expect(page.getByRole('navigation',{name:'Footer navigation'}).getByRole('link')).toHaveText(['Privacy','Terms','Help Centre','Contact Us','Admin Portal']);
+  await page.goto("/");
+  await pathways.getByRole('link',{name:/looking to rent/}).click();
+  await expect(page).toHaveURL(/\/leasing$/);
+  await page.getByRole('link',{name:'See how RoomShare works'}).click();
   await expect(page).toHaveURL(/\/roomshare$/);
   const directory=page.getByRole('navigation',{name:'RoomShare guides'});
   await expect(directory.getByRole('link')).toHaveCount(10);

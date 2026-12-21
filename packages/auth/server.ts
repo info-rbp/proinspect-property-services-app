@@ -74,9 +74,46 @@ async function rateLimit(env: Env, key: string, limit: number) {
     'Too many attempts. Please try again later.',
   );
 }
+// The local D1 demo identities are provisioned separately. Never infer a role from
+// an email address or accept a password for an arbitrary application user.
+export function localDemoEnabled(request: Request, env: Env) {
+  return isLocal(request, env) && env.EMAIL_PROVIDER === 'local' &&
+    Boolean(env.LOCAL_DEMO_PASSWORD_HASH && env.DATA_ENCRYPTION_KEY);
+}
+
+async function isDemoUser(env: Env, email: string) {
+  return Boolean(await statement(env.DB,
+    "SELECT id FROM users WHERE email=? AND id IN ('usr_localdemo_admin','usr_localdemo_client','usr_localdemo_tenant')",
+    email,
+  ).first());
+}
+
+export async function localDemoSignIn(request: Request, env: Env, address: unknown, password: unknown) {
+  requireOrigin(request, env);
+  assert(localDemoEnabled(request, env), 403, 'DEMO_DISABLED', 'Demo sign-in is unavailable.');
+  const email = emailSchema.parse(address);
+  await rateLimit(env, 'local-demo:' + email, 10);
+  const invalid = 'Check your demo email address and password.';
+  assert(typeof password === 'string' && password.length > 0 && password.length <= 128, 401, 'INVALID_DEMO', invalid);
+  const [salt, hash] = env.LOCAL_DEMO_PASSWORD_HASH!.split(':');
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey('raw', encoder.encode(password), 'PBKDF2', false, ['deriveBits']);
+  const actual = new Uint8Array(await crypto.subtle.deriveBits({
+    name: 'PBKDF2', hash: 'SHA-256', iterations: 100000, salt: encoder.encode(salt),
+  }, key, 256));
+  const expected = Uint8Array.from(atob(hash), c => c.charCodeAt(0));
+  let mismatch = expected.length ^ actual.length;
+  for (let i = 0; i < actual.length; i++) mismatch |= expected[i] ^ actual[i];
+  assert(mismatch === 0 && await isDemoUser(env, email), 401, 'INVALID_DEMO', invalid);
+  return createVerifiedSession(request, env, email);
+}
+
 export async function beginSignIn(request: Request, env: Env, input: unknown) {
   requireOrigin(request, env);
   const data = signInSchema.parse(input);
+  if (localDemoEnabled(request, env) && await isDemoUser(env, data.email)) {
+    assert(false, 403, 'DEMO_PASSWORD_REQUIRED', 'Use the demo password to sign in.');
+  }
   assert(
     env.DATA_ENCRYPTION_KEY,
     503,

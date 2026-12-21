@@ -38,7 +38,7 @@ export default function Billing(){
  <p className="small">Only bookings not covered by an eligible subscription have a separate service charge. Your property-specific subscription benefits are checked when you book.</p>
 </Panel>}
 {!staff&&d.portalEnabled&&<Panel title="Secure billing self-service"><OperationForm endpoint={api+'/billing/portal'} label="Open billing portal" result={r=>r.url?<a className="button" href={r.url} rel="noreferrer">Continue to Stripe billing</a>:null}/></Panel>}
-<Panel title="Property subscriptions">{d.subscriptions.map((s:any)=><p key={s.id}>{s.address ?? s.property_id}: <Badge status={s.status}/></p>)}<p>Subscription financial status and included service entitlements are separate records.</p></Panel>
+<Panel title="Property subscriptions">{!d.subscriptions.length&&<p>No property subscriptions recorded.</p>}{d.subscriptions.map((s:any)=><p key={s.id} id={'subscription-'+s.property_id}>{s.address ?? s.property_id}: <Badge status={s.status}/></p>)}<p>Subscription financial status and included service entitlements are separate records.</p></Panel>
 {staff && <Panel title="Written cancellation notices">
  {d.cancellationNotices?.length ? d.cancellationNotices.map((n:any)=><article className="stack" key={n.billing_link_id}>
    <h3>{n.address}</h3><p>Received {new Date(n.received_at).toLocaleDateString('en-AU',{timeZone:'Australia/Perth'})} · Earliest ordinary end {new Date(n.earliest_end_at).toLocaleDateString('en-AU',{timeZone:'Australia/Perth'})}</p>

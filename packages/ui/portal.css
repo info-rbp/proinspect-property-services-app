@@ -197,3 +197,41 @@
     outline-offset: 3px;
   }
 }
+
+/* Client self-service */
+.app-shell[data-client] .side-nav a { min-height: 46px; display:flex; align-items:center; line-height:1.4; }
+.app-shell[data-client] .workspace-label { color:#a7d8d4; letter-spacing:.13em; }
+.client-context { display:flex; flex-wrap:wrap; gap:.35rem 1rem; margin-bottom:1.5rem; border-bottom:1px solid var(--border); }
+.client-context a { font-size:.86rem; font-weight:600; padding:.55rem 0; }
+.client-context a.active { box-shadow:inset 0 -2px var(--teal); }
+.client-stats,.client-columns { display:grid; gap:1rem; grid-template-columns:repeat(4,minmax(0,1fr)); }
+.client-columns { grid-template-columns:minmax(0,1.3fr) minmax(0,1fr); }
+.client-home .page-heading { margin:0; }
+.client-home .page-heading .eyebrow { color:var(--teal); }
+.client-stats a { color:var(--ink); }
+.client-stats a:hover { text-decoration:none; }
+.client-stats a:hover .metric { border-color:var(--teal); }
+.client-stats .metric { height:100%; display:flex; flex-direction:column; align-items:start; }
+.client-stats .metric span { margin-top:auto; color:var(--teal); }
+.client-columns .panel { align-content:start; min-width:0; overflow-wrap:anywhere; }
+.client-home .panel-header,.client-row { display:flex; align-items:center; justify-content:space-between; gap:.75rem; flex-wrap:wrap; margin:0; }
+.client-home .panel a:not(.button) { font-size:.9rem; font-weight:600; }
+.client-setup { background:var(--teal-light); padding:1rem; border-radius:8px; }
+.client-setup p { margin:.4rem 0 .8rem; }
+.client-row + .client-row { border-top:1px solid var(--border); padding-top:1rem; }
+.property-switch,.booking-filter { margin-bottom:1rem; }
+.property-switch label,.booking-filter { display:grid; gap:.35rem; width:min(100%,26rem); min-width:0; }
+.property-switch select,.booking-filter select { width:100%; min-width:0; }
+.app-shell[data-client] :is(#add-property,[id^="subscription-"]) { scroll-margin-top:6rem; }
+@media(max-width:1100px) {
+  .client-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:900px) {
+  .client-columns { grid-template-columns:minmax(0,1fr); }
+}
+@media(max-width:560px) {
+  .client-stats { gap:.55rem; }
+  .client-stats .metric { padding:.8rem; }
+  .client-stats .metric span { display:none; }
+  .client-context { gap:0 .85rem; }
+}

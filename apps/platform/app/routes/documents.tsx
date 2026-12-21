@@ -1,12 +1,18 @@
-import { Link } from 'react-router';
+import { ClientPropertyFilter } from '../components/ClientPropertyFilter';
+import { isClientPortal } from '../lib/workspace-sidebar';
+import { Link, useSearchParams } from 'react-router';
 import { useWorkspace } from '../lib/workspace';
 import { PageHeading, Badge, EmptyState } from '../../../../packages/ui/components';
 import { displayDate } from '../../../../packages/domain/index';
 export default function Documents() {
   const d = useWorkspace();
+  const [search] = useSearchParams();
+  const client = isClientPortal(d.workspace.kind);
+  const property = client && (search.get('propertyId') ?? search.get('property'));
+  const documents = property ? d.documents.filter(doc => doc.property_id === property) : d.documents;
   return (
     <>
-      <div className="actions">
+      {!client && <div className="actions">
         {['landlord', 'property-manager', 'commercial', 'strata-manager', 'staff'].includes(
           d.workspace.kind,
         ) && (
@@ -14,15 +20,16 @@ export default function Documents() {
             Prepare or request a document
           </Link>
         )}
-      </div>
+      </div>}
       <PageHeading
         eyebrow="Your property record"
         title="Documents & reports"
         description="Files issued to your authorised account or tenancy. Document access is checked whenever you download."
       />
-      {d.documents.length ? (
+      <ClientPropertyFilter />
+      {documents.length ? (
         <div className="grid-3">
-          {d.documents.map((doc) => (
+          {documents.map((doc) => (
             <article className="panel stack" key={doc.id}>
               <div className="actions" style={{ justifyContent: 'space-between' }}>
                 <span className="eyebrow">PDF document</span>

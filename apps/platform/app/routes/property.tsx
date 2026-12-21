@@ -1,6 +1,6 @@
 import { loadApi, callApi } from '../lib/api.server';
 import { platformEnv } from '../../../../packages/database/context';
-import { Form, Link, useLoaderData, useActionData, useNavigation, data, type LoaderFunctionArgs, type ActionFunctionArgs } from 'react-router';
+import { useNavigate, Form, Link, useLoaderData, useActionData, useNavigation, data, type LoaderFunctionArgs, type ActionFunctionArgs } from 'react-router';
 import { useWorkspace } from '../lib/workspace';
 import { PageHeading, Badge, EmptyState, Feedback } from '../../../../packages/ui/components';
 import { displayDate } from '../../../../packages/domain/index';
@@ -59,6 +59,7 @@ export async function action({request,context,params}:ActionFunctionArgs){
 }
 export default function Property() {
   const d = useWorkspace();
+  const navigate = useNavigate();
   const { property: p, stripeSubscriptionsEnabled, management, setup } = useLoaderData<typeof loader>();
   const result=useActionData<typeof action>();
   const busy=useNavigation().state!=='idle';
@@ -71,15 +72,28 @@ export default function Property() {
         description="This property is not available in your current workspace."
       />
     );
+  const propertyTools = ['landlord','property-manager'].includes(d.workspace.kind) && (
+    <div className="client-row property-switch">
+      {d.properties.length>1 && <label>Switch property
+        <select value={p.id} onChange={event=>navigate(d.workspace.href+'/properties/'+encodeURIComponent(event.target.value))}>
+          {d.properties.map(property=><option key={property.id} value={property.id}>{property.address} · {property.suburb}</option>)}
+        </select>
+      </label>}
+      {d.workspace.kind==='property-manager' && <Link to={d.workspace.href+'/tenancies?propertyId='+encodeURIComponent(p.id)}>Tenancy history</Link>}
+      {['owner','admin'].includes(d.workspace.role) &&
+        <Link to={d.workspace.href+'/billing#subscription-'+encodeURIComponent(p.id)}>Plans &amp; invoices</Link>}
+    </div>
+  );
   if(d.workspace.kind==='landlord' && p.sector==='residential')
-    return <ResidentialPropertyDashboard data={d} property={p}
-      setup={setup} busy={busy} result={result??undefined}/>;
+    return <>{propertyTools}<ResidentialPropertyDashboard key={p.id} data={d} property={p}
+      setup={setup} busy={busy} result={result??undefined}/></>;
   const bookings = d.bookings.filter((b) => b.property_id === p.id);
   const documents = d.documents.filter((doc) => doc.property_id === p.id);
   const requests = d.requests.filter((r) => r.property_id === p.id);
   const bookingCategories = propertyBookingCategories(d.services, p.sector);
   return (
     <>
+      {propertyTools}
       <nav className="breadcrumbs" aria-label="Breadcrumb">
         <Link to={`${d.workspace.href}/properties`}>Properties</Link>
         <span>/</span>

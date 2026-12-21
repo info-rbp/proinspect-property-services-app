@@ -1,3 +1,4 @@
+import { ClientPropertyFilter } from '../components/ClientPropertyFilter';
 import { Link, useLoaderData, type LoaderFunctionArgs } from 'react-router';
 import { useState } from 'react';
 import { RESIDENTIAL_REQUEST_ONLY, RESIDENTIAL_SERVICE_IDS } from '../../../../packages/service-catalogue/residential-workflows';
@@ -124,6 +125,7 @@ export default function Requests() {
       />
       <div className="stack">
         <Feedback value={result} />
+        <ClientPropertyFilter />
         {selectedPropertyId&&<p><Link to={d.workspace.href+'/properties/'+encodeURIComponent(selectedPropertyId)}>Return to selected property</Link> · {scopedRequests.length} requests</p>}
         <section className="panel">
           <div className="panel-header">
@@ -200,7 +202,7 @@ export default function Requests() {
                     id="propertyId"
                     name="propertyId"
                     required
-                    defaultValue={search.get('property') || ''}
+                    key={selectedPropertyId} defaultValue={selectedPropertyId || ''}
                   >
                     <option value="">Select property</option>
                     {d.properties.map((p) => (

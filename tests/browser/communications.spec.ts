@@ -8,7 +8,8 @@ test('public enquiry reaches authorised Staff triage and a recorded email reply'
  const refName='Enquiry Browser '+randomUUID().slice(0,8);
  await page.goto('http://127.0.0.1:5173/contact?service=routine-inspection');
  await expect(page.getByRole('heading',{level:1})).toHaveText('How can we help with your property?');
- await expect(page.getByLabel('Service (optional)',{exact:true})).toHaveValue('routine-inspection');
+ await expect(page.getByLabel('What would you like to discuss?')).toHaveValue('service');
+ await expect(page.locator('form [name="serviceId"], form [name="suburb"], form [name="postcode"]')).toHaveCount(0);
  await page.getByLabel('Your name',{exact:true}).fill(refName);
  await page.getByLabel('Email address',{exact:true}).fill('browser-'+randomUUID()+'@proinspect.test');
  await page.getByLabel('Organisation (optional)').fill('Synthetic browser portfolio');

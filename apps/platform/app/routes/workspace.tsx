@@ -14,7 +14,7 @@ import { loadApi } from '../lib/api.server';
 import type { WorkspaceData } from '../lib/workspace';
 import { portalFamily, PORTAL_FAMILIES, effectiveExperienceLabels } from '../../../../packages/domain/portal-experience';
 import { MORE_TOOL_GROUPS } from '../../../../packages/domain/portal-navigation';
-import { buildWorkspaceSidebarItems } from '../lib/workspace-sidebar';
+import { clientSection, isClientPortal, buildWorkspaceSidebarItems } from '../lib/workspace-sidebar';
 export async function loader({ request, context, params }: LoaderFunctionArgs) {
   return (await loadApi(
     request,
@@ -32,6 +32,10 @@ export default function WorkspaceLayout() {
   const closeRef = useRef<HTMLButtonElement>(null);
   const { primary, secondary } = buildWorkspaceSidebarItems(data);
   const pathname = useLocation().pathname;
+  const client = isClientPortal(w.kind);
+  const path = pathname.slice(w.href.length + 1);
+  const section = clientSection(path);
+  const related = secondary.filter(([key]) => clientSection(key) === section);
   const currentSection = [...primary, ...secondary]
     .filter(([path]) => pathname === w.href + (path ? '/' + path : '') ||
       (Boolean(path) && pathname.startsWith(w.href + '/' + path + '/')))
@@ -69,7 +73,7 @@ export default function WorkspaceLayout() {
     if (moreActive) setMoreOpen(true);
   }, [pathname, moreActive]);
   return (
-    <div className="app-shell" data-density={w.displayDensity ?? 'comfortable'}>
+    <div className="app-shell" data-client={client || undefined} data-density={w.displayDensity ?? 'comfortable'}>
       {pending && <div className="loading-line" role="progressbar" aria-label="Loading page" />}
       {open && <button type="button" className="pi-sidebar-scrim" aria-label="Close navigation"
         onClick={() => { setOpen(false); toggleRef.current?.focus(); }} />}
@@ -79,15 +83,15 @@ export default function WorkspaceLayout() {
         </Link>
         {open && <button ref={closeRef} type="button" className="pi-mobile-menu-close"
           onClick={() => { setOpen(false); toggleRef.current?.focus(); }}>Close menu</button>}
-        <div className="workspace-label">{PORTAL_FAMILIES[portalFamily(w.kind)].name} · {effectiveExperienceLabels(w).join(' · ')}</div>
+        <div className="workspace-label">{client ? "Client Portal" : <>{PORTAL_FAMILIES[portalFamily(w.kind)].name} · {effectiveExperienceLabels(w).join(' · ')}</>}</div>
         <nav className="side-nav">
           {primary.map(([path, label]) => (
-            <NavLink end={!path} onClick={() => setOpen(false)} key={path}
+            <NavLink className={client && section === path ? 'active' : undefined} end={!path} onClick={() => setOpen(false)} key={path}
               to={`${w.href}${path ? '/' + path : ''}`}>
               {label}
             </NavLink>
           ))}
-          {secondary.length > 0 && (
+          {!client && secondary.length > 0 && (
             <details
               className="side-nav-more"
               open={moreOpen}
@@ -113,7 +117,7 @@ export default function WorkspaceLayout() {
                     <h2>{group.label}</h2>
                     <div className="side-nav-more-links">
                       {group.links.map(([path, label]) => (
-                        <NavLink end={!path} key={path} onClick={() => { setOpen(false); setToolSearch(''); }}
+                        <NavLink className={client && section === path ? 'active' : undefined} end={!path} key={path} onClick={() => { setOpen(false); setToolSearch(''); }}
                           to={`${w.href}/${path}`}>{label}</NavLink>
                       ))}
                     </div>
@@ -124,8 +128,8 @@ export default function WorkspaceLayout() {
           )}
         </nav>
         <div className="sidebar-foot">
-          <Link to={w.href+'/experience-settings'}>My portal preferences</Link>
-          <Link to="/account">Account &amp; sign-in security</Link>
+          {!client && <><Link to={w.href+'/experience-settings'}>My portal preferences</Link>
+          <Link to="/account">Account &amp; sign-in security</Link></>}
           <Link to="/workspaces">My ProInspect / Switch workspace →</Link>
         </div>
       </aside>
@@ -164,7 +168,15 @@ export default function WorkspaceLayout() {
             <Link to={w.href}>{PORTAL_FAMILIES[portalFamily(w.kind)].name}</Link>
             <span aria-hidden="true">/</span><span aria-current="page">{currentSection}</span>
           </nav>
-          <ClientServiceTabs data={data} />
+          {client && section && (related.length > 0 || section === 'account-services') && (
+            <nav className="client-context" aria-label="Section links">
+              {path !== section && primary.filter(([key]) => key === section).map(([key,label]) =>
+                <Link key={key} to={w.href+'/'+key}>{label}</Link>)}
+              {related.map(([key,label]) => <NavLink key={key} to={w.href+'/'+key}>{label}</NavLink>)}
+              {section === 'account-services' && <Link to="/account">Account &amp; sign-in security</Link>}
+            </nav>
+          )}
+          {(!client || path === 'bookings') && <ClientServiceTabs data={data} />}
           <Outlet context={data} />
         </main>
       </div>

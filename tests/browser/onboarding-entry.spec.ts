@@ -258,7 +258,7 @@ test('one-off inspection entry remains free and adds a property without creating
   await page.getByRole('button', { name: 'Continue to add your property' }).click();
   await expect(page).toHaveURL(/\/w\/landlord\/cli_[a-z0-9]+\/properties\?service=property-condition-report$/);
   const base = new URL(page.url()).pathname.replace('/properties', '');
-  await page.getByLabel('Street address, including unit number').fill('47 Synthetic New Street');
+  await page.getByLabel('Street address, including unit number').fill('47 Synthetic New Street '+randomUUID().slice(0,8));
   await page.getByLabel('Suburb').fill('Perth');
   await page.getByLabel('WA postcode').fill('6000');
   await page.getByRole('button', { name: /Continue/ }).click();

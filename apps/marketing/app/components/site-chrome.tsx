@@ -63,12 +63,6 @@ export function MarketingHeader(_props: { appOrigin?: string; preview?: boolean 
               ProInspect<span>PROPERTY SERVICES</span>
             </Link>
             <div className="mkt-header-actions">
-              <Link className="pi-header-signin pi-header-secondary" to="/book">
-                Book Now
-              </Link>
-              <Link className="pi-header-signin pi-header-secondary" to="/contact">
-                Contact Us
-              </Link>
               <Link className="button mkt-header-book pi-website-account" to="/client">
                 My ProInspect
               </Link>
@@ -78,14 +72,6 @@ export function MarketingHeader(_props: { appOrigin?: string; preview?: boolean 
                   <span>Menu</span>
                 </summary>
                 <nav aria-label="Mobile site navigation">
-                  <div className="pi-mobile-quick-actions">
-                    <Link to="/book" onClick={closeMobileMenu}>
-                      Book Now
-                    </Link>
-                    <Link to="/contact" onClick={closeMobileMenu}>
-                      Contact Us
-                    </Link>
-                  </div>
                   {PRIMARY_NAVIGATION.map((item) => (
                     <Link
                       key={'mobile-' + item.href}
@@ -133,24 +119,11 @@ export function MarketingFooter(_props: { appOrigin?: string } = {}) {
             </p>
           </div>
           <nav className="pi-footer-actions" aria-label="Footer navigation">
-            <Link to="/residential">Residential</Link>
-            <Link to="/commercial">Commercial</Link>
-            <Link to="/co-spaces">Co-Spaces</Link>
-            <Link to="/co-living">Co-Living</Link>
-            <Link to="/roomshare">RoomShare</Link>
-            <Link to="/maintenance">Maintenance</Link>
-            <Link to="/construction">Construction</Link>
-            <Link to="/leasing">Leasing</Link>
-            <Link to="/subscriptions">Managed Solutions</Link>
-            <Link to="/tenants">Tenants</Link>
-            <Link to="/resources">Resources</Link>
-            <Link to="/example-reports">Example Reports</Link>
             <Link to="/privacy">Privacy</Link>
             <Link to="/terms">Terms</Link>
-            <Link to="/subscription-terms">Subscription terms</Link>
             <Link to="/help-centre">Help Centre</Link>
-            <Link to="/about">About Us</Link>
             <Link to="/contact">Contact Us</Link>
+            <Link reloadDocument to="/w/staff/operations">Admin Portal</Link>
           </nav>
         </div>
         <div className="mkt-footer-bottom pi-footer-legal">

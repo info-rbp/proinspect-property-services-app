@@ -6,11 +6,11 @@ import { residentialPublicResponse } from '../packages/domain/residential-policy
 import { isMarketingStylePath, shouldIndexPublicPage } from '../apps/platform/app/lib/public-routes.ts';
 
 const origin = 'https://proinspect-rebuild.delicate-dream-e4c9.workers.dev';
-test('all seven top-level menu destinations match the unified order and resolve in both apps', () => {
+test('all eight top-level menu destinations match the unified order and resolve in both apps', () => {
   assert.deepEqual(PUBLIC_NAVIGATION.map(x=>[x.label,x.href]), [
     ['Residential','/residential'],['Commercial','/commercial'],['Co-Spaces','/co-spaces'],
     ['Maintenance','/maintenance'],['Construction','/construction'],['Leasing','/leasing'],
-    ['Managed Solutions','/subscriptions'],
+    ['Managed Solutions','/subscriptions'],['Contact Us','/contact'],
   ]);
   for (const item of PUBLIC_NAVIGATION) {
     assert.ok(isMarketingStylePath(item.href), item.href);
@@ -43,15 +43,11 @@ test('new editorial landings remain excluded from indexing until reviewed', () =
     assert.equal(shouldIndexPublicPage(path,'https://proinspect.systems','production'),false);
 });
 
-test('footer retains company details and links to all primary, supporting and legal destinations', () => {
+test('footer retains company details and the public links and protected staff entry', () => {
   const chrome=readFileSync('apps/marketing/app/components/site-chrome.tsx','utf8').split('export function MarketingFooter')[1];
   assert.ok(chrome);
   const footerLinks=Array.from(chrome.matchAll(/<Link\b[^>]*\bto="([^"]+)"[^>]*>/g),match=>match[1]);
-  assert.deepEqual(footerLinks,[
-    '/','/residential','/commercial','/co-spaces','/co-living','/roomshare','/maintenance','/construction',
-    '/leasing','/subscriptions','/tenants','/resources','/example-reports','/privacy','/terms',
-    '/subscription-terms','/help-centre','/about','/contact',
-  ]);
+  assert.deepEqual(footerLinks,['/','/privacy','/terms','/help-centre','/contact','/w/staff/operations']);
   assert.match(chrome,/aria-label="Footer navigation"/);
   assert.match(chrome,/ABN 52 703 550 609/);
   assert.match(chrome,/ACN 703 550 609/);

@@ -1,5 +1,5 @@
 /* Two-level public header. Brand and account CTA at outer edges of row 1;
-   unified 7-item primary navigation centered on row 2. */
+   shared primary navigation centered on row 2. */
 .site .mkt-header-wrap .mkt-site-header {
   display: flex;
   flex-direction: column;
@@ -31,32 +31,10 @@
   align-items: center;
   gap: .65rem;
 }
-.site .mkt-site-header .mkt-header-identity .pi-header-signin {
-  color: #f7f5f0;
-  font-size: .84rem;
-  font-weight: 600;
-  text-decoration: none;
-  padding: .45rem .65rem;
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  border-radius: 6px;
-  white-space: nowrap;
-}
-.site .mkt-site-header .mkt-header-identity .pi-header-signin:hover {
-  color: #f0d2a3;
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
 .site .mkt-site-header .mkt-header-identity .mkt-header-book {
   width: auto;
   min-height: 44px;
   white-space: nowrap;
-}
-@media (max-width: 640px) {
-  .site .mkt-site-header .mkt-header-identity .pi-header-secondary {
-    display: none;
-  }
 }
 .site .mkt-site-header .mkt-header-navigation {
   display: flex;
@@ -157,15 +135,6 @@
   }
   .site .mkt-site-header .marketing-menu nav a:hover {
     background: #edf3f0;
-  }
-  .site .mkt-site-header .marketing-menu .pi-mobile-quick-actions {
-    border-bottom: 1px solid #d5ddd9;
-    margin-bottom: .35rem;
-    padding-bottom: .35rem;
-  }
-  .site .mkt-site-header .marketing-menu .pi-mobile-quick-actions a {
-    color: #086e71;
-    font-weight: 700;
   }
   html:has(body.site .mkt-header-wrap) {
     scroll-padding-top: 76px;

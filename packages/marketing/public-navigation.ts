@@ -9,6 +9,7 @@ export const PRIMARY_NAVIGATION = [
   { label: 'Construction', href: '/construction' },
   { label: 'Leasing', href: '/leasing' },
   { label: 'Managed Solutions', href: '/subscriptions' },
+  { label: 'Contact Us', href: '/contact' },
 ] as const;
 
 export const PUBLIC_NAVIGATION = PRIMARY_NAVIGATION;

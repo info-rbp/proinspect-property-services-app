@@ -89,7 +89,19 @@ export default function Home() {
       image="residential" primary={{ label: 'Browse residential services', to: '/residential/services' }}
       secondary={{ label: 'Explore Our Services', to: '#home-services' }}/>
     <HomeStartingPoints/>
-    <section id="home-introduction" className="mkt-section pi-editorial-section"><div className="site-container"><div className="pi-introduction"><div><p className="eyebrow">About ProInspect</p><h2>One service or ongoing support</h2></div><div><p>We work with landlords, investors, homeowners and property managers. Start with a single task, such as an inspection, or talk to us about ongoing support for one property or a portfolio.</p><Link className="pi-inline-link" to="/about">Learn how ProInspect works</Link></div></div></div></section>
+    <section id="home-introduction" className="mkt-section pi-editorial-section" aria-labelledby="home-introduction-heading">
+      <div className="site-container">
+        <div className="pi-introduction">
+          <HomePhoto name="subscription-care" alt="Keys, paperwork and a tablet on a sunlit timber table overlooking a native garden" objectPosition="center 65%" />
+          <div>
+            <p className="eyebrow">About ProInspect</p>
+            <h2 id="home-introduction-heading">One service or ongoing support</h2>
+            <p>We work with landlords, investors, homeowners and property managers. Start with a single task, such as an inspection, or talk to us about ongoing support for one property or a portfolio.</p>
+            <Link className="pi-inline-link" to="/about">Learn how ProInspect works</Link>
+          </div>
+        </div>
+      </div>
+    </section>
     <section id="home-services" tabIndex={-1} className="mkt-section pi-editorial-section pi-neutral" aria-labelledby="home-services-heading">
       <div className="site-container">
         <div className="pi-home-section-lead"><p className="eyebrow">Our services</p><h2 id="home-services-heading">Find the right property support</h2></div>

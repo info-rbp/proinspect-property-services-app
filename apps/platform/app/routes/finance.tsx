@@ -1,3 +1,4 @@
+import { isClientPortal } from '../lib/workspace-sidebar';
 import {LegalAcceptance} from '../components/LegalAcceptance';
 import { useWorkspace, workspaceApi } from '../lib/workspace';
 import { PageHeading, Badge } from '../../../../packages/ui/components';
@@ -37,6 +38,7 @@ export default function Finance() {
         }
       />
       <div className="stack">
+        {isClientPortal(w.kind) && !d.approvals.length && <p>No approvals to review.</p>}
         {d.approvals.map((a) => (
           <Panel
             key={a.id}
@@ -92,6 +94,7 @@ export default function Finance() {
         ))}
         {!council && (
           <Panel title="Payments">
+            {isClientPortal(w.kind) && !d.payments.length && <p>No payments recorded.</p>}
             {d.payments.map((p) => (
               <div className="stack payment-record" key={p.id}>
                 <div className="record-row">
