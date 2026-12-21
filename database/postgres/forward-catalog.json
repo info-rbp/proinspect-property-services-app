@@ -19,6 +19,10 @@
     {
       "migration": "0067_co_living_onboarding.sql",
       "sha256": "4f37d1c948c7b54594e8c9faca4173eecafec87bf49ee35b2895473ae365c413"
+    },
+    {
+      "migration": "0068_client_onboarding.sql",
+      "sha256": "bc2bc0a96c2302a65dbd49a27156094463d8f2433d4e0637bf818400b5c9026f"
     }
   ],
   "tables": {
@@ -1061,6 +1065,52 @@
           ],
           "update": "NO ACTION",
           "delete": "RESTRICT",
+          "deferred": false
+        }
+      ],
+      "seed_rows": 0
+    },
+    "client_onboarding_sessions": {
+      "columns": [
+        "id",
+        "user_id",
+        "firebase_uid",
+        "client_id",
+        "selected_flow",
+        "approval_status",
+        "current_stage",
+        "completed_stages_json",
+        "draft_envelope",
+        "properties_deferred",
+        "subscription_intent",
+        "review_confirmed_at",
+        "completed_at",
+        "revision",
+        "updated_at"
+      ],
+      "foreign_keys": [
+        {
+          "parent": "clients",
+          "columns": [
+            "client_id"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
+          "deferred": false
+        },
+        {
+          "parent": "users",
+          "columns": [
+            "user_id"
+          ],
+          "references": [
+            "id"
+          ],
+          "update": "NO ACTION",
+          "delete": "NO ACTION",
           "deferred": false
         }
       ],

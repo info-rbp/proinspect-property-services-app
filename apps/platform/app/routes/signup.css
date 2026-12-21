@@ -1,0 +1,120 @@
+.client-setup {
+  max-width: 860px;
+  margin: auto;
+  padding: clamp(16px, 4vw, 48px) 14px;
+  color: #133731;
+  font-family: 'DM Sans', sans-serif;
+}
+.client-setup header,
+.setup-tile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.client-setup header a,
+.client-setup h1,
+.client-setup h2 {
+  font-family: Fraunces, serif;
+  color: #133731;
+}
+.client-setup header a {
+  font-size: 1.6rem;
+  text-decoration: none;
+}
+.client-setup ol {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  list-style: none;
+  gap: 4px;
+  padding: 0;
+  margin: 28px 0;
+}
+.client-setup li {
+  border-top: 5px solid #d4e2da;
+  padding-top: 9px;
+  font-size: clamp(0.62rem, 2vw, 0.95rem);
+}
+.client-setup .reached {
+  border-color: #17564b;
+}
+.client-setup [aria-current] {
+  font-weight: bold;
+}
+.client-setup .panel {
+  padding: clamp(16px, 4vw, 44px);
+  background: #fffcf5;
+  border-radius: 24px;
+}
+.client-setup fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.client-setup .stack {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.setup-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+}
+.client-setup input:not([type='checkbox'], [type='radio']),
+.client-setup select {
+  width: 100%;
+  display: block;
+  padding: 12px;
+  border: 1px solid #9eb5ab;
+  border-radius: 10px;
+  margin-top: 6px;
+}
+.client-setup input {
+  accent-color: #17564b;
+}
+.client-setup button {
+  background: #17564b;
+  color: white;
+  border-radius: 999px;
+  padding: 12px 20px;
+  cursor: pointer;
+}
+.client-setup button.secondary {
+  background: #e0ece5;
+  color: #133731;
+}
+.client-setup button:disabled {
+  opacity: 0.55;
+}
+.setup-option,
+.setup-tile {
+  padding: 18px;
+  background: white;
+  border: 1px solid #cbdcd2;
+  border-radius: 16px;
+}
+.setup-option:has(:checked) {
+  background: #e7f1e9;
+  border-color: #17564b;
+}
+.setup-tile h3,
+.setup-tile p,
+.setup-option p {
+  margin: 4px 0;
+}
+.client-setup [role='status'] {
+  overflow-wrap: anywhere;
+  max-height: 12rem;
+  overflow: auto;
+}
+@media (max-width: 540px) {
+  .setup-tile {
+    flex-wrap: wrap;
+  }
+  .client-setup ol {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

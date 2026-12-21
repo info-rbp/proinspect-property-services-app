@@ -654,6 +654,8 @@
       "group": "commercial-application-privacy",
       "default": ""
     },
+    "FIREBASE_API_KEY": {"targets":["platform"],"group":"firebase","default":""},
+    "FIREBASE_PROJECT_ID": {"targets":["platform"],"group":"firebase","default":""},
     "COMMERCIAL_RETENTION_WITHDRAWN_DAYS": {
       "targets": [
         "platform"

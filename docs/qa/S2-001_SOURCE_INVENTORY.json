@@ -13,9 +13,9 @@
     "platformRoutes": 188,
     "marketingRoutes": 243,
     "apiPatterns": 190,
-    "testFiles": 202,
+    "testFiles": 203,
     "testFileSuites": {
-      "node-unit": 94,
+      "node-unit": 95,
       "playwright-marketing": 1,
       "playwright-platform": 38,
       "postgres-and-node-migration": 10,
@@ -5084,6 +5084,11 @@
     {
       "path": "tests/client-service-interests-schema.test.py",
       "suite": "python-schema",
+      "status": "source-exists; execution-not-established"
+    },
+    {
+      "path": "tests/client-setup.test.ts",
+      "suite": "node-unit",
       "status": "source-exists; execution-not-established"
     },
     {

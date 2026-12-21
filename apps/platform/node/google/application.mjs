@@ -12,6 +12,10 @@ function execution() {
 }
 export function applicationEnv(db, cloud, key, source) {
   const env = {...stagingFlags, APP_ENV:'staging', APP_ORIGIN:cloud.APP_ORIGIN, MARKETING_ORIGIN:cloud.APP_ORIGIN,
+    FIREBASE_API_KEY:cloud.FIREBASE_API_KEY, FIREBASE_PROJECT_ID:cloud.FIREBASE_PROJECT_ID,
+    EMAIL_SINK:process.env.EMAIL_SINK,
+    OPERATIONS_EMAIL:process.env.OPERATIONS_EMAIL,
+    LEGAL_ACCEPTANCE_ENABLED:process.env.LEGAL_ACCEPTANCE_ENABLED ?? stagingFlags.LEGAL_ACCEPTANCE_ENABLED,
     BUILD_SHA:source, DB:db, DATA_ENCRYPTION_KEY:key,
     DOCUMENTS:cloud.DOCUMENTS, RESTRICTED_DOCUMENTS:cloud.RESTRICTED_DOCUMENTS, EVENTS:cloud.EVENTS};
   if (process.env.GCP_PRIVATE_SCANNER_ENABLED === 'true') env.PRIVATE_DOCUMENT_SCANNER = cloud.privateScanner;

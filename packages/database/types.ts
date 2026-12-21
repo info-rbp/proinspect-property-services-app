@@ -63,6 +63,8 @@ export interface Env {
   ENQUIRY_GATEWAY_SECRET?: string;
   MARKETING_TURNSTILE_SECRET_KEY?: string;
   MARKETING_TURNSTILE_SITE_KEY?: string;
+  FIREBASE_API_KEY?: string;
+  FIREBASE_PROJECT_ID?: string;
   APP_ORIGIN: string;
   MARKETING_ORIGIN?: string;
   DB: D1Database;

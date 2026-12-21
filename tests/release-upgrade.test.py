@@ -24,14 +24,15 @@ class ReleaseUpgrade(unittest.TestCase):
    self.assertEqual(db.execute("SELECT COUNT(*) FROM v2_sector_modules WHERE status='approved'").fetchone()[0],0)
    self.assertEqual(db.execute("SELECT COUNT(*) FROM v2_sector_release_checks WHERE status='verified'").fetchone()[0],0)
   finally:db.close()
- def test_pr124_0063_to_0067_isolated_backup_recovery(self):
+ def test_pr124_0063_to_0068_isolated_backup_recovery(self):
   """Synthetic source rehearsal, not hosted D1/R2 recovery acceptance."""
   paths=sorted(pathlib.Path('database/migrations').glob('*.sql'))
   self.assertEqual([p.name for p in paths[63:]], [
    '0064_direct_inspection_booking_cash_terms.sql',
    '0065_residential_service_intents.sql',
    '0066_residential_property_profiles.sql',
-   '0067_co_living_onboarding.sql'])
+   '0067_co_living_onboarding.sql',
+   '0068_client_onboarding.sql'])
   baseline=sqlite3.connect(':memory:');baseline.execute('PRAGMA foreign_keys=ON')
   for migration in paths[:63]:baseline.executescript(migration.read_text())
   baseline.execute("INSERT INTO users(id,email,created_at) VALUES('pr124-owner','pr124@example.test','2026-11-22')")
@@ -52,7 +53,7 @@ class ReleaseUpgrade(unittest.TestCase):
    self.assertEqual(candidate.execute("SELECT * FROM services WHERE id='property-condition-report'").fetchone(),approved)
    self.assertEqual(candidate.execute('PRAGMA foreign_key_check').fetchall(),[])
    self.assertEqual(candidate.execute('PRAGMA quick_check').fetchone()[0],'ok')
-   for table in ('cash_client_terms','cash_invoice_batches','booking_service_addon_intents','residential_property_profiles','residential_property_tenancy_snapshots','co_living_onboarding_projects'):
+   for table in ('cash_client_terms','cash_invoice_batches','booking_service_addon_intents','residential_property_profiles','residential_property_tenancy_snapshots','co_living_onboarding_projects','client_onboarding_sessions'):
     self.assertEqual(candidate.execute('SELECT count(*) FROM '+table).fetchone()[0],0,table)
    self.assertGreaterEqual(candidate.execute("SELECT count(*) FROM services WHERE booking_mode='request' AND price_ex_gst_cents IS NULL").fetchone()[0],7)
    self.assertEqual(candidate.execute("SELECT count(*) FROM inspection_price_candidates WHERE review_status='approved'").fetchone()[0],0)

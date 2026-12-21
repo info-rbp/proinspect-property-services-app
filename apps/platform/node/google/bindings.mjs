@@ -33,6 +33,8 @@ export function cloudBindings(stage) {
   const scannerUrl = 'https://' + service + '-scanner-101236528395.' + region + '.run.app';
   const auth = new GoogleAuth();
   return {
+    FIREBASE_API_KEY: process.env.FIREBASE_API_KEY,
+    FIREBASE_PROJECT_ID: process.env.FIREBASE_PROJECT_ID,
     APP_ORIGIN: nativeOrigin,
     DOCUMENTS: documentBucket(storage.bucket(project + '-mig-' + stage + '-documents')),
     RESTRICTED_DOCUMENTS: documentBucket(storage.bucket(project + '-mig-' + stage + '-restricted')),

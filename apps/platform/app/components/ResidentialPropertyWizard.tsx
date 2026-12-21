@@ -143,25 +143,7 @@ export function ResidentialPropertyWizard({mode,busy,serviceId='',address='',sub
       {step===1&&<div className="form">
         <h2>Tell us about the property</h2>
         <p className="small">These facts are saved with the property and can be reused for future inspections.</p>
-        <div className="property-setup-counters">
-          {([
-            ['bedrooms','Bedrooms','Total bedrooms'],
-            ['bathrooms','Bathrooms','Including en-suites'],
-            ['ensuites','En-suites','Included in the bathroom total'],
-            ['separateToilets','Separate toilets','Additional toilets outside bathrooms'],
-            ['carSpaces','Car spaces','Garage, carport and open parking combined'],
-          ] as const).map(([key,label,description])=><div className="property-setup-counter" key={key}>
-            <div><strong>{label}</strong><p className="small">{description}</p></div>
-            <div className="property-setup-counter-actions" aria-label={label+' count'}>
-              <button type="button" className="secondary" aria-label={'Remove '+label}
-                disabled={features[key]===0} onClick={()=>updateCount(key,-1)}>−</button>
-              <output aria-label={label}>{features[key]}</output>
-              <button type="button" className="secondary" aria-label={'Add '+label}
-                disabled={features[key]>=40||(key==='ensuites'&&features.ensuites>=features.bathrooms)}
-                onClick={()=>updateCount(key,1)}>+</button>
-            </div>
-          </div>)}
-        </div>
+        <RoomCounters features={features} updateCount={updateCount}/>
         <Field label="Furnishing" name="furnishing-choice">
           <select id="furnishing-choice" value={furnishing} onChange={e=>setFurnishing(e.target.value)}>
             <option value="unknown">Not yet confirmed</option>
@@ -263,3 +245,24 @@ export function ResidentialPropertyWizard({mode,busy,serviceId='',address='',sub
     </div>
   </Form>;
 }
+
+type Counts=Record<'bedrooms'|'bathrooms'|'ensuites'|'separateToilets'|'carSpaces',number>
+export function RoomCounters({features,updateCount}:{features:Counts,updateCount:(key:keyof Counts,delta:1|-1)=>void}){return <div className="property-setup-counters">
+          {([
+            ['bedrooms','Bedrooms','Total bedrooms'],
+            ['bathrooms','Bathrooms','Including en-suites'],
+            ['ensuites','En-suites','Included in the bathroom total'],
+            ['separateToilets','Separate toilets','Additional toilets outside bathrooms'],
+            ['carSpaces','Car spaces','Garage, carport and open parking combined'],
+          ] as const).map(([key,label,description])=><div className="property-setup-counter" key={key}>
+            <div><strong>{label}</strong><p className="small">{description}</p></div>
+            <div className="property-setup-counter-actions" aria-label={label+' count'}>
+              <button type="button" className="secondary" aria-label={'Remove '+label}
+                disabled={features[key]===0} onClick={()=>updateCount(key,-1)}>−</button>
+              <output aria-label={label}>{features[key]}</output>
+              <button type="button" className="secondary" aria-label={'Add '+label}
+                disabled={features[key]>=40||(key==='ensuites'&&features.ensuites>=features.bathrooms)}
+                onClick={()=>updateCount(key,1)}>+</button>
+            </div>
+          </div>)}
+        </div>}

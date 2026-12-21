@@ -92,3 +92,32 @@ RC-011 PostgreSQL update: structural D1 migrations 0063–0067 are translated as
 - Disposable PostgreSQL 17 booking/finance transactions **10/10**, phase-2 domain parity **9/9** (zero failures and skips). Prepared **1,814** SQL statements; compared **58** SQLite parity fixtures and **825** operations.
 - CI source archiving no longer attempts to hydrate the missing historical LFS WebP during evidence capture. The absent media binary is not recovered and remains an S2-005/release asset concern.
 - **Stage 2 overall is still NO GO:** S2-003 browser testing, security scanning and authorisation review, defects, end-to-end workflows and final regression acceptance remain outstanding. The complete `Verify ProInspect` workflow has additional browser responsibilities beyond S2-002.
+
+## 2026-12-21 — Client registration and invitation separation
+
+- Public registration offers residential ownership and management. Existing invitation preview, acceptance, and workspace authority checks remain separate. The six-stage wizard uses the existing verified session cookie and versioned legal receipts.
+- Source migration 0068 and PostgreSQL migration 0007 add one session per user. Progress, selections and property edits persist before review. Completion atomically creates the account, membership, property relationships, profiles and service areas. Specific service IDs remain in the encrypted draft. Subscription callbacks use the operations outbox. The free-registration migration remains unchanged.
+- Configure Firebase Email/Password with an eight-character minimum, FIREBASE_API_KEY and FIREBASE_PROJECT_ID. Use the existing DATA_ENCRYPTION_KEY, APP_ORIGIN and OPERATIONS_EMAIL, plus EMAIL_SINK in staging. Set LEGAL_ACCEPTANCE_ENABLED=true with approved privacy and platform-terms versions. No credentials or release flags were deployed.
+- Local evidence includes signed test tokens with fixture keys, invitation replay protection, migrated SQLite tests, a temporary PostgreSQL 18 agency registration through the built application and a byte comparison of the served CSV. Live Firebase and PostgreSQL 17 release verification are outstanding.
+
+### Registration change inventory
+
+Paths below are relative to the repository root. The platform application paths in the first five rows are relative to `apps/platform/app/`.
+
+| Files | Purpose |
+|---|---|
+| `routes/client-entry.tsx`, `routes/signin.tsx`, `routes/start.tsx` | Separate new clients from invitation access, preserve email sign-in, and resume the saved step. |
+| `routes/signup.tsx`, `routes/signup.css`, `routes/onboarding.tsx`, `routes/organisation.tsx` | Render and style the six steps and redirect both legacy routes. |
+| `lib/client-setup.server.ts` | Load the user’s session and process same-origin POSTs for registration, details, legal receipts, CSV, property edits, service preferences and finalisation. |
+| `components/ResidentialPropertyWizard.tsx` | Share the room and parking counters. |
+| `routes/overview.tsx`, `components/ClientDashboard.tsx` | Load progress and show resume and deferred-property prompts. Owners use property setup. Managers are directed to contact ProInspect for post-registration assistance with management authority. |
+| `apps/platform/public/proinspect-properties-template.csv`, `apps/platform/node/server.mjs` | Serve the supplied WA template with a CSV content type. |
+| `apps/platform/node/google/application.mjs`, `apps/platform/node/google/bindings.mjs`, `apps/platform/worker/app.ts` | Supply runtime configuration and allow browser connections to Firebase Identity Toolkit. |
+| `apps/platform/worker/api.ts` | Prevent legacy onboarding from duplicating or bypassing a wizard session. |
+| `packages/auth/firebase.server.ts`, `packages/database/types.ts`, `config/environment.json`, `scripts/configuration.mjs` | Verify signed, recent, email-verified Firebase password identities and define the Firebase configuration group. |
+| `packages/onboarding/entry.ts`, `packages/onboarding/registry.ts`, `packages/onboarding/client.ts` | Separate registration from invitations, enable agency self-registration, and share schemas, CSV utilities and service choices. |
+| `database/migrations/0068_client_onboarding.sql`, `database/postgres/migrations/0007_client_onboarding.sql`, `database/postgres/forward-catalog.json` | Add session storage, constraints, user and client links, and regenerate PostgreSQL metadata. |
+| `tests/client-setup.test.ts`, `tests/client-portal-foundation.test.ts`, `tests/modular-onboarding.test.ts`, `tests/release-upgrade.test.py` | Exercise signed fixture identities, both flows, sign-out and resume, CSV and manual properties, invitation use and replay, no billing, public entry and upgrade recovery. |
+| `docs/qa/S2-001_SOURCE_INVENTORY.json`, `docs/consolidation/PROGRESS_REGISTER.md` | Refresh the test catalogue and record changes and verification. |
+
+Local verification passed the repository check, 450 Node tests, schema suite, PostgreSQL forward comparison and production builds. A 390 px Chromium smoke test with a synthetic authenticated owner imported the supplied CSV, rendered five review tiles and opened the property dashboard. The checked-out package has no lint script. No live Firebase, mail delivery or production operations were exercised.

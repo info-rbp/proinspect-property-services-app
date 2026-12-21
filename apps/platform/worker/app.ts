@@ -53,7 +53,7 @@ export default {
     if (env.APP_ENV !== 'local') {
       headers.set('Strict-Transport-Security', 'max-age=31536000');
       if(headers.get('Content-Disposition')?.startsWith('attachment'))headers.set('Content-Security-Policy',"sandbox; default-src 'none'");
-      else headers.set('Content-Security-Policy',`default-src 'self'; script-src 'self' 'nonce-${nonce}' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'${stagingAccess(request, env) ? ' ' + STAGING_ACCESS_ISSUER : ''}; frame-ancestors 'none'`);
+      else headers.set('Content-Security-Policy',`default-src 'self'; script-src 'self' 'nonce-${nonce}' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://identitytoolkit.googleapis.com https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'${stagingAccess(request, env) ? ' ' + STAGING_ACCESS_ISSUER : ''}; frame-ancestors 'none'`);
     }
     if (request.method === 'POST') ctx.waitUntil(dispatchNotices(env).then(() => dispatchOutbox(env)).catch(() => console.error('outbox.dispatch_failed')));
     if (request.method === 'POST' && calendarSchedulingEnabled(env))

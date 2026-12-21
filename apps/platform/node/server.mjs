@@ -47,7 +47,7 @@ if (withAdapters) {
   };
   application = googleApplication({cloud, key:process.env.DATA_ENCRYPTION_KEY, source, database:withSql ? database : null});
 }
-const types = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.ico': 'image/x-icon' };
+const types = { '.csv':'text/csv; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.ico': 'image/x-icon' };
 const server = createServer(async (req, res) => {
   const started = Date.now();
   // Never log paths, query strings, bodies, credentials or provider responses.

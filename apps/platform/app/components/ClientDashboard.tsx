@@ -3,7 +3,7 @@ import { Link } from 'react-router';
 import type { WorkspaceData } from '../lib/workspace';
 import { PageHeading, Metric, Badge } from '../../../../packages/ui/components';
 import { displayDate } from '../../../../packages/domain/index';
-export function ClientDashboard({data}:{data:WorkspaceData}){
+export function ClientDashboard({data,setup}:{data:WorkspaceData,setup?:Awaited<ReturnType<typeof import('../lib/client-setup.server').progress>>}){
  const w=data.workspace,base=w.href;
  if(RETIRED_WORKSPACES.has(w.kind))return <section className="panel stack"><h1>Historical account records</h1><p>New services for this account type are retired. Your existing permissions continue to control access to retained records.</p><Link to={base+'/documents'}>Documents</Link><Link to={base+'/billing'}>Billing history</Link></section>;
  const openRequests=data.requests.filter(r=>!['closed','completed','cancelled'].includes(String(r.status)));
@@ -11,6 +11,8 @@ export function ClientDashboard({data}:{data:WorkspaceData}){
  const upcoming=data.bookings.filter(b=>b.status==='confirmed'&&b.starts_at>new Date().toISOString()).sort((a,b)=>String(a.starts_at).localeCompare(String(b.starts_at)));
  const pending=data.approvals.filter(a=>a.status==='pending');
  return <div className="stack">
+  {setup&&!setup.completed_at&&<aside className="panel">Step {setup.current_stage} of 6 · <Link to={'/signup?stage='+setup.current_stage}>Resume onboarding</Link></aside>}
+  {setup?.deferred&&setup.clientId===w.scopeId&&!data.properties.length&&<aside className="panel"><Link to={w.kind==='property-manager'?'/contact':base+'/properties#add-property'}>Add your first property</Link></aside>}
   <PageHeading eyebrow="Residential" title={w.kind==='property-manager'?'Your managed portfolio':'Your property overview'} description={w.name+' — property activity, decisions and next steps.'}>
    <Link className="button" to={base+'/book'}>Book a service</Link>
    <Link className="button secondary" to={base+'/portal-journeys'}>Connected journeys</Link>

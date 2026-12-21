@@ -46,10 +46,10 @@ test('four customer-facing portal families retain all existing workspace kinds p
   assert.equal(portalFamilyForWorkspace('council'),'resident');
   assert.equal(portalFamilyForWorkspace('staff'),'operations');
 });
-test('professional onboarding remains reviewed and is not a self-approved membership', () => {
+test('residential registration redirects to signup while professional authority review remains separate', () => {
   const org = load('apps/platform/app/routes/organisation.tsx');
   const server = load('apps/platform/worker/features/portfolio.server.ts');
-  assert.match(org,/ONB-RES-AGENCY/);
+  assert.match(org,/redirect\('\/signup'\)/);
   assert.doesNotMatch(org,/ONB-COM-MANAGER/);
   assert.doesNotMatch(org,/ONB-STR-MANAGER/);
   assert.match(server,/status='pending'/);

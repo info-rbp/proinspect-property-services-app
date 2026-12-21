@@ -1,3 +1,4 @@
+import {progress} from '../lib/client-setup.server';
 import { Link, useLoaderData, type LoaderFunctionArgs } from 'react-router';
 import { loadApi } from '../lib/api.server';
 import { ClientDashboard } from '../components/ClientDashboard';
@@ -6,10 +7,11 @@ import { PageHeading, Metric, Badge, EmptyState } from '../../../../packages/ui/
 import { displayDate } from '../../../../packages/domain/index';
 type StaffReport = { status: string; id: string; work_order_reference?: string };
 export async function loader({ request, context, params }: LoaderFunctionArgs) {
+  if (params.kind==='landlord'||params.kind==='property-manager') return { setup:await progress(request,context),staffReports: [] as StaffReport[] };
   if (params.kind !== 'staff') return { staffReports: [] as StaffReport[] };
   const result = await loadApi(request, context,
     '/api/w/staff/' + encodeURIComponent(String(params.scopeId)) + '/reports') as { reports?: StaffReport[] };
-  return { staffReports: result.reports ?? [] };
+  return { setup:null,staffReports: result.reports ?? [] };
 }
 /** Staff-specific action centre. Counts are derived from the authorised workspace and report registers. */
 function StaffToday({ data, reports }: { data: WorkspaceData; reports: StaffReport[] }) {
@@ -74,7 +76,7 @@ function StaffToday({ data, reports }: { data: WorkspaceData; reports: StaffRepo
 export default function Overview() {
   const d = useWorkspace();
   const w = d.workspace;
-  const { staffReports } = useLoaderData<typeof loader>();
+  const { staffReports,setup } = useLoaderData<typeof loader>();
   if (w.kind === 'staff') return <StaffToday data={d} reports={staffReports} />;
   if (w.kind === 'commercial-occupant') return <>
     <PageHeading eyebrow="Resident & Member / Commercial" title="My commercial premises"
@@ -98,7 +100,7 @@ export default function Overview() {
     </section>
   </>;
 
-  if (['landlord','property-manager','commercial','strata-manager'].includes(w.kind)) return <ClientDashboard data={d} />;
+  if (['landlord','property-manager','commercial','strata-manager'].includes(w.kind)) return <ClientDashboard setup={setup} data={d} />;
   if (w.kind === 'building-manager') return <>
     <PageHeading eyebrow="Building operations" title="Today's building work" description="Manage assigned facilities, resident moves and authorised operational records.">
       <Link className="button" to={w.href+'/facilities'}>Open operations</Link>

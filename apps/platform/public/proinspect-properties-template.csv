@@ -1,0 +1,3 @@
+street,suburb,state,postcode,type,relationship,occupancy,furnishing,bedrooms,bathrooms,ensuites,separate_toilets,car_spaces
+22 Canning Highway,Como,WA,6152,Townhouse,owner_self_managed,tenanted,unfurnished,3,2,1,1,2
+8/45 St Georges Terrace,Perth,WA,6000,Apartment,managing_agent,vacant,furnished,2,1,0,0,1
