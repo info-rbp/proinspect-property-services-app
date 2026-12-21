@@ -6,11 +6,11 @@ import { residentialPublicResponse } from '../packages/domain/residential-policy
 import { isMarketingStylePath, shouldIndexPublicPage } from '../apps/platform/app/lib/public-routes.ts';
 
 const origin = 'https://proinspect-rebuild.delicate-dream-e4c9.workers.dev';
-test('all seven top-level menu destinations match the unified order and resolve in both apps', () => {
+test('all eight top-level menu destinations match the unified order and resolve in both apps', () => {
   assert.deepEqual(PUBLIC_NAVIGATION.map(x=>[x.label,x.href]), [
     ['Residential','/residential'],['Commercial','/commercial'],['Co-Spaces','/co-spaces'],
     ['Maintenance','/maintenance'],['Construction','/construction'],['Leasing','/leasing'],
-    ['Managed Solutions','/subscriptions'],
+    ['Managed Solutions','/subscriptions'],['Contact Us','/contact'],
   ]);
   for (const item of PUBLIC_NAVIGATION) {
     assert.ok(isMarketingStylePath(item.href), item.href);

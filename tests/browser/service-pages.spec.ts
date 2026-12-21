@@ -239,7 +239,7 @@ test('primary design keeps public page boundaries, genuine listings and proposed
     expect(response.status(),entry.href).toBe(200);
     const html=await response.text();
     expect(html,entry.href).toContain('pi-editorial-hero');
-    expect(html,entry.href).toContain('mkt-final-cta');
+    expect(html,entry.href).toContain(entry.href === '/contact' ? 'aria-label="Property enquiry"' : 'mkt-final-cta');
   }
   for (const path of ['/commercial','/construction','/modular','/co-spaces/co-working']) {
     await page.goto(path);

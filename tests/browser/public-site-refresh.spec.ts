@@ -44,8 +44,8 @@ test('logo returns home and all service overviews have working images, FAQs and 
     await page.locator('.pi-editorial-copy').getByRole('link', { name: action.name }).click();
     await expect(page.locator('#' + action.href.split('#')[1])).toBeVisible();
     await expect(page).toHaveURL('http://127.0.0.1:5173' + action.href);
-    await expect(page.locator('.mkt-header-actions > a[href="/contact"]')).toHaveAttribute('href', '/contact');
-    await expect(page.locator('.mkt-header-actions > a[href="/contact"]')).toHaveText('Contact Us');
+    await expect(page.locator('.mkt-site-links > a[href="/contact"]')).toHaveAttribute('href', '/contact');
+    await expect(page.locator('.mkt-site-links > a[href="/contact"]')).toHaveText('Contact Us');
     const image = page.locator('.pi-editorial-hero-image img');
     await expect(image).toBeVisible();
     await expect

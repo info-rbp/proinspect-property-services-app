@@ -63,9 +63,6 @@ export function MarketingHeader(_props: { appOrigin?: string; preview?: boolean 
               ProInspect<span>PROPERTY SERVICES</span>
             </Link>
             <div className="mkt-header-actions">
-              <Link className="pi-header-signin pi-header-secondary" to="/contact">
-                Contact Us
-              </Link>
               <Link className="button mkt-header-book pi-website-account" to="/client">
                 My ProInspect
               </Link>
@@ -75,11 +72,6 @@ export function MarketingHeader(_props: { appOrigin?: string; preview?: boolean 
                   <span>Menu</span>
                 </summary>
                 <nav aria-label="Mobile site navigation">
-                  <div className="pi-mobile-quick-actions">
-                    <Link to="/contact" onClick={closeMobileMenu}>
-                      Contact Us
-                    </Link>
-                  </div>
                   {PRIMARY_NAVIGATION.map((item) => (
                     <Link
                       key={'mobile-' + item.href}
