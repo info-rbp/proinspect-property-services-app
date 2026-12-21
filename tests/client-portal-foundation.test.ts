@@ -52,8 +52,8 @@ test('/client presents exactly two sign-in choices and preserves distinct author
  assert.match(page, /returnTo: '\/workspaces'/);
  assert.match(page, /returnTo: '\/start\?flow=ONB-INV-CORE'/);
  assert.match(page, /encodeURIComponent\(option\.returnTo\)/);
- assert.match(page, /canRegister: false/);
- assert.match(page, /option\.canRegister &&/);
+ assert.match(page, /<h2>Client Sign Up<\/h2>/);
+ assert.equal(page.match(/to="\/signup"/g)?.length, 1);
  assert.match(page, /if \(user\) throw redirect\('\/start'\)/);
  for (const removed of ['Residential Landlords', 'Residential Property Managers',
     'Tenants and Co-Living Residents', 'Existing Commercial and Strata Clients']) {
