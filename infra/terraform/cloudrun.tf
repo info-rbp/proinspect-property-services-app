@@ -88,11 +88,7 @@ resource "google_cloud_run_v2_service" "platform" {
         value = "true"
       }
       env {
-        name  = "FOUNDATION_PROOF"
-        value = "true"
-      }
-      env {
-        name  = "FOUNDATION_ENV"
+        name  = "APP_ENV"
         value = var.environment
       }
       env {

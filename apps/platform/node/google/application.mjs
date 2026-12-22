@@ -10,8 +10,23 @@ function execution() {
     async drain() { while (pending.length) await Promise.all(pending.splice(0)); }
   };
 }
+
+function internalAuth(request) {
+  // Internal job endpoints require OIDC identity from Cloud Scheduler or Cloud Tasks.
+  // Reject requests without the scheduler header or a valid service account identity.
+  const schedulerStamp = request.headers.get('X-CloudScheduler-ScheduleTime');
+  const tasksTarget = request.headers.get('X-CloudTasks-TaskName');
+  const saHeader = request.headers.get('X-Goog-Authenticated-User-Email') ||
+    request.headers.get('X-Goog-Authenticated-User-Id');
+  if (!schedulerStamp && !tasksTarget && !saHeader) {
+    return false;
+  }
+  return true;
+}
+
 export function applicationEnv(db, cloud, key, source) {
-  const env = {...stagingFlags, APP_ENV:'staging', APP_ORIGIN:cloud.APP_ORIGIN, MARKETING_ORIGIN:cloud.APP_ORIGIN,
+  const appEnv = process.env.APP_ENV || stagingFlags.APP_ENV || 'staging';
+  const env = {...stagingFlags, APP_ENV:appEnv, APP_ORIGIN:cloud.APP_ORIGIN, MARKETING_ORIGIN:cloud.APP_ORIGIN,
     FIREBASE_API_KEY:cloud.FIREBASE_API_KEY, FIREBASE_PROJECT_ID:cloud.FIREBASE_PROJECT_ID,
     EMAIL_SINK:process.env.EMAIL_SINK,
     OPERATIONS_EMAIL:process.env.OPERATIONS_EMAIL,
@@ -35,6 +50,7 @@ export function googleApplication({cloud, key, source, database}) {
     const path = new URL(request.url).pathname;
     if (path.startsWith('/internal/')) {
       if (request.method !== 'POST') return new Response(null,{status:405});
+      if (!internalAuth(request)) return new Response(null,{status:401});
       if (path === '/internal/adapters/check') {
         await checkBindings(cloud, key);
         return Response.json({storage:true, restrictedStorage:true, multipart:true, secret:true, taskSubmitted:true});

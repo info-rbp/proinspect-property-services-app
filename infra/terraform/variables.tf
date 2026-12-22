@@ -6,13 +6,17 @@ variable "project_id" {
 variable "region" {
   description = "Primary Australian GCP region for ProInspect"
   type        = string
-  default     = "australia-southeast2"
+  default     = "australia-southeast1"
 }
 
 variable "environment" {
-  description = "Deployment environment (staging or production)"
+  description = "Deployment environment (development, staging or production)"
   type        = string
   default     = "staging"
+  validation {
+    condition     = contains(["development","staging","production"], var.environment)
+    error_message = "Environment must be development, staging or production."
+  }
 }
 
 variable "image_uri" {

@@ -1,11 +1,12 @@
 # Google Cloud Build pipeline for ProInspect staging deployment (Artifact Registry -> Cloud Run)
+# Standardised on Node.js 22, pnpm 10.17.1, frozen lockfile, Sydney region (australia-southeast1).
 substitutions:
-  _REGION: australia-southeast2
+  _REGION: australia-southeast1
   _REPO: proinspect
   _SERVICE: proinspect-staging
-  _RUNTIME_SA: proinspect-run-sa@${PROJECT_ID}.iam.gserviceaccount.com
-  _SQL_INSTANCE: ${PROJECT_ID}:australia-southeast2:proinspect-pg17-staging
-  _DOCUMENTS_BUCKET: ${PROJECT_ID}-proinspect-documents-staging
+  _RUNTIME_SA: proinspect-staging-run@${PROJECT_ID}.iam.gserviceaccount.com
+  _SQL_INSTANCE: ${PROJECT_ID}:australia-southeast1:proinspect-staging-pg17
+  _DOCUMENTS_BUCKET: ${PROJECT_ID}-proinspect-staging-documents
 
 options:
   logging: CLOUD_LOGGING_ONLY
@@ -14,28 +15,28 @@ options:
 steps:
   - id: install
     name: node:22-alpine
-    entrypoint: npm
-    args: ['install', '--legacy-peer-deps']
+    entrypoint: pnpm
+    args: ['install', '--frozen-lockfile']
 
   - id: secret-scan
     name: node:22-alpine
-    entrypoint: npm
+    entrypoint: pnpm
     args: ['run', 'scan:secrets']
 
   - id: typecheck
     name: node:22-alpine
-    entrypoint: npm
+    entrypoint: pnpm
     args: ['run', 'typecheck']
 
   - id: unit-tests
     name: node:22-alpine
-    entrypoint: npm
-    args: ['test']
+    entrypoint: pnpm
+    args: ['run', 'test']
 
   - id: dry-run-postgres-migrations
     name: node:22-alpine
-    entrypoint: node
-    args: ['scripts/gcp/migrate-postgres.mjs', '--dry-run']
+    entrypoint: pnpm
+    args: ['run', 'migrate:postgres:dry-run']
 
   - id: build-image
     name: gcr.io/cloud-builders/docker
@@ -66,7 +67,7 @@ steps:
       - '--platform=managed'
       - '--service-account=${_RUNTIME_SA}'
       - '--add-cloudsql-instances=${_SQL_INSTANCE}'
-      - '--set-env-vars=APP_ENV=staging,GCP_PROJECT_ID=${PROJECT_ID},CLOUD_SQL_CONNECTION_NAME=${_SQL_INSTANCE},GCS_DOCUMENTS_BUCKET=${_DOCUMENTS_BUCKET},SECRET_MANAGER_ENABLED=true'
+      - '--set-env-vars=APP_ENV=staging,GCP_PROJECT_ID=${PROJECT_ID},GCP_REGION=${_REGION},CLOUD_SQL_CONNECTION_NAME=${_SQL_INSTANCE},GCS_DOCUMENTS_BUCKET=${_DOCUMENTS_BUCKET},SECRET_MANAGER_ENABLED=true'
       - '--set-secrets=DATA_ENCRYPTION_KEY=DATA_ENCRYPTION_KEY:latest,DATABASE_URL=DATABASE_URL:latest,STRIPE_SECRET_KEY=STRIPE_SECRET_KEY:latest,STRIPE_WEBHOOK_SECRET=STRIPE_WEBHOOK_SECRET:latest,ENQUIRY_GATEWAY_SECRET=ENQUIRY_GATEWAY_SECRET:latest,INTERNAL_TASK_SECRET=INTERNAL_TASK_SECRET:latest,RECAPTCHA_ENTERPRISE_API_KEY=RECAPTCHA_ENTERPRISE_API_KEY:latest'
       - '--min-instances=0'
       - '--max-instances=5'

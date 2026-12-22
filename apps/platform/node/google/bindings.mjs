@@ -4,9 +4,30 @@ import {CloudTasksClient} from '@google-cloud/tasks';
 import {GoogleAuth} from 'google-auth-library';
 import {documentBucket} from './storage.mjs';
 
-const project = 'proinspect-property-services', region = 'australia-southeast1';
-const stages = new Set(['dev','staging']);
+function requiredEnv(name) {
+  const value = process.env[name];
+  if (!value) throw Error(`MISSING_ENV:${name}`);
+  return value;
+}
+
+const project = requiredEnv('GCP_PROJECT_ID');
+const region = process.env.GCP_REGION || 'australia-southeast1';
+const validStages = new Set(['dev','staging','production']);
+
+function stageServiceName(stage) {
+  return process.env[`GCP_SERVICE_NAME_${stage.toUpperCase()}`] || `proinspect-${stage}`;
+}
+
+function stageBucketName(stage, kind) {
+  return process.env[`GCS_${kind.toUpperCase()}_BUCKET`] || `${project}-${stage}-${kind}`;
+}
+
+function stageQueueName(stage) {
+  return process.env.CLOUD_TASKS_QUEUE || `${stage}-events`;
+}
+
 export const eventIdValid = id => typeof id === 'string' && /^[\w:.-]{1,250}$/.test(id);
+
 export function privateScannerBinding(origin, authorization, send = fetch) {
   return {async fetch(input, init) {
     const request = new Request(input, init);
@@ -18,26 +39,28 @@ export function privateScannerBinding(origin, authorization, send = fetch) {
     return send(outbound, {redirect:'error'});
   }};
 }
+
 export function cloudBindings(stage) {
-  if (!stages.has(stage)) throw Error('Invalid cloud environment');
+  if (!validStages.has(stage)) throw Error('Invalid cloud environment');
   const storage = new Storage({projectId:project});
   const tasks = new CloudTasksClient({projectId:project});
-  const service = 'proinspect-migration-' + stage;
-  const nativeOrigin = 'https://' + service + '-101236528395.' + region + '.run.app';
-  const parent = tasks.queuePath(project, region, service + '-events');
+  const service = stageServiceName(stage);
+  const projectNumber = process.env.GCP_PROJECT_NUMBER || '101236528395';
+  const nativeOrigin = process.env.APP_ORIGIN || `https://${service}-${projectNumber}.${region}.run.app`;
+  const parent = tasks.queuePath(project, region, stageQueueName(stage));
   async function enqueue(body) {
     await tasks.createTask({parent, task: {httpRequest: {httpMethod:'POST',
       url: nativeOrigin + '/internal/jobs/events', headers: {'Content-Type':'application/json'},
       body: Buffer.from(JSON.stringify(body))}}});
   }
-  const scannerUrl = 'https://' + service + '-scanner-101236528395.' + region + '.run.app';
+  const scannerUrl = process.env.PRIVATE_SCANNER_URL || `https://${service}-scanner-${projectNumber}.${region}.run.app`;
   const auth = new GoogleAuth();
   return {
     FIREBASE_API_KEY: process.env.FIREBASE_API_KEY,
     FIREBASE_PROJECT_ID: process.env.FIREBASE_PROJECT_ID,
     APP_ORIGIN: nativeOrigin,
-    DOCUMENTS: documentBucket(storage.bucket(project + '-mig-' + stage + '-documents')),
-    RESTRICTED_DOCUMENTS: documentBucket(storage.bucket(project + '-mig-' + stage + '-restricted')),
+    DOCUMENTS: documentBucket(storage.bucket(stageBucketName(stage,'documents'))),
+    RESTRICTED_DOCUMENTS: documentBucket(storage.bucket(stageBucketName(stage,'restricted'))),
     EVENTS: {async send({eventId}) {
       if (!eventIdValid(eventId)) throw Error('Invalid outbox event ID');
       await enqueue({eventId});
