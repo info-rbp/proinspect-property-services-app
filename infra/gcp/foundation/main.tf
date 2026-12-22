@@ -20,6 +20,21 @@ variable "image" {
   }
 }
 variable "billing_account" { type = string }
+variable "repository_owner_id" {
+  description = "GitHub repository owner numeric ID for Workload Identity Federation"
+  type        = string
+  default     = "235419395"
+}
+variable "repository_id" {
+  description = "GitHub repository numeric ID for Workload Identity Federation"
+  type        = string
+  default     = ""
+}
+variable "repository_name" {
+  description = "GitHub repository full name (owner/repo) for Workload Identity Federation"
+  type        = string
+  default     = "info-rbp/proinspect-property-services-app"
+}
 locals {
   project        = "proinspect-property-services"
   project_number = "101236528395"
@@ -248,14 +263,14 @@ resource "google_iam_workload_identity_pool_provider" "github" {
   workload_identity_pool_id          = google_iam_workload_identity_pool.github.workload_identity_pool_id
   workload_identity_pool_provider_id = "github"
   attribute_mapping                  = { "google.subject" = "assertion.sub", "attribute.repository_id" = "assertion.repository_id" }
-  attribute_condition                = "assertion.repository_id == '1406530255' && assertion.repository_owner_id == '235419395' && assertion.ref == 'refs/heads/migration/google-cloud-foundation' && assertion.workflow_ref == 'info-rbp/proinspect/.github/workflows/google-cloud-foundation.yml@refs/heads/migration/google-cloud-foundation' && assertion.event_name == 'push'"
+  attribute_condition                = var.repository_id != "" ? "assertion.repository_id == '${var.repository_id}' && assertion.repository_owner_id == '${var.repository_owner_id}' && assertion.repository_name == '${var.repository_name}' && assertion.workflow_ref == 'info-rbp/${var.repository_name}/.github/workflows/google-cloud-foundation.yml@refs/heads/main' && assertion.event_name == 'push'" : "assertion.repository_id == '1406530255' && assertion.repository_owner_id == '${var.repository_owner_id}' && assertion.ref == 'refs/heads/migration/google-cloud-foundation' && assertion.workflow_ref == 'info-rbp/proinspect/.github/workflows/google-cloud-foundation.yml@refs/heads/migration/google-cloud-foundation' && assertion.event_name == 'push'"
   oidc { issuer_uri = "https://token.actions.githubusercontent.com" }
 }
 resource "google_service_account_iam_member" "federation" {
   for_each           = local.environments
   service_account_id = google_service_account.deploy[each.key].name
   role               = "roles/iam.workloadIdentityUser"
-  member             = "principal://iam.googleapis.com/${google_iam_workload_identity_pool.github.name}/subject/repo:info-rbp@235419395/proinspect@1406530255:environment:gcp-${each.key}"
+  member             = "principal://iam.googleapis.com/${google_iam_workload_identity_pool.github.name}/subject/repo:${var.repository_owner_id}/${var.repository_name}:environment:gcp-${each.key}"
 }
 resource "google_monitoring_alert_policy" "errors" {
   display_name = "ProInspect migration proof 5xx"
