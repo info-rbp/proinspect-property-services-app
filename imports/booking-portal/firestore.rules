@@ -28,15 +28,9 @@ service cloud.firestore {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    function isBootstrappedAdmin() {
-      return isVerifiedUser() && request.auth.token.email == 'info@remotebusinesspartner.com.au';
-    }
-
     function isAdmin() {
-      return isBootstrappedAdmin() || (
-        isVerifiedUser() &&
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-      );
+      return isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
 
     function isValidId(id) {
@@ -298,17 +292,17 @@ service cloud.firestore {
       allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
       allow list: if isAdmin();
       allow create: if isValidId(adminId) &&
-        isBootstrappedAdmin() &&
+        isAdmin() &&
         isValidAdminMembership(incoming()) &&
         incoming().uid == adminId &&
         incoming().grantedAt == request.time;
       allow update: if isValidId(adminId) &&
-        isBootstrappedAdmin() &&
+        isAdmin() &&
         isValidAdminMembership(incoming()) &&
         incoming().uid == existing().uid &&
         incoming().grantedAt == existing().grantedAt &&
         incoming().diff(existing()).affectedKeys().hasOnly(['email']);
-      allow delete: if isValidId(adminId) && isBootstrappedAdmin();
+      allow delete: if isValidId(adminId) && isAdmin();
     }
 
     match /users/{userId} {
@@ -425,7 +419,7 @@ service cloud.firestore {
         isVerifiedUser() &&
         isValidCloudBookingRecord(incoming()) &&
         incoming().ownerUid == request.auth.uid &&
-        incoming().bookingStatus in ['DRAFT', 'AWAITING_PAYMENT', 'AWAITING_QUOTE', 'CONFIRMED', 'SCHEDULED'] &&
+        incoming().bookingStatus in ['DRAFT', 'AWAITING_PAYMENT', 'AWAITING_QUOTE'] &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time;
       allow update: if isValidId(bookingId) &&

@@ -205,7 +205,7 @@ function evaluateSecurityRules(params: {
     if (operation === 'create') {
       if (!data || !matchesEntitySchema('CloudBookingRecord', data)) return 'PERMISSION_DENIED';
       if (data.ownerUid !== auth!.uid) return 'PERMISSION_DENIED';
-      return ['DRAFT', 'AWAITING_PAYMENT', 'AWAITING_QUOTE', 'CONFIRMED', 'SCHEDULED'].includes(
+      return ['DRAFT', 'AWAITING_PAYMENT', 'AWAITING_QUOTE'].includes(
         String(data.bookingStatus)
       )
         ? 'ALLOW'
@@ -245,7 +245,6 @@ describe('Firestore Security Rules & Blueprint Integrity', () => {
     expect(rulesSource).toContain("rules_version = '2';");
     expect(rulesSource).toContain('match /{document=**} {\n      allow read, write: if false;\n    }');
     expect(rulesSource).toContain('request.auth.token.email_verified == true');
-    expect(rulesSource).toContain("request.auth.token.email == 'info@remotebusinesspartner.com.au'");
     expect(rulesSource).toContain('match /admins/{adminId}');
     expect(rulesSource).toContain('match /users/{userId}');
     expect(rulesSource).toContain('match /private/{docId}');

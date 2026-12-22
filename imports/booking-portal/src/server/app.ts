@@ -1,4 +1,4 @@
-import { CENTRAL_DATABASE_ID, checkCentralDatabase } from './centralDatabase.js';
+import { CENTRAL_DATABASE_ID, checkCentralDatabase, getServiceCatalogFromCentral } from './centralDatabase.js';
 import crypto from 'node:crypto';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { z, ZodError } from 'zod';
@@ -180,19 +180,70 @@ export function createApp(options?: { db?: DatabaseSync }) {
   });
 
   // Health & Integration Readiness (honest productionReady check)
-  app.get('/api/health', (_req, res) => {
+  app.get('/api/health', async (_req, res) => {
     const readiness = getIntegrationReadiness();
+    let centralDbStatus;
+    try {
+      centralDbStatus = await checkCentralDatabase();
+    } catch {
+      centralDbStatus = { connected: false, mode: 'read-only', error: 'Central database unavailable' };
+    }
     res.json({
       status: 'ok',
       service: 'proinspect-bookings',
       timezone: 'Australia/Perth',
       currency: 'AUD',
+      centralDatabase: centralDbStatus,
       ...readiness,
     });
   });
 
-  // Services Catalogue
-  app.get('/api/services', (_req, res) => {
+  // Services Catalogue - authoritative source: central database (read-only), falls back to SQLite
+  app.get('/api/services', async (_req, res) => {
+    try {
+      const central = await getServiceCatalogFromCentral();
+      res.json({
+        source: 'central-database',
+        categories: [], // Central database categories mapped separately
+        services: (central.services as Array<{ serviceId: string; serviceGroupId: string; serviceName: string; approvalStatus: string; publicationStatus: string }>).map((s) => ({
+          id: s.serviceId,
+          code: s.serviceId,
+          categoryId: s.serviceGroupId,
+          serviceGroup: s.serviceGroupId,
+          name: s.serviceName,
+          shortSummary: '',
+          scopeSummary: '',
+          durationMinutes: 0,
+          bufferMinutes: 0,
+          requiresQuote: false,
+          directSchedulingAllowed: false,
+          eligibleSectors: [],
+          requirements: [],
+          deliverables: [],
+          preparationNotes: '',
+          prices: (central.prices as Array<{ priceId: string; serviceId: string; approvalStatus: string; activationStatus: string }>)
+            .filter((p) => p.serviceId === s.serviceId)
+            .map((p) => ({
+              id: p.priceId,
+              serviceId: p.serviceId,
+              sector: 'RESIDENTIAL',
+              pricingTier: 'STANDARD',
+              chargingUnit: 'PER_INSPECTION',
+              baseAmountCents: 0,
+              gstClassification: 'GST_TAXABLE',
+              gstAmountCents: 0,
+              totalAmountCents: 0,
+              currency: 'AUD',
+              approvalStatus: p.approvalStatus,
+              effectiveFrom: '',
+              effectiveTo: null,
+            })),
+        })),
+      });
+      return;
+    } catch {
+      // Fall back to SQLite when central database is unavailable
+    }
     res.json(listServiceCatalog(db));
   });
 
