@@ -79,6 +79,29 @@ CI verifies source inventory, TypeScript, Node and schema tests, application bui
 
 Google Cloud is the exclusive target deployment environment. PostgreSQL transactions and the Google adapters under `apps/platform/node/google/` are the target runtime integration path.
 
+### Provisioned staging infrastructure (`infra/terraform/`)
+
+The staging environment is provisioned in the `proinspect-property-services` GCP project (`australia-southeast1`):
+
+- **Cloud Run v2** — `proinspect-staging` container service (Node.js 22, replaces Cloudflare Workers)
+- **Cloud SQL PostgreSQL 17** — `proinspect-staging-pg17` with private VPC networking (no public IP)
+- **Cloud Storage** — documents and restricted document buckets with versioning and lifecycle rules
+- **Artifact Registry** — `proinspect` Docker repository
+- **Cloud Tasks** — `proinspect-staging-events` queue for background job processing
+- **Cloud Scheduler** — scheduled cron jobs for outbox, daily, retention, rental scans, etc.
+- **Secret Manager** — runtime secrets (DATA_ENCRYPTION_KEY, DATABASE_URL, STRIPE keys, etc.)
+- **Service accounts** — `proinspect-staging-run` and `proinspect-staging-sched` with least-privilege IAM bindings
+- **Monitoring** — uptime check, 5xx alert, Cloud SQL CPU alert
+
+### Foundation infrastructure (`infra/gcp/`)
+
+- **Bootstrap** — Terraform state bucket, Artifact Registry repositories, builder service account
+- **Foundation** — nonproduction dev/staging proof environments, migration jobs, workload identity federation for GitHub OIDC
+
+### Deployment
+
+Container images are built via Cloud Build and deployed to Cloud Run. The `Dockerfile.gcp-staging` (multi-stage) builds the platform application and copies pre-built assets into a runtime-only image.
+
 Production infrastructure, database migration, DNS cutover, live payment activation and customer communications require separate owner approval. Deployment scripts intentionally fail closed until an approved Google Cloud release workflow is configured.
 
 See:
@@ -90,6 +113,7 @@ See:
 - `docs/LAUNCH_SCOPE.md`
 - `docs/architecture/ADR-0002-google-cloud-only.md`
 - `docs/consolidation/CLOUDFLARE_TO_GOOGLE_CLOUD_INVENTORY.md`
+- `docs/consolidation/PROGRESS_REGISTER.md` (GCP-011)
 
 ## Historical Cloudflare material
 

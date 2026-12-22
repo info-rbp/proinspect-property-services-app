@@ -37,9 +37,10 @@ resource "google_cloud_run_v2_service" "platform" {
         http_get {
           path = "/healthz"
         }
-        initial_delay_seconds = 3
-        period_seconds        = 5
-        failure_threshold     = 6
+        initial_delay_seconds = 15
+        period_seconds        = 10
+        failure_threshold     = 12
+        timeout_seconds       = 4
       }
 
       liveness_probe {
@@ -47,6 +48,7 @@ resource "google_cloud_run_v2_service" "platform" {
           path = "/healthz"
         }
         period_seconds = 30
+        timeout_seconds = 4
       }
 
       env {
@@ -83,6 +85,22 @@ resource "google_cloud_run_v2_service" "platform" {
       }
       env {
         name  = "SECRET_MANAGER_ENABLED"
+        value = "true"
+      }
+      env {
+        name  = "FOUNDATION_PROOF"
+        value = "true"
+      }
+      env {
+        name  = "FOUNDATION_ENV"
+        value = var.environment
+      }
+      env {
+        name  = "GCP_ADAPTERS_ENABLED"
+        value = "true"
+      }
+      env {
+        name  = "GCP_SQL_ENABLED"
         value = "true"
       }
 

@@ -4,7 +4,6 @@ WORKDIR /app
 COPY package.json bun.lock ./
 COPY apps/platform/package.json ./apps/platform/
 COPY apps/marketing/package.json ./apps/marketing/
-COPY apps/private-document-scanner/package.json ./apps/private-document-scanner/
 
 RUN npm install --legacy-peer-deps
 
