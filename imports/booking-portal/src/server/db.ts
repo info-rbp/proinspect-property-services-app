@@ -36,11 +36,14 @@ export function initDatabase(dbPath?: string): DatabaseSync {
   );
   db.exec(migrationSql);
 
+  const isProduction = process.env.NODE_ENV === 'production';
   const countRow = db.prepare('SELECT COUNT(*) as cnt FROM services').get() as { cnt: number };
-  if (countRow.cnt === 0) {
+  if (countRow.cnt === 0 && !isProduction) {
     seedSyntheticWaCatalogAndFixtures(db);
   }
-  ensureConstructionServicesSeeded(db);
+  if (!isProduction) {
+    ensureConstructionServicesSeeded(db);
+  }
   db.exec(`
     CREATE TABLE IF NOT EXISTS workspace_configs (
       config_key TEXT PRIMARY KEY,
