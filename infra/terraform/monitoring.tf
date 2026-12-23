@@ -1,7 +1,8 @@
 resource "google_monitoring_uptime_check_config" "health" {
-  display_name = "${local.name_prefix}-healthz"
-  timeout      = "10s"
-  period       = "300s"
+  count             = var.uptime_check_enabled ? 1 : 0
+  display_name      = "${local.name_prefix}-healthz"
+  timeout           = "10s"
+  period            = "300s"
 
   http_check {
     path         = "/healthz"
@@ -15,6 +16,29 @@ resource "google_monitoring_uptime_check_config" "health" {
     labels = {
       project_id = var.project_id
       host       = replace(replace(var.app_origin, "https://", ""), "/", "")
+    }
+  }
+
+  depends_on = [google_project_service.enabled]
+}
+
+# Uptime check alert
+resource "google_monitoring_alert_policy" "uptime_check_failed" {
+  count             = var.uptime_check_enabled ? 1 : 0
+  display_name      = "${local.name_prefix} uptime check failed"
+  combiner          = "OR"
+
+  conditions {
+    display_name = "Health check failing"
+    condition_threshold {
+      filter          = "metric.type=\"monitoring.googleapis.com/uptime_check/passed\" AND resource.labels.host=\"${replace(replace(var.app_origin, "https://", ""), "/", "")}\""
+      duration        = "300s"
+      comparison      = "COMPARISON_LT"
+      threshold_value = 1
+      aggregations {
+        alignment_period   = "60s"
+        per_series_aligner = "ALIGN_MIN"
+      }
     }
   }
 
@@ -42,14 +66,19 @@ resource "google_monitoring_alert_policy" "cloud_run_5xx" {
   depends_on = [google_project_service.enabled]
 }
 
+locals {
+  cloudsql_cpu_filter = length(var.sql_environments) > 0 ? "resource.type=\"cloudsql_database\" AND resource.labels.database_id=\"${var.project_id}:${google_sql_database_instance.postgres[var.sql_environments[0]].name}\" AND metric.type=\"cloudsql.googleapis.com/database/cpu/utilization\"" : ""
+}
+
 resource "google_monitoring_alert_policy" "cloudsql_cpu" {
-  display_name = "${local.name_prefix} Cloud SQL CPU high"
-  combiner     = "OR"
+  count             = length(var.sql_environments) > 0 ? 1 : 0
+  display_name      = "${local.name_prefix} Cloud SQL CPU high"
+  combiner          = "OR"
 
   conditions {
     display_name = "PostgreSQL CPU > 80%"
     condition_threshold {
-      filter          = "resource.type=\"cloudsql_database\" AND resource.labels.database_id=\"${var.project_id}:${google_sql_database_instance.postgres.name}\" AND metric.type=\"cloudsql.googleapis.com/database/cpu/utilization\""
+      filter          = local.cloudsql_cpu_filter
       duration        = "300s"
       comparison      = "COMPARISON_GT"
       threshold_value = 0.8

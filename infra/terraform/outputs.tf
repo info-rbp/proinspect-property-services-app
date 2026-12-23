@@ -5,7 +5,7 @@ output "cloud_run_url" {
 
 output "cloud_sql_connection_name" {
   description = "Cloud SQL PostgreSQL 17 instance connection name"
-  value       = google_sql_database_instance.postgres.connection_name
+  value       = length(var.sql_environments) > 0 ? google_sql_database_instance.postgres[var.sql_environments[0]].connection_name : ""
 }
 
 output "documents_bucket" {
@@ -26,4 +26,14 @@ output "artifact_registry_repo" {
 output "cloud_tasks_queue" {
   description = "Cloud Tasks queue for background event processing"
   value       = google_cloud_tasks_queue.events.name
+}
+
+output "quarantine_bucket" {
+  description = "Cloud Storage bucket for files awaiting security scanning"
+  value       = var.scanner_enabled ? google_storage_bucket.quarantine[0].name : ""
+}
+
+output "scanner_url" {
+  description = "HTTPS URL for the private document scanner service"
+  value       = var.scanner_enabled ? google_cloud_run_v2_service.scanner[0].uri : ""
 }
