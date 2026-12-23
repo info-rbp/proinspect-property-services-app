@@ -52,3 +52,35 @@ variable "recaptcha_enterprise_site_key" {
   type        = string
   default     = ""
 }
+
+variable "uptime_check_enabled" {
+  description = "Whether to create uptime check monitoring (true for production/public services)."
+  type        = bool
+  default     = false
+}
+
+variable "sql_environments" {
+  description = "Environments approved for a billable private Cloud SQL instance."
+  type        = set(string)
+  default     = []
+  validation {
+    condition     = length(setsubtract(var.sql_environments, ["development", "staging", "production"])) == 0
+    error_message = "SQL can only be enabled in development, staging or production."
+  }
+}
+
+variable "sql_allowance_aud" {
+  type        = number
+  default     = 0
+  description = "Reviewed monthly database allowance, in AUD before tax and traffic."
+}
+
+variable "migration_image" {
+  type        = string
+  default     = null
+  description = "Tested application image digest containing the PostgreSQL migration runner."
+  validation {
+    condition     = var.migration_image == null || can(regex("^australia-southeast1-docker.pkg.dev/proinspect-property-services/proinspect-migration-(development|staging|production)/platform@sha256:[a-f0-9]{64}$", var.migration_image))
+    error_message = "Supply an immutable nonproduction image digest."
+  }
+}

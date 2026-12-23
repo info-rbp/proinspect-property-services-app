@@ -1,3 +1,8 @@
+locals {
+  cloudsql_connection_name = length(var.sql_environments) > 0 ? google_sql_database_instance.postgres[var.sql_environments[0]].connection_name : ""
+  sql_enabled              = length(var.sql_environments) > 0
+}
+
 resource "google_cloud_run_v2_service" "platform" {
   name     = local.name_prefix
   location = var.region
@@ -8,13 +13,16 @@ resource "google_cloud_run_v2_service" "platform" {
 
     scaling {
       min_instance_count = var.min_instances
-      max_instance_count = var.max_instances
+      max_instance_count = var.environment == "production" ? 20 : var.max_instances
     }
 
-    volumes {
-      name = "cloudsql"
-      cloud_sql_instance {
-        instances = [google_sql_database_instance.postgres.connection_name]
+    dynamic "volumes" {
+      for_each = local.sql_enabled ? [1] : []
+      content {
+        name = "cloudsql"
+        cloud_sql_instance {
+          instances = [local.cloudsql_connection_name]
+        }
       }
     }
 
@@ -28,9 +36,12 @@ resource "google_cloud_run_v2_service" "platform" {
         }
       }
 
-      volume_mounts {
-        name       = "cloudsql"
-        mount_path = "/cloudsql"
+      dynamic "volume_mounts" {
+        for_each = local.sql_enabled ? [1] : []
+        content {
+          name       = "cloudsql"
+          mount_path = "/cloudsql"
+        }
       }
 
       startup_probe {
@@ -65,7 +76,7 @@ resource "google_cloud_run_v2_service" "platform" {
       }
       env {
         name  = "CLOUD_SQL_CONNECTION_NAME"
-        value = google_sql_database_instance.postgres.connection_name
+        value = local.cloudsql_connection_name
       }
       env {
         name  = "GCS_DOCUMENTS_BUCKET"
@@ -88,16 +99,12 @@ resource "google_cloud_run_v2_service" "platform" {
         value = "true"
       }
       env {
-        name  = "APP_ENV"
-        value = var.environment
-      }
-      env {
         name  = "GCP_ADAPTERS_ENABLED"
         value = "true"
       }
       env {
         name  = "GCP_SQL_ENABLED"
-        value = "true"
+        value = local.sql_enabled ? "true" : "false"
       }
 
       dynamic "env" {
